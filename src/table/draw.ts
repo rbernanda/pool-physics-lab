@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n'
 import { add, ball, sub, unit, perp, vec, type Point, type Result, type Id } from '../physics/model'
 import { positions, contacts } from '../scenarios'
 import { useLab } from '../store'
@@ -70,7 +71,7 @@ function path(c: C, r: Result, time: number, id: Id, base = false, full = false)
     base ? [7, 11] : [],
   )
 }
-function marker(c: C, p: Point, value: number) {
+function marker(c: C, p: Point, value: number, locale: Locale) {
   line(c, [p, vec(p.x, top - 15)], lime, 4)
   circle(c, p, 11, '#173b28')
   circle(c, p, 9, lime, 5)
@@ -89,9 +90,9 @@ function marker(c: C, p: Point, value: number) {
   c.fillStyle = '#182213'
   c.textAlign = 'center'
   c.font = 'bold 39px Arial'
-  c.fillText(format(value), p.x, top - 37)
+  c.fillText(format(value, 1, locale), p.x, top - 37)
 }
-export function draw(c: C, s: State, time: number) {
+export function draw(c: C, s: State, time: number, locale: Locale) {
   const { shot, guess, phase, layout, baseline } = s
   const ready = phase === 'ready'
   c.clearRect(0, 0, c.canvas.width, c.canvas.height)
@@ -149,7 +150,7 @@ export function draw(c: C, s: State, time: number) {
   if (first && layout.index !== 5) {
     const guessPoint = vec(rim + 250 * guess, top + radius)
     line(c, [project(first.before.cue.p), guessPoint], lime, 5, [17, 14])
-    marker(c, guessPoint, guess)
+    marker(c, guessPoint, guess, locale)
   }
   if (!ready) {
     if (baseline) path(c, baseline, baseline.duration, 'cue', true)

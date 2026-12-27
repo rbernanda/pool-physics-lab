@@ -1,6 +1,6 @@
 # Pool Physics Lab
 
-An Indonesian, browser-only practice table for learning where the cue ball goes after a cut. Version 0.1.0 ships ten scored positions with two spin choices each, two unscored rail-first variants, and a two-ball sandbox.
+A bilingual, browser-only practice table for learning where the cue ball goes after a cut. Version 0.1.0 ships ten scored positions with two spin choices each, two unscored rail-first variants, and a two-ball sandbox.
 
 ## Local setup
 
@@ -12,6 +12,10 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. Installing packages and the test browser needs network access. Fonts, artwork, physics and coaching are local. No runtime account, server API or network fetch is required beyond serving the app. To serve a production build locally, run `npm run build` and `npx vite preview`.
+
+## Language
+
+Use the globe in the header to switch between Bahasa Indonesia (ID, default) and English (EN). The selection is stored in `pool-physics-lab:language` when local storage is available. A switch updates the table, accessibility labels, coaching, inspector and number formats in place. The simulation, saved comparison and progress data are shared across languages.
 
 ## Two-minute walkthrough
 

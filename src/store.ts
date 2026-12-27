@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { modelVersion, type Result } from './physics/model'
-import { contacts, guided, initial, validate, type Layout } from './scenarios'
+import { contacts, guided, initial, validate, type ValidationError, type Layout } from './scenarios'
 import { flip, grade } from './scoring'
 import { loadAttempts, recordAttempt, type Attempt } from './progress'
 import { clock, lessonEnd } from './playback'
@@ -16,7 +16,7 @@ type State = {
   phase: Phase
   revealed: boolean
   attempts: Attempt[]
-  error?: string
+  error?: ValidationError
   speed: number
   inspect?: number
   drill?: Drill

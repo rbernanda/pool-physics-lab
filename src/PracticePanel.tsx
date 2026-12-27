@@ -9,32 +9,16 @@ import {
   Bookmark,
   SlidersHorizontal,
 } from 'lucide-react'
-import { vec, add, type Result, type Point, type Id } from './physics/model'
+import { vec, add, type Contact, type Result, type Point, type Id } from './physics/model'
 import { railEffect } from './physics/forces'
 import { contacts } from './scenarios'
 import { tipPoint, type Setup } from './practice'
-import { directions, format } from './scoring'
+import { format, railName, spinName, validationMessage } from './scoring'
+import { useLocale, type Locale } from './i18n'
+import { practiceCopy } from './practiceCopy'
 import { useLab, edit, undo, selectDrill, prepare, play, scrub, compare, type Drill } from './store'
 import { Timeline } from './Timeline'
 
-const names = {
-  cut: 'Cut kiri',
-  draw: 'Lurus · Draw',
-  stop: 'Lurus · Stop',
-  follow: 'Lurus · Follow',
-  far: 'Cut kiri · Rail depan dulu',
-}
-const tips = [
-  'Atas kiri',
-  'Atas',
-  'Atas kanan',
-  'Kiri',
-  'Tengah',
-  'Kanan',
-  'Bawah kiri',
-  'Bawah',
-  'Bawah kanan',
-]
 const keys: Record<string, Point> = {
   ArrowLeft: vec(-1, 0),
   ArrowRight: vec(1, 0),
@@ -42,6 +26,8 @@ const keys: Record<string, Point> = {
   ArrowUp: vec(0, 1),
 }
 function Tip({ tip }: { tip: Point }) {
+  const locale = useLocale()
+  const copy = practiceCopy[locale]
   const start = useRef(false)
   function point(e: React.PointerEvent<HTMLDivElement>) {
     if (e.type === 'pointerdown') {
@@ -63,7 +49,7 @@ function Tip({ tip }: { tip: Point }) {
           className="sphere"
           tabIndex={0}
           role="group"
-          aria-label="Titik pukul, gunakan tombol panah"
+          aria-label={copy.tipKeys}
           onPointerDown={point}
           onPointerMove={point}
           onKeyDown={(e) => {
@@ -76,11 +62,11 @@ function Tip({ tip }: { tip: Point }) {
           <i style={{ left: (tip.x + 1) * 50 + '%', top: (1 - tip.y) * 50 + '%' }} />
         </div>
         <small>
-          {format(tip.x, 2)} · {format(tip.y, 2)} R
+          {format(tip.x, 2, locale)} · {format(tip.y, 2, locale)} R
         </small>
       </div>
       <div className="tip-grid">
-        {tips.map((name, i) => (
+        {copy.tips.map((name, i) => (
           <button
             key={i}
             aria-label={name}
@@ -105,6 +91,8 @@ function Tip({ tip }: { tip: Point }) {
   )
 }
 function Controls({ setup }: { setup: Setup }) {
+  const locale = useLocale()
+  const copy = practiceCopy[locale]
   const start = useRef(true)
   function range(
     key: 'angle' | 'speed' | 'slide',
@@ -116,18 +104,17 @@ function Controls({ setup }: { setup: Setup }) {
     factor = 1,
   ) {
     const value = setup[key] * factor
+    const reading = format(value, key === 'slide' ? 2 : 1, locale) + suffix
     return (
       <label>
         <span className="spread">
           {label}
-          <b>
-            {format(value, key === 'slide' ? 2 : 1)}
-            {suffix}
-          </b>
+          <b>{reading}</b>
         </span>
         <input
           type="range"
           aria-label={label}
+          aria-valuetext={reading}
           min={min}
           max={max}
           step={step}
@@ -150,18 +137,18 @@ function Controls({ setup }: { setup: Setup }) {
   }
   return (
     <section className="panel">
-      {range('angle', 'Arah', -180, 180, 0.1, '°', 180 / Math.PI)}
-      {range('speed', 'Kekuatan', 0.2, 5, 0.1, ' m/s')}
-      {range('slide', 'Gesekan kain', 0.1, 0.35, 0.01, '')}
-      <b>Titik pukul</b>
+      {range('angle', copy.aim, -180, 180, 0.1, '°', 180 / Math.PI)}
+      {range('speed', copy.power, 0.2, 5, 0.1, ' m/s')}
+      {range('slide', copy.friction, 0.1, 0.35, 0.01, '')}
+      <b>{copy.tip}</b>
       <Tip tip={setup.tip} />
       <details>
-        <summary>Posisi dengan keyboard</summary>
-        <p>Fokus pada bola lalu pakai tombol panah untuk menggeser 1 cm. Tahan Shift untuk 1 mm.</p>
+        <summary>{copy.keyboard}</summary>
+        <p>{copy.keyHelp}</p>
         <div className="row">
           {(['cue', 'object'] as const).map((id) => (
             <button key={id} onKeyDown={(e) => nudge(id, e)}>
-              {id === 'cue' ? 'Bola putih' : 'Bola 1'}
+              {id === 'cue' ? copy.cue : copy.object}
             </button>
           ))}
         </div>
@@ -169,48 +156,54 @@ function Controls({ setup }: { setup: Setup }) {
     </section>
   )
 }
-function outcome(r: Result) {
+function outcome(r: Result, locale: Locale) {
+  const copy = practiceCopy[locale]
   const last = r.frames.at(-1)!
   const hit = r.events.some((e) => e.kind === 'ball')
   return [
-    r.status !== 'rest' ? 'Simulasi belum tuntas.' : '',
-    !hit ? 'Bola putih meleset.' : last.object.gone ? 'Bola 1 masuk.' : 'Bola 1 tidak masuk.',
-    last.cue.gone ? 'Scratch — bola putih masuk.' : '',
+    r.status !== 'rest' ? copy.incomplete : '',
+    !hit ? copy.miss : last.object.gone ? copy.pot : copy.noPot,
+    last.cue.gone ? copy.scratch : '',
   ]
     .filter(Boolean)
     .join(' ')
 }
+function farRebound(first: Contact, locale: Locale) {
+  const copy = practiceCopy[locale]
+  const effect = railEffect(first.before.cue, first.normal)
+  if (effect === 'netral') return copy.neutral
+  const spin = spinName(first.before.cue.w.z > 0 ? 'right' : 'left', locale)
+  const rail = railName('far', locale).toLowerCase()
+  const explanation =
+    locale === 'id'
+      ? 'Di ' + rail + ', ' + spin.toLowerCase() + ' bersifat ' + effect + '.'
+      : spin + ' acts as ' + effect + ' spin on the ' + rail + '.'
+  return explanation + ' ' + copy[effect]
+}
 function PracticeResult() {
+  const locale = useLocale()
+  const copy = practiceCopy[locale]
   const { shot, baseline, setup, phase } = useLab()
   const first = contacts(shot)[0]
-  const effect = first && railEffect(first.before.cue, first.normal)
   const disabled = phase === 'playing'
   return (
     <div className="results" aria-live="polite">
-      <b>{outcome(shot)}</b>
+      <b>{outcome(shot, locale)}</b>
       {setup && (
         <p>
-          Spin awal ·{' '}
-          {setup.tip.x === 0 ? 'Tanpa sidespin' : directions[setup.tip.x > 0 ? 'right' : 'left']} ·{' '}
-          {format(setup.speed)} m/s
+          {copy.initial} ·{' '}
+          {setup.tip.x === 0 ? copy.noSide : setup.tip.x > 0 ? copy.right : copy.left} ·{' '}
+          {format(setup.speed, 1, locale)} m/s
         </p>
       )}
       {baseline && (
         <p className="ice">
-          Awal · {outcome(baseline)}{' '}
+          {copy.baseline} · {outcome(baseline, locale)}{' '}
           {baseline.frames[0].cue.w.z !== 0 &&
-            'Spin ' + directions[baseline.frames[0].cue.w.z > 0 ? 'right' : 'left'] + '.'}
+            spinName(baseline.frames[0].cue.w.z > 0 ? 'right' : 'left', locale) + '.'}
         </p>
       )}
-      {!setup && (
-        <p>
-          Di rail depan, spin {directions[first.before.cue.w.z > 0 ? 'right' : 'left']} bersifat{' '}
-          {effect}.{' '}
-          {effect === 'running'
-            ? 'Bola memantul lebih lebar ke kanan.'
-            : 'Bola memantul lebih lurus ke arah pemain.'}
-        </p>
-      )}
+      {!setup && first && <p>{farRebound(first, locale)}</p>}
       <div className="row">
         <button
           onClick={() => {
@@ -219,23 +212,23 @@ function PracticeResult() {
           }}
         >
           <RotateCcw />
-          Ulangi
+          {copy.replay}
         </button>
         <button disabled={disabled || setup?.tip.x === 0} className="primary" onClick={compare}>
           <ArrowLeftRight />
-          Bandingkan spin
+          {copy.compare}
         </button>
       </div>
-      {setup?.tip.x === 0 && <small>Pilih sidespin untuk membandingkan spin.</small>}
+      {setup?.tip.x === 0 && <small>{copy.selectSpin}</small>}
       {setup && (
         <div className="row">
           <button onClick={() => prepare(true)}>
             <Bookmark />
-            Simpan acuan
+            {copy.save}
           </button>
           <button onClick={() => prepare()}>
             <SlidersHorizontal />
-            Ubah
+            {copy.edit}
           </button>
         </div>
       )}
@@ -243,7 +236,14 @@ function PracticeResult() {
   )
 }
 export function Practice() {
+  const locale = useLocale()
+  const copy = practiceCopy[locale]
   const { drill, setup, phase, history, baseline, revealed, layout, error } = useLab()
+  const spin = spinName(layout.side, locale)
+  const guidedHint =
+    locale === 'id'
+      ? 'Stun · ' + spin + ' saat kontak. Perhatikan pantulan pertama di rail depan.'
+      : 'Stun · ' + spin + ' at contact. Watch the first rebound off the far rail.'
   const ready = phase === 'ready'
   return (
     <>
@@ -251,49 +251,41 @@ export function Practice() {
         <div className="spread">
           <div className="eyebrow">
             <span />
-            Latihan bebas
+            {copy.title}
           </div>
           <div className="row">
             {setup && ready && (
-              <button aria-label="Urungkan" disabled={!history.length} onClick={undo}>
+              <button aria-label={copy.undo} disabled={!history.length} onClick={undo}>
                 <Undo2 />
               </button>
             )}
-            <button aria-label="Atur ulang" onClick={() => selectDrill(drill!)}>
+            <button aria-label={copy.reset} onClick={() => selectDrill(drill!)}>
               <RotateCcw />
-              Atur ulang
+              {copy.reset}
             </button>
           </div>
         </div>
         <select
-          aria-label="Pilih latihan"
+          aria-label={copy.choose}
           value={drill}
           onChange={(e) => selectDrill(e.target.value as Drill)}
         >
-          {Object.entries(names).map(([key, name]) => (
+          {Object.entries(copy.drills).map(([key, name]) => (
             <option value={key} key={key}>
               {name}
             </option>
           ))}
         </select>
-        <p>
-          {!setup
-            ? 'Stun · Spin ' +
-              directions[layout.side] +
-              ' saat kontak. Perhatikan pantulan pertama di rail depan.'
-            : ready
-              ? 'Geser kedua bola. Ketuk kain untuk membidik.'
-              : 'Pilih kontak untuk memeriksa gerak bola.'}
-        </p>
+        <p>{!setup ? guidedHint : ready ? copy.aimHelp : copy.inspectHelp}</p>
       </div>
       <div className="controls">
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{validationMessage(error, locale)}</p>}
         {ready ? (
           <>
-            {baseline && <p className="ice">Acuan tersimpan. Menggeser bola menghapus acuan.</p>}
+            {baseline && <p className="ice">{copy.baselineSaved}</p>}
             <button className="primary" disabled={!!error} onClick={play}>
               <MoveUpRight />
-              Pukul
+              {copy.shoot}
             </button>
             {setup && <Controls setup={setup} />}
           </>

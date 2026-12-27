@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import {
+  Globe,
   Target,
   SlidersHorizontal,
   ChartNoAxesColumn,
@@ -28,9 +29,11 @@ import {
   selectDrill,
 } from './store'
 import { summarize } from './progress'
-import { question, grade, signed, format, directions, flip } from './scoring'
+import { question, grade, signed, format, spinName, validationMessage, flip } from './scoring'
 import { Timeline } from './Timeline'
 import { Practice } from './PracticePanel'
+import { useLocale, setLocale } from './i18n'
+import { copy, diamondUnit } from './copy'
 import { initial } from './scenarios'
 
 function Logo() {
@@ -62,20 +65,19 @@ function Logo() {
   )
 }
 function Progress() {
+  const locale = useLocale()
+  const t = copy[locale]
   const rows = useLab((s) => s.attempts)
   return (
     <>
-      <h2>Progres latihan</h2>
-      <p>
-        Rata-rata selisih absolut dan bias dalam diamond. Bias positif berarti bola tiba di kanan
-        tebakan.
-      </p>
+      <h2>{t.progressTitle}</h2>
+      <p>{t.progressIntro}</p>
       <table>
         <thead>
           <tr>
             <th>Spin</th>
-            <th>Upaya</th>
-            <th>Galat</th>
+            <th>{t.attempts}</th>
+            <th>{t.error}</th>
             <th>Bias</th>
           </tr>
         </thead>
@@ -86,55 +88,39 @@ function Progress() {
             )
             return (
               <tr key={type}>
-                <td>{type === 'all' ? 'Semua' : directions[type]}</td>
+                <td>{type === 'all' ? t.all : t[type]}</td>
                 <td>{count}</td>
-                <td>{count ? format(mae, 2) : '—'}</td>
-                <td>{count ? signed(bias) : '—'}</td>
+                <td>{count ? format(mae, 2, locale) : '—'}</td>
+                <td>{count ? signed(bias, 2, locale) : '—'}</td>
               </tr>
             )
           })}
         </tbody>
       </table>
       <p>
-        {rows.length
-          ? 'Hanya tebakan pertama tiap putaran yang dihitung.'
-          : 'Belum ada tebakan. Selesaikan tantangan pertamamu.'}{' '}
-        Data tersimpan di perangkat ini jika penyimpanan diizinkan.
+        {rows.length ? t.counted : t.noGuesses} {t.local}
       </p>
     </>
   )
 }
 function Help() {
+  const locale = useLocale()
+  const t = copy[locale]
   return (
     <>
-      <h2>Cara bermain</h2>
-      <p>
-        Bola 1 menuju lubang kuning. Ikuti garis putih sampai rail pertama. Tebak titik sentuh
-        berikutnya dengan mengetuk rail depan atau menggeser slider. Satu diamond adalah jarak
-        antara dua tanda berurutan.
-      </p>
-      <p>
-        Tekan Pukul. Bandingkan garis putus-putus dengan titik tiba pusat bola. Coba spin lawan dari
-        posisi yang sama.
-      </p>
-      <h3>Spin saat kontak</h3>
-      <p>
-        Dalam prediksi, gerakan awal hanya ilustrasi. Bola putih mengenai bola 1 dalam keadaan stun,
-        tanpa draw atau follow. Tumbukan antarbola ideal tanpa gesekan. Gesekan kain dan rail tetap
-        aktif.
-      </p>
-      <p>
-        Inside dan outside mengikuti arah cut. Running dan reverse mengikuti arah datang ke tiap
-        rail. Label bisa berubah dalam satu pukulan.
-      </p>
-      <p>
-        Jarak adalah estimasi model 9 kaki. Defleksi stik, swerve, massé, lompatan dan bentuk detail
-        bibir lubang belum dimodelkan.
-      </p>
+      <h2>{t.help}</h2>
+      <p>{t.goal}</p>
+      <p>{t.steps}</p>
+      <h3>{t.contact}</h3>
+      <p>{t.stun}</p>
+      <p>{t.spinHelp}</p>
+      <p>{t.limits}</p>
     </>
   )
 }
 function Header() {
+  const locale = useLocale()
+  const t = copy[locale]
   const drill = useLab((s) => s.drill)
   const dialog = useRef<HTMLDialogElement>(null)
   const [progress, setProgress] = useState(false)
@@ -154,7 +140,7 @@ function Header() {
             }}
           >
             <Target />
-            Prediksi
+            {t.predict}
           </button>
           <button
             className={drill ? 'active' : ''}
@@ -163,15 +149,31 @@ function Header() {
             }}
           >
             <SlidersHorizontal />
-            Latihan bebas
+            {t.practice}
           </button>
         </nav>
         <div className="actions">
-          <button onClick={() => open(true)}>
+          <button aria-label={t.progress} onClick={() => open(true)}>
             <ChartNoAxesColumn />
-            Progres
+            <span>{t.progress}</span>
           </button>
-          <button aria-label="Cara bermain" onClick={() => open(false)}>
+          <label className="language">
+            <Globe aria-hidden="true" />
+            <span>{locale.toUpperCase()}</span>
+            <select
+              aria-label={t.language}
+              value={locale}
+              onChange={(e) => setLocale(e.target.value === 'en' ? 'en' : 'id')}
+            >
+              <option lang="id" value="id">
+                Bahasa Indonesia
+              </option>
+              <option lang="en" value="en">
+                English
+              </option>
+            </select>
+          </label>
+          <button aria-label={t.help} onClick={() => open(false)}>
             <CircleHelp />
           </button>
         </div>
@@ -183,7 +185,7 @@ function Header() {
         }}
       >
         <article>
-          <button aria-label="Tutup" className="close" onClick={() => dialog.current?.close()}>
+          <button aria-label={t.close} className="close" onClick={() => dialog.current?.close()}>
             <X />
           </button>
           {progress ? <Progress /> : <Help />}
@@ -193,27 +195,26 @@ function Header() {
   )
 }
 function Prediction() {
+  const locale = useLocale()
+  const t = copy[locale]
   const { guess, error } = useLab()
   return (
     <div className="prediction">
       <div className="spread">
-        <b>Tebakanmu</b>
+        <b>{t.guess}</b>
         <div className="reading">
-          <strong>{format(guess)}</strong> diamond
+          <strong>{format(guess, 1, locale)}</strong> {diamondUnit(guess, locale)}
         </div>
       </div>
       <div className="adjust">
-        <button
-          aria-label="Kurangi tebakan"
-          disabled={!guess}
-          onClick={() => setGuess(guess - 0.1)}
-        >
+        <button aria-label={t.less} disabled={!guess} onClick={() => setGuess(guess - 0.1)}>
           <Minus />
         </button>
         <div className="track">
           <input
             type="range"
-            aria-label="Tebakan diamond"
+            aria-label={t.slider}
+            aria-valuetext={format(guess, 1, locale) + ' ' + diamondUnit(guess, locale)}
             min={0}
             max={4}
             step={0.1}
@@ -227,40 +228,41 @@ function Prediction() {
             ))}
           </div>
         </div>
-        <button
-          aria-label="Tambah tebakan"
-          disabled={guess === 4}
-          onClick={() => setGuess(guess + 0.1)}
-        >
+        <button aria-label={t.more} disabled={guess === 4} onClick={() => setGuess(guess + 0.1)}>
           <Plus />
         </button>
       </div>
       <button className="primary" disabled={!!error} onClick={play}>
         <MoveUpRight strokeWidth={2.7} />
-        Pukul
+        {t.shoot}
       </button>
     </div>
   )
 }
 function ResultPanel() {
+  const locale = useLocale()
+  const t = copy[locale]
   const { shot, guess, layout, baseline, phase } = useLab()
-  const g = grade(shot, layout, guess)
-  const prev = baseline && grade(baseline, { ...layout, side: flip(layout.side) }, guess)
+  const g = grade(shot, layout, guess, locale)
+  const prev = baseline && grade(baseline, { ...layout, side: flip(layout.side) }, guess, locale)
   return (
     <section className="results" aria-live="polite">
       {g.result !== undefined && (
         <>
           <div className="spread">
-            <b>{baseline ? 'Spin ' + directions[layout.side] : 'Hasil prediksi'}</b>
-            <strong>{signed(g.delta)} diamond</strong>
+            <b>{baseline ? spinName(layout.side, locale) : t.result}</b>
+            <strong>
+              {signed(g.delta, 2, locale)} {diamondUnit(g.delta, locale)}
+            </strong>
           </div>
           <p>
             {g.feedback} {g.reason}
           </p>
           {prev?.result !== undefined && (
             <p className="ice">
-              Spin {directions[flip(layout.side)]} tiba di {format(prev.result, 2)}. Perubahan{' '}
-              {signed(g.result - prev.result)} diamond.
+              {spinName(flip(layout.side), locale)} {t.arrived} {format(prev.result, 2, locale)}.{' '}
+              {t.change} {signed(g.result - prev.result, 2, locale)}{' '}
+              {diamondUnit(g.result - prev.result, locale)}.
             </p>
           )}
         </>
@@ -273,17 +275,19 @@ function ResultPanel() {
           }}
         >
           <RotateCcw />
-          Ulangi
+          {t.replay}
         </button>
         <button disabled={phase === 'playing'} className="primary" onClick={compare}>
           <ArrowLeftRight />
-          Bandingkan spin
+          {t.compare}
         </button>
       </div>
     </section>
   )
 }
 function Challenge() {
+  const locale = useLocale()
+  const t = copy[locale]
   const { layout, phase, revealed, error } = useLab()
   const { index, mirror, side } = layout
   const inside = mirror === (side === 'right')
@@ -292,18 +296,19 @@ function Challenge() {
       <div className="intro">
         <div className="spread">
           <div className="eyebrow">
-            <span /> Tantangan {String(2 * index + 1 + Number(mirror)).padStart(2, '0')}{' '}
+            <span /> {t.challenge} {String(2 * index + 1 + Number(mirror)).padStart(2, '0')}{' '}
             <em>/ 10</em>
           </div>
           <button className="shuffle" onClick={nextLayout}>
             <Shuffle />
-            Posisi lain
+            {t.next}
           </button>
         </div>
-        <h1>{question(layout)}</h1>
+        <h1>{question(layout, locale)}</h1>
         <div className="tags">
           <span>
-            {mirror ? <ArrowUpRight /> : <ArrowUpLeft />}Cut {mirror ? 'kanan' : 'kiri'}
+            {mirror ? <ArrowUpRight /> : <ArrowUpLeft />}
+            {mirror ? t.rightCut : t.leftCut}
           </span>
           <span>
             <i className="ball" />
@@ -311,18 +316,18 @@ function Challenge() {
           </span>
           <button
             className="spin"
-            aria-label="Balik spin"
+            aria-label={t.swap}
             disabled={phase !== 'ready'}
             onClick={() => changeLayout({ ...layout, side: flip(side) })}
           >
             <i className={'ball ' + side} />
-            Spin {directions[side]} <small>· {inside ? 'inside' : 'outside'}</small>
+            {spinName(side, locale)} <small>· {inside ? 'inside' : 'outside'}</small>
             {phase === 'ready' && <ArrowLeftRight />}
           </button>
         </div>
       </div>
       <div className="controls">
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{validationMessage(error, locale)}</p>}
         {phase === 'ready' ? (
           <Prediction />
         ) : (
@@ -335,12 +340,12 @@ function Challenge() {
           {phase === 'ready' ? (
             <>
               <MousePointerClick />
-              Ketuk rail depan atau geser penanda.
+              {t.guessHint}
             </>
           ) : (
             <>
               <Info />
-              Pilih kontak untuk melihat perubahan gerak.
+              {t.eventHint}
             </>
           )}
         </p>
@@ -349,39 +354,43 @@ function Challenge() {
   )
 }
 function Legend() {
+  const locale = useLocale()
+  const t = copy[locale]
   const { baseline, phase, drill, setup } = useLab()
   return (
     <div className="legend">
       <span>
         <i />
-        {phase === 'ready' ? 'Jalur putih' : 'Bola putih'}
+        {phase === 'ready' ? t.path : t.cue}
       </span>
       <span>
         <i />
-        Bola 1
+        {t.object}
       </span>
       {!drill && (
         <span>
           <i />
-          Tebakanmu
+          {t.guess}
         </span>
       )}
       {baseline && (
         <span>
           <i />
-          {setup ? 'Putih awal' : 'Sebelumnya'}
+          {setup ? t.baseCue : t.previous}
         </span>
       )}
       {baseline && setup && (
         <span>
           <i />
-          Bola 1 awal
+          {t.baseObject}
         </span>
       )}
     </div>
   )
 }
 export function App() {
+  const locale = useLocale()
+  const t = copy[locale]
   const { drill, setup } = useLab()
   return (
     <>
@@ -394,9 +403,7 @@ export function App() {
         {drill ? <Practice /> : <Challenge />}
       </main>
       <footer>
-        Meja 9 kaki <b>·</b>{' '}
-        {setup ? 'Dari pukulan' : 'Spin saat kontak · Tumbukan antarbola ideal'} <b>·</b> Estimasi
-        model
+        {t.table} <b>·</b> {setup ? t.launch : t.guided} <b>·</b> {t.estimate}
       </footer>
     </>
   )

@@ -115,6 +115,6 @@ test('cancel playback, edit ball positions, keep a usable narrow viewport', asyn
   await page.getByLabel('Urungkan').click()
   await expect(page.getByLabel('Urungkan')).toBeDisabled()
   await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(320)
-  await page.getByText('Progres', { exact: true }).click()
+  await page.getByRole('button', { name: 'Progres', exact: true }).click()
   await expect(page.getByText(/Belum ada tebakan/)).toBeVisible()
 })

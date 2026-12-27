@@ -4,6 +4,8 @@ import { sub, norm, type Id } from '../physics/model'
 import { clock } from '../playback'
 import { edit, useLab, setGuess, finish } from '../store'
 import { tableArt, ballArt, project, surface, rim, top, width, height, unproject } from './art'
+import { useLocale } from '../i18n'
+import { copy } from '../copy'
 import { draw } from './draw'
 
 /** Pixi composites static felt, a dynamic annotation layer and the two balls. */
@@ -44,7 +46,7 @@ async function mount(host: HTMLDivElement, full: boolean, signal: AbortSignal) {
     last = now
     if (useLab.getState().phase === 'playing' && clock.tick(dt)) finish()
     if (dirty) {
-      const frame = draw(c, useLab.getState(), clock.time)
+      const frame = draw(c, useLab.getState(), clock.time, useLocale.getState())
       ink.texture.source.update()
       for (const key of ['cue', 'object'] as const) {
         const p = project(frame[key].p)
@@ -63,17 +65,20 @@ async function mount(host: HTMLDivElement, full: boolean, signal: AbortSignal) {
       id = requestAnimationFrame(render)
     }
   }
+  const unsubscribeLocale = useLocale.subscribe(invalidate)
   const unsubscribe = useLab.subscribe(invalidate)
   clock.listeners.add(invalidate)
   render()
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(id)
+    unsubscribeLocale()
     unsubscribe()
     clock.listeners.delete(invalidate)
     app.destroy(true, { children: true, texture: true, textureSource: true })
   })
 }
 export function Table() {
+  const t = copy[useLocale()]
   const ref = useRef<HTMLDivElement>(null)
   const editable = useLab((s) => (s.phase === 'ready' ? s.setup : undefined))
   const full = useLab((s) => !!s.setup)
@@ -127,11 +132,7 @@ export function Table() {
       style={{ aspectRatio: width / height(full) }}
       ref={ref}
       role="img"
-      aria-label={
-        full
-          ? 'Geser bola atau ketuk kain untuk membidik'
-          : 'Meja biliar, ketuk rail depan untuk memilih diamond'
-      }
+      aria-label={full ? t.freeCanvas : t.canvas}
       onPointerDown={drag}
       onPointerMove={drag}
       onPointerUp={drag}

@@ -46,22 +46,23 @@ export function contacts(r: Result) {
       e.before.time - rails[i - 1].before.time > defaults.epsilon,
   )
 }
-export function validate(r: Result, layout: Layout): string | undefined {
+export type ValidationError =
+  'unfinished' | 'miss' | 'scratch' | 'wrongPocket' | 'stopped' | 'wrongRails'
+export function validate(r: Result, layout: Layout): ValidationError | undefined {
   const [first, second] = contacts(r)
   const long: Rail = layout.mirror ? 'left' : 'right'
   const farFirst = layout.index === 5
-  if (r.status !== 'rest') return 'Simulasi belum tuntas.'
-  if (!r.events.some((e) => e.kind === 'ball')) return 'Bola putih tidak mengenai bola sasaran.'
-  if (r.events.some((e) => e.kind === 'pocket' && e.id === 'cue'))
-    return 'Scratch — bola putih masuk lubang.'
+  if (r.status !== 'rest') return 'unfinished'
+  if (!r.events.some((e) => e.kind === 'ball')) return 'miss'
+  if (r.events.some((e) => e.kind === 'pocket' && e.id === 'cue')) return 'scratch'
   const pot = r.events.find((e) => e.kind === 'pocket' && e.id === 'object')
   if (
     !pot ||
     norm(sub(pot.before.object.p, positions(layout).target)) >
       Math.hypot(defaults.cornerMouth, R) + defaults.epsilon
   )
-    return 'Bola sasaran tidak masuk lubang tujuan.'
-  if (!second) return 'Bola berhenti sebelum rail kedua.'
+    return 'wrongPocket'
+  if (!second) return 'stopped'
   if (first.rail !== (farFirst ? 'far' : long) || second.rail !== (farFirst ? long : 'far'))
-    return 'Urutan rail berbeda dari rencana.'
+    return 'wrongRails'
 }

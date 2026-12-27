@@ -2,39 +2,49 @@ import { useRef, useEffect } from 'react'
 import { Pause, Play, ChevronDown } from 'lucide-react'
 import { useLab, pause, play, changeSpeed, scrub } from './store'
 import { clock } from './playback'
-import { format, directions } from './scoring'
+import { format, railName } from './scoring'
+import { useLocale } from './i18n'
+import { inspectorCopy } from './inspectorCopy'
 import { Inspector } from './Inspector'
 export function Timeline() {
+  const locale = useLocale()
+  const copy = inspectorCopy[locale]
   const { phase, speed, shot, setup, inspect } = useLab()
   const slider = useRef<HTMLInputElement>(null)
   const timer = useRef<HTMLOutputElement>(null)
   useEffect(() => {
     const sync = () => {
-      if (slider.current) slider.current.value = String(clock.time)
-      if (timer.current) timer.current.value = format(clock.time, 2) + ' s'
+      const time = format(clock.time, 2, locale) + ' s'
+      if (slider.current) {
+        slider.current.value = String(clock.time)
+        slider.current.setAttribute('aria-valuetext', time)
+      }
+      if (timer.current) timer.current.value = time
     }
     sync()
     clock.listeners.add(sync)
     return () => {
       clock.listeners.delete(sync)
     }
-  }, [])
+  }, [locale])
   return (
     <section className="timeline">
       <div className="spread timer">
         <output ref={timer} aria-live="off" />
-        <span>{format(clock.end, 2)} s</span>
+        <span>{format(clock.end, 2, locale)} s</span>
       </div>
       <div className="row">
         <button
-          aria-label={phase === 'playing' ? 'Jeda' : phase === 'done' ? 'Putar ulang' : 'Lanjut'}
+          aria-label={
+            phase === 'playing' ? copy.pause : phase === 'done' ? copy.replay : copy.resume
+          }
           onClick={phase === 'playing' ? pause : play}
         >
           {phase === 'playing' ? <Pause /> : <Play />}
         </button>
         <input
           ref={slider}
-          aria-label="Waktu pukulan"
+          aria-label={copy.time}
           type="range"
           min={0}
           step="any"
@@ -43,9 +53,9 @@ export function Timeline() {
         />
         <button
           onClick={() => changeSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}
-          aria-label="Gerak lambat"
+          aria-label={copy.slow}
         >
-          {format(speed, speed === 1 ? 0 : 2)}×
+          {format(speed, speed === 1 ? 0 : 2, locale)}×
         </button>
       </div>
       <div className="eventrow">
@@ -58,12 +68,10 @@ export function Timeline() {
                 onClick={() => scrub(e.after.time, i)}
               >
                 {e.kind === 'ball'
-                  ? 'Kontak'
+                  ? copy.contact
                   : e.kind === 'rail'
-                    ? (e.id === 'object' ? '1 · ' : '') + 'Rail ' + directions[e.rail!]
-                    : e.id === 'object'
-                      ? 'Bola 1'
-                      : 'Putih'}
+                    ? (e.id === 'object' ? '1 · ' : '') + railName(e.rail!, locale)
+                    : copy[e.id]}
               </button>
             ),
         )}
@@ -71,7 +79,7 @@ export function Timeline() {
       {inspect !== undefined && shot.events[inspect] && (
         <details>
           <summary>
-            Detail kontak <ChevronDown />
+            {copy.details} <ChevronDown />
           </summary>
           <Inspector event={shot.events[inspect]} guided={!setup} />
         </details>
