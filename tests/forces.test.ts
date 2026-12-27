@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import {
-  R, add, ball, defaults, dot, energy, launch, maxTip, norm, normals, perp, scale, vec,
+  R,
+  add,
+  ball,
+  defaults,
+  dot,
+  energy,
+  launch,
+  maxTip,
+  norm,
+  normals,
+  perp,
+  scale,
+  vec,
 } from '../src/physics/model'
 import { cloth, hitBall, hitRail, railEffect, slip } from '../src/physics/forces'
 
@@ -16,17 +28,17 @@ describe('launch and cloth', () => {
     expect(right.w.z).toBeCloseTo(up.w.z, 10)
     expect(right.w.y).toBeCloseTo(-up.w.x, 10)
     expect(right.w.x).toBeCloseTo(0, 10)
-    expect(Math.hypot(norm(right.w), right.w.z)).toBeCloseTo(2.5 * 2 * maxTip / R, 10)
+    expect(Math.hypot(norm(right.w), right.w.z)).toBeCloseTo((2.5 * 2 * maxTip) / R, 10)
   })
 
   it('transitions from a center hit into rolling at 5/7 speed, then stops', () => {
     const b = launch(vec(), 0, 2, vec())
     const transition = 2 / (3.5 * defaults.gravity * defaults.slide)
     cloth(b, transition, defaults)
-    expect(b.v.y).toBeCloseTo(2 * 5 / 7, 10)
+    expect(b.v.y).toBeCloseTo((2 * 5) / 7, 10)
     expect(norm(slip(b))).toBeCloseTo(0, 10)
     cloth(b, 1, defaults)
-    expect(b.v.y).toBeCloseTo(2 * 5 / 7 - defaults.gravity * defaults.rolling, 10)
+    expect(b.v.y).toBeCloseTo((2 * 5) / 7 - defaults.gravity * defaults.rolling, 10)
     cloth(b, 20, defaults)
     expect(energy(b)).toBe(0)
   })
@@ -44,17 +56,20 @@ describe('launch and cloth', () => {
 })
 
 describe('ball contacts', () => {
-  it.each([-0.4, 0, 0.4])('transfers full-hit momentum and retains vertical tip offset %s effects', (tip) => {
-    const cue = launch(vec(), 0, 2, vec(0, tip))
-    const object = ball(vec(0, 2 * R))
-    const before = energy(cue)
-    hitBall(cue, object, elastic)
-    expect(norm(cue.v)).toBe(0)
-    expect(object.v).toEqual(vec(0, 2))
-    expect(Math.abs(energy(cue) + energy(object) - before)).toBeLessThan(energyTolerance)
-    cloth(cue, 0.05, defaults)
-    expect(Math.sign(cue.v.y)).toBe(Math.sign(tip))
-  })
+  it.each([-0.4, 0, 0.4])(
+    'transfers full-hit momentum and retains vertical tip offset %s effects',
+    (tip) => {
+      const cue = launch(vec(), 0, 2, vec(0, tip))
+      const object = ball(vec(0, 2 * R))
+      const before = energy(cue)
+      hitBall(cue, object, elastic)
+      expect(norm(cue.v)).toBe(0)
+      expect(object.v).toEqual(vec(0, 2))
+      expect(Math.abs(energy(cue) + energy(object) - before)).toBeLessThan(energyTolerance)
+      cloth(cue, 0.05, defaults)
+      expect(Math.sign(cue.v.y)).toBe(Math.sign(tip))
+    },
+  )
 
   it('separates ideal stun velocities at right angles on a cut', () => {
     const n = vec(-0.6, 0.8)

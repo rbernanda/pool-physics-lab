@@ -1,0 +1,52 @@
+# Physics note · planar-1
+
+All distances are estimates. The engine is a planar rigid-sphere teaching model. No measurements from a particular table were fitted.
+
+## Coordinates and launch
+
+The near-left corner is the origin. Right, away from the shooter and up are positive x, y and z. The playing area is 1.27 × 2.54 m. The renderer flips y. Each sphere has radius R = 0.028575 m, mass m = 0.17 kg and inertia I = 2mR²/5. These dimensions and mass are consistent with the [WPA equipment specifications](https://www.wpapool.com/wp-content/uploads/2024/01/RECOMMENDED-EQUIPMENT-SPECIFICATIONS.pdf).
+
+Let P(x,y) = (−y,x). Aim θ is clockwise from +y. A level cue supplies selected center speed V along d = (sin θ, cos θ). Front-view tip coordinates (h,k) are in radii, positive right and above center. Clamp their norm to 0.5. The impulse through this offset gives
+
+- v = Vd
+- (ωx,ωy) = 5Vk P(d)/(2R)
+- ωz = 5Vh/(2R)
+
+A right hit thus has positive ωz (counterclockwise viewed from above). This simplified launch uses the commanded post-impact speed. It omits cue deflection, tip compliance, miscues, swerve, massé and jumps.
+
+## Cloth and contacts
+
+The slip at the bottom of a sphere is u = v + R P(ωx,ωy). Sliding decelerates the center opposite u at μs g. A velocity change Δv adds −5 P(Δv)/(2R) to horizontal rotation. Slip vanishes after 2|u|/(7μs g). The remaining fraction of a step rolls with ωxy = P(v)/R and speed loss μr g per second. Vertical-axis spin loses a constant magnitude per second down to zero. A ball with zero center speed still evolves under residual draw or follow.
+
+All impulses below are divided by mass. The tangential impulse is the one that would cancel contact slip, clipped to the Coulomb bound ±μ jn. Only closing contacts receive an impulse.
+
+- **Rail.** Let n be the inward normal and t = P(n). With incoming normal component vn, jn = −(1+e)vn. Tangential slip is v·t − Rωz. Set jt to the clipped negative slip divided by 3.5. Add jn n + jt t to velocity and −5jt/(2R) to ωz. Surviving horizontal spin can curve the rebound under cloth friction.
+- **Two balls.** Let n point from cue A to object B, t = P(n), and q = vA − vB. Then jn = (1+e)(q·n)/2. Slip is q·t + R(ωAz+ωBz). Divide its negative by 7 and clip to obtain jt. Add −jn n + jt t to A and subtract it from B. Both vertical spins gain 5jt/(2R). Horizontal rotations survive. This produces cut- and spin-induced throw, with no vertical contact impulse.
+- **Reference.** Inside means sidespin toward the cut. Outside means away. Running and reverse are local. With the chosen tangent, (v·t)ωz positive is running, negative is reverse. Use neutral below 0.01 m/s for either tangential speed or rim spin speed. Rebound angle is atan2(|v′·t|,v′·n). Compare equal entries with and without spin. A friction cap can saturate, so labels alone do not quantify the difference.
+
+## Solver and calibration
+
+The named defaults live in `src/physics/model.ts`. Values for ball restitution, ball friction, rail restitution and cloth coefficients are within [Dr. Dave's typical ranges](https://drdavepoolinfo.com/faq/physics/physical-properties/).
+
+| Parameter | Value | Interpretation |
+| --- | ---: | --- |
+| Gravity | 9.81 m/s² | Constant |
+| Sliding / rolling | 0.20 / 0.014 | Effective dimensionless cloth coefficients. Free sliding range 0.10–0.35 allows exploratory values |
+| Vertical spin loss | 7 rad/s² | Teaching assumption, independent of cloth speed |
+| Ball restitution / grip | 0.95 / 0.05 | Free shots |
+| Rail restitution / grip | 0.82 / 0.18 | Constant effective restitution and chosen grip |
+| Corner / side | 0.072 / 0.057 m | Capture distance along rail from nearest corner or side center |
+| Step / sample | 1/480 s / ≥1/90 s | Maximum drift and target spacing for ordinary animation samples |
+| Time bound | 36 s | Includes pure residual spin |
+
+Each drift uses exact constant-velocity ray intersections with the center planes at R and the relative two-sphere quadratic at 2R. Resolve the earliest hit, apply cloth to the elapsed interval, then handle capture before a solid cushion impulse. At equal times the fixed iteration order chooses the first contact and rechecks the others. Snapshots at both sides of every event preserve discontinuities. The common numerical threshold is 10⁻⁹ in solver units. More than eight successive negligible steps or reaching the time bound flags an unresolved result. Total kinetic energy is m|v|²/2 + I|ω|²/2. Tests allow 10⁻¹² J absolute roundoff per unpowered contact.
+
+This drift/kick approximation has first-order position error under acceleration. Very slow grazes and simultaneous contacts can be sensitive to step size and contact order. Mouth tests use center coordinates at a rail plane. Detailed jaws, pocket shelves, rattles, cushion height, deformation, vertical forces and coupled cloth friction during the impact are omitted. The model uses instantaneous planar impulses. The more detailed numerical approaches in Mathavan et al. on [cushion impacts](https://doi.org/10.1243/09544062JMES1964) and [frictional collisions](https://doi.org/10.1007/s12283-014-0158-y) provide context for these simplifications. Their full differential equations and fitted parameters are outside this implementation. See also Dr. Dave on [throw](https://drdavepoolinfo.com/tutorial/throw/) and [rail effects](https://drdavepoolinfo.com/faq/bank-kick/effects/).
+
+## What the exercises isolate
+
+The six (a,f) pairs in `src/scenarios.ts` are unchanged. Cue start is (fW,L−0.857W). Contact center is (fW,L−fW/a). Place the object 2R along normalized (−a,1) from contact. Mirrors map x to W−x and swap spin. Guided shots start at that contact with 3.3 m/s along +y, zero horizontal rotation and ±55 rad/s side. The short approach is illustrative. Perfectly elastic, frictionless ball contact isolates the [90° stun rule](https://drdavepoolinfo.com/faq/stun/90-degree-rule/). Cloth and rail effects remain active. These speed and spin values were chosen by checking pot, rail order and separation between the two spin paths. All five prediction pairs, mirrors and both spin signs, plus the far-first example, are regression tested. Invalid solutions cannot be submitted.
+
+The guided display holds the cue at its second distinct cushion contact after the ball hit and lets the object finish its pot. The solver checks the entire shot for scratches. Only cue cushion events count. The far coordinate is 4x/W diamonds. Signed error is coordinate minus guess. The application formats only at display time. The lossless first-pair oracle (1.241425, 2.092656) m and 2.49177 diamonds belongs exclusively to the geometry test.
+
+Free play starts from the tip strike with ball friction enabled. For straight drills the initial low tip compensates for spin lost on approach and the small residual velocity from restitution. The stop preset approximately cancels that residual after contact. Changing cloth, speed or distance can break the stop. Free play simulates through rest, pocketing or the stated bound. A comparison changes only the horizontal tip coordinate. Its collision sequence can differ from the reference.
