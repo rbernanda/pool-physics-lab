@@ -1,10 +1,11 @@
 import { create } from 'zustand'
-import { modelVersion, type Result } from './physics/model'
+import { modelVersion, type Result, type Point } from './physics/model'
 import { contacts, guided, initial, validate, type ValidationError, type Layout } from './scenarios'
 import { flip, grade } from './scoring'
 import { loadAttempts, recordAttempt, type Attempt } from './progress'
 import { clock, lessonEnd } from './playback'
 import { freeStart, straight, practice, opposite, legal, type Setup } from './practice'
+import { moveZone, zoneFor, type Zone } from './zone'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'done'
 export type Drill = 'cut' | 'draw' | 'stop' | 'follow' | 'far'
@@ -21,9 +22,17 @@ type State = {
   inspect?: number
   drill?: Drill
   setup?: Setup
-  history: Setup[]
+  zone?: Zone
+  placing: boolean
+  history: { setup: Setup; zone?: Zone }[]
 }
-const ready = { phase: 'ready', revealed: false, inspect: undefined, error: undefined } as const
+const ready = {
+  placing: false,
+  phase: 'ready',
+  revealed: false,
+  inspect: undefined,
+  error: undefined,
+} as const
 const opening = guided(initial)
 export const useLab = create<State>(() => ({
   ...ready,
@@ -57,6 +66,7 @@ export function changeLayout(layout: Layout) {
     baseline: undefined,
     drill: layout.index === 5 ? 'far' : undefined,
     setup: undefined,
+    zone: undefined,
     history: [],
     error: validate(shot, layout),
   })
@@ -75,8 +85,31 @@ export function selectDrill(drill: Drill) {
   const setup = drill === 'cut' ? freeStart() : straight(drill)
   resetTime()
   changeSpeed(1)
-  set({ ...ready, setup, drill, history: [], baseline: undefined })
+  const zone = get().zone ? zoneFor(drill) : undefined
+  set({ ...ready, setup, drill, zone, history: [], baseline: undefined })
 }
+function remember(setup: Setup) {
+  const { history, zone } = get()
+  return [...history.slice(-59), { setup, zone }]
+}
+
+export function toggleZone() {
+  const { phase, zone, setup, drill } = get()
+  if (!setup || phase !== 'ready' || !drill || drill === 'far') return
+  set({ zone: zone ? undefined : zoneFor(drill), placing: false, history: remember(setup) })
+}
+
+export function placeZone(placing: boolean) {
+  if (get().phase === 'ready' && get().zone) set({ placing })
+}
+
+export function adjustZone(center: Point, radius?: number, start = true) {
+  const { phase, setup, zone, history } = get()
+  if (!setup || phase !== 'ready' || !zone) return
+  const next = moveZone(zone, center, radius)
+  set({ zone: next, history: start ? remember(setup) : history })
+}
+
 export function edit(patch: Partial<Setup>, start = true) {
   const { phase, setup, history, baseline } = get()
   if (!setup || phase !== 'ready') return false
@@ -84,7 +117,8 @@ export function edit(patch: Partial<Setup>, start = true) {
   if (!legal(next)) return false
   set({
     setup: next,
-    history: start ? [...history.slice(-59), setup] : history,
+    history: start ? remember(setup) : history,
+    placing: false,
     baseline: patch.cue || patch.object ? undefined : baseline,
   })
   return true
@@ -94,9 +128,11 @@ export function undo() {
   const last = history.at(-1)
   if (!last) return
   set({
-    setup: last,
+    ...last,
+    placing: false,
     history: history.slice(0, -1),
-    baseline: last.cue === setup?.cue && last.object === setup.object ? baseline : undefined,
+    baseline:
+      last.setup.cue === setup?.cue && last.setup.object === setup.object ? baseline : undefined,
   })
 }
 export function prepare(save = false) {
@@ -110,7 +146,7 @@ export function changeSpeed(speed: number) {
 function start(shot: Result, fresh: boolean) {
   clock.end = get().setup ? shot.duration : lessonEnd(shot)
   if (fresh || clock.time >= clock.end) clock.seek(0)
-  set({ shot, phase: 'playing', inspect: undefined })
+  set({ shot, phase: 'playing', inspect: undefined, placing: false })
   if (fresh && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish()
 }
 export function play() {
@@ -154,11 +190,11 @@ export function scrub(t: number, inspect?: number) {
   } else set({ phase: 'paused', inspect })
 }
 export function compare() {
-  const { layout, shot, revealed, setup, history } = get()
+  const { layout, shot, revealed, setup } = get()
   if (!revealed) return
   if (setup) {
     const other = opposite(setup)
-    set({ setup: other, baseline: shot, history: [...history.slice(-59), setup] })
+    set({ setup: other, baseline: shot, revealed: false, history: remember(setup) })
     return start(practice(other), true)
   }
   const other: Layout = { ...layout, side: flip(layout.side) }

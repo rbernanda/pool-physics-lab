@@ -4,7 +4,8 @@ import { positions, contacts } from '../scenarios'
 import { useLab } from '../store'
 import { sample } from '../playback'
 import { format } from '../scoring'
-import { project, circle, gold, white, radius, rim, top, lime, ice } from './art'
+import { evaluateZone } from '../zone'
+import { project, scale, circle, gold, white, radius, rim, top, lime, ice } from './art'
 
 type C = CanvasRenderingContext2D
 type State = ReturnType<typeof useLab.getState>
@@ -92,11 +93,37 @@ function marker(c: C, p: Point, value: number, locale: Locale) {
   c.font = 'bold 39px Arial'
   c.fillText(format(value, 1, locale), p.x, top - 37)
 }
+function drawZone(c: C, s: State) {
+  const { zone, phase, shot, placing } = s
+  if (!zone) return
+  const center = project(zone.center)
+  const r = zone.radius * scale
+  const result = phase === 'done' ? evaluateZone(shot, zone) : undefined
+  const color = result && result.status !== 'success' ? gold : lime
+  c.save()
+  circle(c, center, r, color + '22')
+  circle(c, center, r, '#002d25aa', 10)
+  if (placing) c.setLineDash([18, 12])
+  circle(c, center, r, color, 5)
+  c.setLineDash([])
+  circle(c, center, r * 0.5, color + '80', 2)
+  for (const d of [vec(1, 0), vec(-1, 0), vec(0, -1), vec(0, 1)]) {
+    line(c, [add(center, d, 10), add(center, d, 26)], color, 4)
+  }
+  circle(c, center, 5, color)
+  if (result?.distance !== undefined) {
+    const end = project(shot.frames.at(-1)!.cue.p)
+    line(c, [center, end], color, 5, [10, 9])
+    circle(c, end, radius + 8, color, 4)
+  }
+  c.restore()
+}
 export function draw(c: C, s: State, time: number, locale: Locale) {
   const { shot, guess, phase, layout, baseline } = s
   const ready = phase === 'ready'
   c.clearRect(0, 0, c.canvas.width, c.canvas.height)
   if (s.setup) {
+    drawZone(c, s)
     if (baseline) {
       path(c, baseline, baseline.duration, 'cue', true, true)
       path(c, baseline, baseline.duration, 'object', true, true)

@@ -1,6 +1,6 @@
 # Pool Physics Lab
 
-A bilingual, browser-only practice table for learning where the cue ball goes after a cut. Version 0.1.0 ships ten scored positions with two spin choices each, two unscored rail-first variants, and a two-ball sandbox.
+A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play.
 
 ## Local setup
 
@@ -24,6 +24,14 @@ Use the globe in the header to switch between Bahasa Indonesia (ID, default) and
 3. **0:45** Select **Bandingkan spin**. The dotted path keeps the previous shot. **Ulangi** replays without counting another guess. **Posisi lain** switches between each cut and its mirror. Tap the spin chip before shooting to select a different initial spin. Open **Progres** for counts, mean absolute error and directional bias.
 4. **1:05** Switch to **Latihan bebas**. Try the default cut and reverse the side. Ball-to-ball friction can turn a pot into a miss. Choose **Simpan acuan**, change the power or tip position and shoot again. White and gold are the new shot. Dotted blue and pink trace the saved cue and object paths. Moving either ball clears the reference.
 5. **1:35** Use the dropdown to try **Lurus · Draw**, **Stop**, **Follow** or **Cut kiri · Rail depan dulu**. The last example uses the guided impact model. In the sandbox drag either ball, tap the cloth to aim, then drag the tip on the front-view ball. **Ubah** returns to the current setup. **Atur ulang** restores its preset.
+
+### Position play
+
+Open **Latihan bebas** / **Free practice**, select a cut or straight drill, and turn on **Zona target** / **Target zone**. A simple first exercise is **Lurus · Stop** / **Straight · Stop**. Shoot once with the defaults, save a baseline, then change power by one step and compare where the cue ball stops.
+
+- Choose an 8, 16 or 24 cm radius. Drag the crosshair or choose **Move** and tap the cloth. With **Move** focused, arrow keys nudge the center 1 cm, or 1 mm with Shift. Use **Move** when a ball covers the target. Undo reverts one gesture.
+- Pocket the 1 ball without scratching and leave the cue ball center inside or on the rim. Crossing the zone during the shot earns nothing. A dashed line connects the final center to the target. Distance uses the same diamond spacing as prediction (31.75 cm). No final distance is shown for a scratch or unfinished simulation.
+- The target is locked during playback. Each saved baseline is measured against the current target for a fair comparison. Editing a shot retains the target. Reset and changing free presets restore the preset target if enabled. Leaving full-table practice clears the zone. These exercises never count toward prediction statistics.
 
 ### Controls and storage
 
@@ -52,6 +60,7 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-- Position-play landing zones and multi-rail prediction challenges.
-- Separate lessons on squirt and swerve.
-- Pause the player's own video before contact and compare a drawn prediction with the observed path.
+1. Multi-rail prediction challenges. Start with a third-rail prediction, validate rail order and pot for every selectable shot and keep the results separate from two-rail practice.
+2. Compare repeatable real shots with the same model version. Record conditions, speed, cue contact, rail hits and final center. Report observed error separately from player prediction error before tuning model coefficients.
+3. Separate lessons on squirt and swerve.
+4. Pause the player's own video before contact and compare a drawn prediction with the observed path.

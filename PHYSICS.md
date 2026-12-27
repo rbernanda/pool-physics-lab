@@ -50,3 +50,9 @@ The six (a,f) pairs in `src/scenarios.ts` are unchanged. Cue start is (fW,L−0.
 The guided display holds the cue at its second distinct cushion contact after the ball hit and lets the object finish its pot. The solver checks the entire shot for scratches. Only cue cushion events count. The far coordinate is 4x/W diamonds. Signed error is coordinate minus guess. The application formats only at display time. The lossless first-pair oracle (1.241425, 2.092656) m and 2.49177 diamonds belongs exclusively to the geometry test.
 
 Free play starts from the tip strike with ball friction enabled. For straight drills the initial low tip compensates for spin lost on approach and the small residual velocity from restitution. The stop preset approximately cancels that residual after contact. Changing cloth, speed or distance can break the stop. Free play simulates through rest, pocketing or the stated bound. A comparison changes only the horizontal tip coordinate. Its collision sequence can differ from the reference.
+
+## Position play
+
+The optional position exercise reads the final frame of a completed free shot. With cue center p, target center c and radius r in meters, the distance is ‖p − c‖. A valid pot without a scratch succeeds when this distance is at most r, allowing machine roundoff at the boundary. Distance in diamonds is 4‖p − c‖/W. A target is a visual guide with no collision response. The circle stays inside the cue-center rail planes, including when enlarged.
+
+The fixed centers in `src/zone.ts` were chosen to be reachable with the current presets. The test cases in `tests/zone.test.ts` vary only speed to establish a successful shot for each target. This verifies playability within the model. Physical accuracy still requires independent measurements on a real table.

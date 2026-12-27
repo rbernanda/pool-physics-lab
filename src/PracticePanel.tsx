@@ -17,6 +17,7 @@ import { format, railName, spinName, validationMessage } from './scoring'
 import { useLocale, type Locale } from './i18n'
 import { practiceCopy } from './practiceCopy'
 import { useLab, edit, undo, selectDrill, prepare, play, scrub, compare, type Drill } from './store'
+import { ZoneControls, ZoneFeedback } from './ZonePanel'
 import { Timeline } from './Timeline'
 
 const keys: Record<string, Point> = {
@@ -183,12 +184,16 @@ function farRebound(first: Contact, locale: Locale) {
 function PracticeResult() {
   const locale = useLocale()
   const copy = practiceCopy[locale]
-  const { shot, baseline, setup, phase } = useLab()
+  const { shot, baseline, setup, phase, zone } = useLab()
   const first = contacts(shot)[0]
   const disabled = phase === 'playing'
   return (
     <div className="results" aria-live="polite">
-      <b>{outcome(shot, locale)}</b>
+      {zone ? (
+        <ZoneFeedback zone={zone} shot={shot} baseline={baseline} />
+      ) : (
+        <b>{outcome(shot, locale)}</b>
+      )}
       {setup && (
         <p>
           {copy.initial} ·{' '}
@@ -238,7 +243,7 @@ function PracticeResult() {
 export function Practice() {
   const locale = useLocale()
   const copy = practiceCopy[locale]
-  const { drill, setup, phase, history, baseline, revealed, layout, error } = useLab()
+  const { drill, setup, phase, history, baseline, revealed, layout, error, zone } = useLab()
   const spin = spinName(layout.side, locale)
   const guidedHint =
     locale === 'id'
@@ -276,7 +281,10 @@ export function Practice() {
             </option>
           ))}
         </select>
-        <p>{!setup ? guidedHint : ready ? copy.aimHelp : copy.inspectHelp}</p>
+        {setup && ready && <ZoneControls />}
+        {(!zone || !ready) && (
+          <p>{!setup ? guidedHint : ready ? copy.aimHelp : copy.inspectHelp}</p>
+        )}
       </div>
       <div className="controls">
         {error && <p role="alert">{validationMessage(error, locale)}</p>}

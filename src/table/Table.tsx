@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Application, Sprite, Texture } from 'pixi.js'
 import { sub, norm, type Id } from '../physics/model'
 import { clock } from '../playback'
-import { edit, useLab, setGuess, finish } from '../store'
+import { adjustZone, placeZone, edit, useLab, setGuess, finish } from '../store'
 import { tableArt, ballArt, project, surface, rim, top, width, height, unproject } from './art'
 import { useLocale } from '../i18n'
 import { copy } from '../copy'
@@ -82,7 +82,12 @@ export function Table() {
   const ref = useRef<HTMLDivElement>(null)
   const editable = useLab((s) => (s.phase === 'ready' ? s.setup : undefined))
   const full = useLab((s) => !!s.setup)
-  const gesture = useRef<{ key: Id | 'angle'; started: boolean }>({ key: 'angle', started: false })
+  const target = useLab((s) => (s.phase === 'ready' ? s.zone : undefined))
+  const placing = useLab((s) => s.placing)
+  const gesture = useRef<{ key: Id | 'angle' | 'zone'; started: boolean }>({
+    key: 'angle',
+    started: false,
+  })
   useEffect(() => {
     const controller = new AbortController()
     void mount(ref.current!, full, controller.signal)
@@ -100,14 +105,29 @@ export function Table() {
         object = sub(point, setup.object)
       if (e.type === 'pointerdown') {
         const nearest = norm(cue) < norm(object) ? 'cue' : 'object'
-        const key =
-          Math.min(norm(cue), norm(object)) < Math.max(0.05, 28 / box.width) ? nearest : 'angle'
-        gesture.current = { key, started: false }
+        // Resolve overlapping touch areas by distance. Explicit placement can
+        // also reach targets hidden directly under a ball.
+        const ballDistance = Math.min(norm(cue), norm(object))
+        const key = ballDistance < Math.max(0.05, 28 / box.width) ? nearest : 'angle'
+        const grabTarget =
+          target &&
+          (placing || norm(sub(point, target.center)) < Math.min(ballDistance, 26 / box.width))
+        gesture.current = { key: grabTarget ? 'zone' : key, started: false }
         e.currentTarget.setPointerCapture(e.pointerId)
-        if (key !== 'angle') return
+        if (gesture.current.key !== 'angle') return
       }
       if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
       const g = gesture.current
+      if (g.key === 'zone') {
+        // On bare cloth finish a one-tap placement only after finger lift.
+        if (placing && e.type !== 'pointerup') return
+        if (e.type !== 'pointerup' || g.started || placing) {
+          adjustZone(point, undefined, !g.started)
+          g.started = true
+        }
+        if (e.type === 'pointerup') placeZone(false)
+        return
+      }
       // Keep vertical page scrolling available on bare cloth. A tap sets aim.
       if (g.key === 'angle' && e.pointerType === 'touch' && e.type !== 'pointerup') return
       if (e.type === 'pointerup' && g.key !== 'angle') return
@@ -137,6 +157,15 @@ export function Table() {
       onPointerMove={drag}
       onPointerUp={drag}
     >
+      {target && (
+        <span
+          className="drag-zone"
+          style={{
+            left: (project(target.center).x / width) * 100 + '%',
+            top: (project(target.center).y / height(true)) * 100 + '%',
+          }}
+        />
+      )}
       {editable &&
         [editable.cue, editable.object].map((v, i) => {
           const p = project(v)
