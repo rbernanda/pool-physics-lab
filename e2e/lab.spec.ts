@@ -100,7 +100,7 @@ test('cancel playback, edit ball positions, keep a usable narrow viewport', asyn
   await page.getByText('Pukul', { exact: true }).click()
   await page.getByText('Posisi lain').click()
   await expect(page.getByLabel('Tebakan diamond')).toHaveValue('2')
-  await page.getByText('Latihan bebas').click()
+  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
   const canvas = page.locator('.full canvas')
   await expect(canvas).toBeVisible()
   await canvas.scrollIntoViewIfNeeded()

@@ -17,6 +17,7 @@ import {
 import { simulate } from './physics/simulate'
 import { initial, positions } from './scenarios'
 
+export type FreeDrill = 'cut' | 'draw' | 'stop' | 'follow'
 export type Setup = {
   cue: Point
   object: Point

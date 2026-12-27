@@ -80,11 +80,16 @@ async function mount(host: HTMLDivElement, full: boolean, signal: AbortSignal) {
 export function Table() {
   const t = copy[useLocale()]
   const ref = useRef<HTMLDivElement>(null)
+  const debug = useLab((s) => !!s.debug)
   const editable = useLab((s) => (s.phase === 'ready' ? s.setup : undefined))
   const side = useLab((s) =>
-    !s.drill && s.layout.railCount === 3 ? (s.layout.mirror ? 'right' : 'left') : undefined,
+    !s.drill && !s.debug && s.layout.railCount === 3
+      ? s.layout.mirror
+        ? 'right'
+        : 'left'
+      : undefined,
   )
-  const full = useLab((s) => !!s.setup) || !!side
+  const full = useLab((s) => !!s.setup) || !!side || debug
   const target = useLab((s) => (s.phase === 'ready' ? s.zone : undefined))
   const placing = useLab((s) => s.placing)
   const gesture = useRef<{ key: Id | 'angle' | 'zone'; started: boolean }>({
@@ -164,7 +169,7 @@ export function Table() {
       style={{ aspectRatio: width / height(full) }}
       ref={ref}
       role="img"
-      aria-label={side ? t.longCanvas : full ? t.freeCanvas : t.canvas}
+      aria-label={debug ? t.debugCanvas : side ? t.longCanvas : full ? t.freeCanvas : t.canvas}
       onPointerDown={drag}
       onPointerMove={drag}
       onPointerUp={drag}

@@ -1,8 +1,8 @@
 import { add, sub, type Result, type Frame, type Ball } from './physics/model'
 import { contacts, type RailCount } from './scenarios'
 
-/** Interpolate positions only. Zero-length pairs select the post-impulse sample. */
-export function sample(r: Result, time: number): Frame {
+/** Last saved snapshot at or before time. Ties select the post-impulse state. */
+export function frameAt(r: Result, time: number): number {
   const frames = r.frames
   let lo = 0,
     hi = frames.length
@@ -11,8 +11,14 @@ export function sample(r: Result, time: number): Frame {
     if (frames[mid].time <= time) lo = mid
     else hi = mid
   }
-  const a = frames[lo],
-    b = frames[hi]
+  return lo
+}
+
+/** Interpolate positions only during regular playback. */
+export function sample(r: Result, time: number): Frame {
+  const index = frameAt(r, time)
+  const a = r.frames[index],
+    b = r.frames[index + 1]
   if (!b || a.time >= time) return a
   const mix = (x: Ball, y: Ball) => ({
     ...x,

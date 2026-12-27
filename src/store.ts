@@ -11,12 +11,21 @@ import {
 } from './scenarios'
 import { flip, grade } from './scoring'
 import { loadAttempts, recordAttempt, type Attempt } from './progress'
-import { clock, lessonEnd } from './playback'
-import { freeStart, straight, practice, opposite, legal, type Setup } from './practice'
+import { clock, frameAt, lessonEnd } from './playback'
+import type { SavedShot } from './library'
+import {
+  freeStart,
+  straight,
+  practice,
+  opposite,
+  legal,
+  type FreeDrill,
+  type Setup,
+} from './practice'
 import { moveZone, zoneFor, type Zone } from './zone'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'done'
-export type Drill = 'cut' | 'draw' | 'stop' | 'follow' | 'far'
+export type Drill = FreeDrill | 'far'
 type State = {
   layout: Layout
   shot: Result
@@ -28,6 +37,7 @@ type State = {
   error?: ValidationError
   speed: number
   inspect?: number
+  debug?: { index: number; returnTime: number; returnEnd: number; speed: number }
   drill?: Drill
   setup?: Setup
   zone?: Zone
@@ -39,6 +49,7 @@ const ready = {
   phase: 'ready',
   revealed: false,
   inspect: undefined,
+  debug: undefined,
   error: undefined,
 } as const
 const opening = guided(initial)
@@ -92,11 +103,16 @@ export function nextLayout() {
 export function selectDrill(drill: Drill) {
   if (drill === 'far') return changeLayout({ ...initial, index: 5 })
   const setup = drill === 'cut' ? freeStart() : straight(drill)
+  const zone = get().zone ? zoneFor(drill) : undefined
+  openShot({ setup, drill, zone })
+}
+/** Restore editable inputs. Only the next explicit shot runs the free solver. */
+export function openShot({ setup, drill, zone }: Pick<SavedShot, 'setup' | 'drill' | 'zone'>) {
   resetTime()
   changeSpeed(1)
-  const zone = get().zone ? zoneFor(drill) : undefined
   set({ ...ready, setup, drill, zone, history: [], baseline: undefined })
 }
+
 function remember(setup: Setup) {
   const { history, zone } = get()
   return [...history.slice(-59), { setup, zone }]
@@ -159,12 +175,18 @@ function start(shot: Result, fresh: boolean) {
   if (fresh && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish()
 }
 export function play() {
-  const { shot, setup, phase, error } = get()
+  const { shot, setup, phase, error, debug } = get()
   if (error) return
+  if (debug) {
+    if (phase === 'done') clock.seek(0)
+    set({ phase: 'playing' })
+    return
+  }
   start(phase === 'ready' && setup ? practice(setup) : shot, phase === 'ready')
 }
 export function finish() {
-  const { shot, layout, guess, revealed, attempts, baseline, drill } = get()
+  const { shot, layout, guess, revealed, attempts, baseline, drill, debug } = get()
+  if (debug) return seekFrame(shot.frames.length - 1)
   clock.seek(clock.end)
   const g = !drill && !revealed && !baseline ? grade(shot, layout, guess) : undefined
   const updated =
@@ -195,7 +217,41 @@ export function finish() {
   })
 }
 export function pause() {
+  if (get().debug) return seekFrame(frameAt(get().shot, clock.time))
   set({ phase: 'paused' })
+}
+
+/** Inspect the original trajectory, including the part beyond a guided lesson. */
+export function openDebug() {
+  const { shot, revealed, debug, inspect, speed } = get()
+  if (!revealed || debug) return
+  const contact = inspect === undefined ? undefined : shot.events[inspect]
+  const index = contact ? shot.frames.indexOf(contact.before) : frameAt(shot, clock.time)
+  const { time: returnTime, end: returnEnd } = clock
+  clock.end = shot.duration
+  clock.seek(shot.frames[index].time)
+  set({
+    debug: { index, returnTime, returnEnd, speed },
+    phase: index === shot.frames.length - 1 ? 'done' : 'paused',
+  })
+}
+/** A timestamp alone cannot select both sides of an impulse. */
+export function seekFrame(index: number) {
+  const { shot, debug } = get()
+  if (!debug || !Number.isInteger(index) || !shot.frames[index]) return
+  clock.seek(shot.frames[index].time)
+  set({
+    debug: { ...debug, index },
+    phase: index === shot.frames.length - 1 ? 'done' : 'paused',
+  })
+}
+export function closeDebug() {
+  const { debug } = get()
+  if (!debug) return
+  clock.end = debug.returnEnd
+  clock.speed = debug.speed
+  clock.seek(debug.returnTime)
+  set({ debug: undefined, speed: clock.speed, phase: clock.time === clock.end ? 'done' : 'paused' })
 }
 export function scrub(t: number, inspect?: number) {
   clock.seek(t)
@@ -205,8 +261,8 @@ export function scrub(t: number, inspect?: number) {
   } else set({ phase: 'paused', inspect })
 }
 export function compare() {
-  const { layout, shot, revealed, setup } = get()
-  if (!revealed) return
+  const { layout, shot, revealed, setup, debug } = get()
+  if (!revealed || debug) return
   if (setup) {
     const other = opposite(setup)
     set({ setup: other, baseline: shot, revealed: false, history: remember(setup) })

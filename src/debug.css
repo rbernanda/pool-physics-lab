@@ -1,0 +1,251 @@
+.timeline #open-debug {
+  width: 100%;
+  margin-top: 12px;
+  color: var(--green);
+  background: #bdf75d0b;
+  border-color: #bdf75d40;
+}
+#open-debug svg:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+.debug {
+  max-width: 980px;
+  grid-template-columns: minmax(290px, 1fr) minmax(375px, 455px);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  margin-top: 22px;
+  gap: 14px clamp(25px, 6vw, 80px);
+  font-variant-numeric: tabular-nums;
+}
+.debug .board {
+  grid-column: 1;
+  grid-row: 1/4;
+  max-width: clamp(300px, calc(50svh - 30px), 460px);
+}
+.debug .table.full {
+  cursor: default;
+}
+.debug-head,
+.meters,
+.debug-controls {
+  grid-column: 2;
+}
+.debug-head h1 {
+  margin: 0 auto 0 3px;
+  font-size: 25px;
+}
+.debug-head small {
+  font-size: 12px;
+  letter-spacing: 0;
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+}
+.debug button,
+.debug select {
+  min-width: 44px;
+  background: #24282f;
+  font-size: 14px;
+  color: #edf0f3;
+  border: 1px solid #3b4047;
+  padding: 0 10px;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.debug button:disabled {
+  opacity: 0.36;
+}
+.debug-head button:last-child {
+  background: var(--green);
+  color: #15200b;
+  border-color: transparent;
+  padding: 0 15px;
+}
+.debug-head button:last-child:hover {
+  background: #d0ff83;
+  color: #15200b;
+}
+.meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.meters section,
+.contact-metrics {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.debug h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.meters h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.meters h2:before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 100%;
+  background: white;
+}
+.meters section + section h2:before {
+  background: #ffc852;
+}
+.meters section div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.meters section div:nth-child(4) {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+.meters output,
+.frame-count {
+  font: 600 15px var(--display);
+  font-variant-numeric: tabular-nums;
+  color: white;
+}
+.frame-count {
+  margin: 3px 0 9px;
+}
+.frame-count span:first-child {
+  color: var(--green);
+}
+.frame-count span:nth-child(2) {
+  font-size: 13px;
+  color: var(--muted);
+}
+.debug-controls .row {
+  margin-bottom: 10px;
+}
+.debug select {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.debug p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 13px 0 0;
+}
+.debug p[role='alert'] {
+  color: #ffc852;
+}
+.contact-metrics {
+  margin-top: 15px;
+}
+.contact-metrics table {
+  margin-top: 8px;
+  font-size: 13px;
+  table-layout: fixed;
+}
+.contact-metrics thead th:first-child {
+  width: 39%;
+}
+.contact-metrics td,
+.contact-metrics th {
+  padding: 5px 0;
+}
+.contact-metrics tbody th {
+  font-weight: 500;
+  color: #b9c0c9;
+}
+.contact-switch {
+  display: flex;
+  gap: 9px;
+  margin-top: 10px;
+}
+.contact-switch button {
+  flex: 1;
+}
+.contact-switch button[aria-pressed='true']:first-child {
+  color: #64eaff;
+  border-color: currentColor;
+}
+.contact-switch button[aria-pressed='true']:last-child {
+  color: var(--green);
+  border-color: currentColor;
+}
+@media (max-width: 800px) {
+  .debug {
+    display: grid;
+    margin-top: 10px;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(142px, 1fr);
+    grid-template-rows: auto auto auto;
+    align-items: center;
+  }
+  .debug-head,
+  .debug-controls {
+    grid-column: 1/-1;
+  }
+  .debug-head h1 {
+    font-size: 21px;
+  }
+  .debug .board {
+    grid-row: 2;
+    max-width: 208px;
+    margin: 0;
+  }
+  .meters {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .meters section {
+    padding: 9px 10px;
+    border-radius: 12px;
+  }
+  .meters section div {
+    font-size: 11px;
+    line-height: 1.44;
+  }
+  .meters section div:nth-child(4) {
+    margin-bottom: 3px;
+    padding-bottom: 3px;
+  }
+  .meters h2 {
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .meters output {
+    font-size: 13px;
+  }
+  .frame-count {
+    font-size: 14px;
+  }
+  .contact-metrics {
+    padding: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .debug {
+    gap: 6px;
+  }
+  .debug-head h1 {
+    font-size: 18px;
+  }
+  .debug-head button:last-child {
+    padding: 0 9px;
+  }
+  .meters section {
+    padding: 7px;
+  }
+  .frame-count,
+  .frame-count span:nth-child(2) {
+    font-size: 12px;
+  }
+}

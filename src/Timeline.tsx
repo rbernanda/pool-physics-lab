@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react'
-import { Pause, Play, ChevronDown } from 'lucide-react'
-import { useLab, pause, play, changeSpeed, scrub } from './store'
+import { Pause, Play, ChevronDown, Activity, ArrowUpRight } from 'lucide-react'
+import { useLab, pause, play, changeSpeed, scrub, openDebug } from './store'
+import { copy as appCopy } from './copy'
 import { clock } from './playback'
 import { format, railName } from './scoring'
 import { useLocale } from './i18n'
@@ -9,7 +10,7 @@ import { Inspector } from './Inspector'
 export function Timeline() {
   const locale = useLocale()
   const copy = inspectorCopy[locale]
-  const { phase, speed, shot, setup, inspect } = useLab()
+  const { phase, speed, shot, setup, inspect, revealed } = useLab()
   const slider = useRef<HTMLInputElement>(null)
   const timer = useRef<HTMLOutputElement>(null)
   useEffect(() => {
@@ -83,6 +84,13 @@ export function Timeline() {
           </summary>
           <Inspector event={shot.events[inspect]} guided={!setup} />
         </details>
+      )}
+      {revealed && (
+        <button id="open-debug" onClick={openDebug}>
+          <Activity />
+          {appCopy[locale].debug}
+          <ArrowUpRight />
+        </button>
       )}
     </section>
   )

@@ -25,12 +25,14 @@ import {
   compare,
   nextLayout,
   changeLayout,
+  closeDebug,
   scrub,
   selectDrill,
 } from './store'
 import { summarize, attemptsFor } from './progress'
 import { question, grade, signed, format, spinName, validationMessage, flip } from './scoring'
 import { Timeline } from './Timeline'
+import { DebugView } from './DebugView'
 import { Practice } from './PracticePanel'
 import { useLocale, setLocale } from './i18n'
 import { copy, diamondUnit } from './copy'
@@ -139,6 +141,8 @@ function Help() {
       <p>{t.stun}</p>
       <p>{t.spinHelp}</p>
       <p>{t.limits}</p>
+      <h3>{t.debug}</h3>
+      <p>{t.debugHelp}</p>
     </>
   )
 }
@@ -163,6 +167,7 @@ function Header() {
             className={!drill ? 'active' : ''}
             onClick={() => {
               if (drill) changeLayout(initial)
+              else closeDebug()
             }}
           >
             <Target />
@@ -172,6 +177,7 @@ function Header() {
             className={drill ? 'active' : ''}
             onClick={() => {
               if (!drill) selectDrill('cut')
+              else closeDebug()
             }}
           >
             <SlidersHorizontal />
@@ -421,17 +427,21 @@ function Legend() {
 export function App() {
   const locale = useLocale()
   const t = copy[locale]
-  const { drill, setup, layout } = useLab()
+  const { drill, setup, layout, debug } = useLab()
   return (
     <>
       <Header />
-      <main className={setup ? 'free' : !drill && layout.railCount === 3 ? 'multi' : ''}>
-        <div className="board">
-          <Table />
-          <Legend />
-        </div>
-        {drill ? <Practice /> : <Challenge />}
-      </main>
+      {debug ? (
+        <DebugView />
+      ) : (
+        <main className={setup ? 'free' : !drill && layout.railCount === 3 ? 'multi' : ''}>
+          <div className="board">
+            <Table />
+            <Legend />
+          </div>
+          {drill ? <Practice /> : <Challenge />}
+        </main>
+      )}
       <footer>
         {t.table} <b>·</b> {setup ? t.launch : t.guided} <b>·</b> {t.estimate}
       </footer>

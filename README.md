@@ -1,6 +1,6 @@
 # Pool Physics Lab
 
-A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play.
+A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Save setups in the Shot Library and inspect or export a shot in Physics Debug Mode.
 
 ## Local setup
 
@@ -42,6 +42,16 @@ Open **Latihan bebas** / **Free practice**, select a cut or straight drill, and 
 - Pocket the 1 ball without scratching and leave the cue ball center inside or on the rim. Crossing the zone during the shot earns nothing. A dashed line connects the final center to the target. Distance uses the same diamond spacing as prediction (31.75 cm). No final distance is shown for a scratch or unfinished simulation.
 - The target is locked during playback. Each saved baseline is measured against the current target for a fair comparison. Editing a shot retains the target. Reset and changing free presets restore the preset target if enabled. Leaving full-table practice clears the zone. These exercises never count toward prediction statistics.
 
+### Repeat an experiment
+
+1. In **Latihan bebas → Koleksi pukulan** / **Free practice → Shot library**, name the current setup and choose **Simpan** / **Save**. Try a straight draw shot with an 8 cm target. The library saves the original ball positions, aim, launch speed, tip, cloth friction, preset, optional target and model version. Saving after a shot captures its starting setup.
+2. Use the small table preview and settings to identify a shot. Load, rename, duplicate or delete it from the list. **Buka** / **Load** clears the temporary baseline, undo history and playback, then waits for **Pukul** / **Shoot**. A different model version requires confirmation. The current model runs the shot. The guided far-rail-first example has no editable strike to save.
+3. After the result appears, open **Debug fisika** / **Physics debug** under the timeline. A selected contact opens on its incoming frame. Use **Lompat ke kontak** / **Jump to contact** to find the launch, a contact, or the last frame. Use the arrows or the focused slider to step one stored snapshot at a time. **Sebelum** / **Before** and **Sesudah** / **After** show the two sides of an impact at the same instant.
+4. Compare the cyan incoming and green outgoing arrows with the dashed normal. Read both centers, speeds and three spin components while playing. The clock shows simulation seconds. Debug includes the complete shot beyond the last scored cushion. The back arrow restores the original playhead and speed. Inspection and replay leave the score unchanged.
+5. Download **CSV**, reload the same setup and repeat. With unchanged inputs and model in the same runtime, both exports should match exactly. To isolate one variable, raise the speed one step, save a second named setup and compare the first collision and resting centers. See [the trace conventions](PHYSICS.md#debug-frames-and-csv) before comparing a guided example with table observations.
+
+The library uses the localStorage key `pool-physics-lab:library:v1` with a versioned list of named setups. It stores no trajectories, guesses or progress. Names are trimmed and limited to 60 characters. Invalid or duplicate-ID rows are skipped with a count. The next successful write retains the valid entries. An unreadable collection or unknown schema stays untouched. If storage is blocked, full or changed since the dialog opened, edits stay in memory until reload. Saved setups are local to this browser and origin.
+
 ### Controls and storage
 
 Use Tab and Enter or Space for controls. Arrow keys adjust focused sliders and the tip. Expand **Posisi dengan keyboard**, focus a ball and use arrows for 1 cm moves or Shift+arrow for 1 mm. The timeline jumps to contacts or scrubs continuously. Reduced motion starts new shots on the final frame. Explicit replay still animates.
@@ -53,6 +63,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/physics/` contains DOM-free SI state, impulses, cloth integration, event detection and snapshots.
 - `src/scenarios.ts` generates the brief's six pairs and mirrors. `src/practice.ts` defines legal free setups and strike presets. `src/scoring.ts` derives grades from events. See [the model note](PHYSICS.md).
 - `src/store.ts` coordinates Zustand transitions. `src/progress.ts` validates stored rows and computes statistics. `src/playback.ts` samples one trajectory per shot. Animation time runs outside React.
+- `src/library.ts` validates and persists shot inputs. `src/telemetry.ts` pairs exact frame references with contacts and writes locale-independent CSV. `src/DebugView.tsx` drives numeric readouts directly from the external playback clock.
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
@@ -69,4 +80,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for Physics Debug Mode, Shot Library, real-table validation, Ghost Ball & Tangent Line, Shot Sharing, squirt and swerve, and video analysis.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for real-table validation, Ghost Ball & Tangent Line, Shot Sharing, squirt and swerve, and video analysis.

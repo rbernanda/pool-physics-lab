@@ -2,7 +2,7 @@ import type { Locale } from '../i18n'
 import { add, ball, sub, unit, perp, vec, type Point, type Result, type Id } from '../physics/model'
 import { positions, contacts, type RailCount } from '../scenarios'
 import { useLab } from '../store'
-import { sample } from '../playback'
+import { frameAt, sample } from '../playback'
 import { format } from '../scoring'
 import { evaluateZone } from '../zone'
 import { project, scale, circle, gold, white, radius, rim, top, lime, ice } from './art'
@@ -118,10 +118,32 @@ function drawZone(c: C, s: State) {
   }
   c.restore()
 }
+function drawDebug(c: C, s: State, time: number) {
+  const { shot, phase, debug } = s
+  const index = phase === 'playing' ? frameAt(shot, time) : debug!.index
+  const frame = shot.frames[index]
+  if (s.zone) drawZone(c, s)
+  path(c, shot, frame.time, 'cue')
+  path(c, shot, frame.time, 'object')
+  const event = shot.events.find((e) => e.before === frame || e.after === frame)
+  if (event) {
+    const { id, normal, before, after } = event
+    const center = project(before[id].p)
+    const offset = (v: Point, length: number) => add(center, unit(vec(v.x, -v.y)), length)
+    line(c, [offset(normal, -128), offset(normal, 128)], white, 6, [12, 10])
+    const a = before[id].v
+    const b = after[id].v
+    if (a.x || a.y) arrow(c, offset(a, -158), offset(a, -36), ice)
+    if (b.x || b.y) arrow(c, offset(b, 36), offset(b, 158), lime)
+    circle(c, center, radius + 6, frame === before ? ice : lime, 5)
+  }
+  return frame
+}
 export function draw(c: C, s: State, time: number, locale: Locale) {
   const { shot, guess, phase, layout, baseline } = s
   const ready = phase === 'ready'
   c.clearRect(0, 0, c.canvas.width, c.canvas.height)
+  if (s.debug) return drawDebug(c, s, time)
   if (s.setup) {
     drawZone(c, s)
     if (baseline) {

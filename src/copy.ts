@@ -1,6 +1,10 @@
 import type { Locale } from './i18n'
 
 const id = {
+  debugCanvas: 'Lintasan lengkap di meja. Garis putus-putus menandai normal kontak.',
+  debug: 'Debug fisika',
+  debugHelp:
+    'Setelah pukulan selesai, buka Debug fisika di bawah linimasa. Pilih kontak untuk melihat laju, spin dan sudut sebelum dan sesudah benturan. Unduh CSV untuk membandingkan hasil. Di Latihan bebas, buka Koleksi pukulan untuk menyimpan posisi dan pengaturan di browser ini.',
   progressTitle: 'Progres latihan',
   mode: 'Rail sasaran',
   second: 'Rail ke-2',
@@ -67,6 +71,10 @@ const id = {
   canvas: 'Meja biliar, ketuk rail depan untuk memilih diamond',
 }
 const en: typeof id = {
+  debugCanvas: 'Full table trajectory. The dashed line marks the contact normal.',
+  debug: 'Physics debug',
+  debugHelp:
+    'After the shot, open Physics debug below the timeline. Pick a contact to compare speed, spin and angles before and after impact. Download the CSV to compare runs. In Free practice, open Shot library to save layouts and settings in this browser.',
   progressTitle: 'Practice progress',
   mode: 'Target rail',
   second: '2nd rail',

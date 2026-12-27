@@ -19,6 +19,7 @@ import { practiceCopy } from './practiceCopy'
 import { useLab, edit, undo, selectDrill, prepare, play, scrub, compare, type Drill } from './store'
 import { ZoneControls, ZoneFeedback } from './ZonePanel'
 import { Timeline } from './Timeline'
+import { ShotLibrary } from './ShotLibrary'
 
 const keys: Record<string, Point> = {
   ArrowLeft: vec(-1, 0),
@@ -281,6 +282,7 @@ export function Practice() {
             </option>
           ))}
         </select>
+        <ShotLibrary />
         {setup && ready && <ZoneControls />}
         {(!zone || !ready) && (
           <p>{!setup ? guidedHint : ready ? copy.aimHelp : copy.inspectHelp}</p>
