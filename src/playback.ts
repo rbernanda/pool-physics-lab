@@ -1,5 +1,5 @@
 import { add, sub, type Result, type Frame, type Ball } from './physics/model'
-import { contacts } from './scenarios'
+import { contacts, type RailCount } from './scenarios'
 
 /** Interpolate positions only. Zero-length pairs select the post-impulse sample. */
 export function sample(r: Result, time: number): Frame {
@@ -21,9 +21,9 @@ export function sample(r: Result, time: number): Frame {
   return { time, cue: mix(a.cue, b.cue), object: mix(a.object, b.object) }
 }
 
-export function lessonEnd(r: Result) {
+export function lessonEnd(r: Result, railCount: RailCount = 2) {
   return Math.max(
-    contacts(r)[1]?.after.time ?? r.duration,
+    contacts(r)[railCount - 1]?.after.time ?? r.duration,
     r.events.find((e) => e.id === 'object' && e.kind === 'pocket')?.after.time ?? 0,
   )
 }

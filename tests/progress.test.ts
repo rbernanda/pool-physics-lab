@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { loadAttempts, recordAttempt, summarize, type Attempt } from '../src/progress'
+import { attemptsFor, loadAttempts, recordAttempt, summarize, type Attempt } from '../src/progress'
 
 const shot: Attempt = {
   id: 'challenge-1',
@@ -46,6 +46,41 @@ it('salvages valid attempts and ignores unknown versions, corrupt rows and dupli
   expect(loadAttempts()).toEqual([shot])
   vi.stubGlobal('localStorage', { getItem: () => '{' })
   expect(loadAttempts()).toEqual([])
+})
+
+it('keeps legacy results in two-rail stats when saving and reloading both modes', () => {
+  const legacy = { ...shot, guess: 1, result: 0.5 }
+  const second: Attempt = { ...shot, id: 'second', railCount: 2, guess: 4, result: 3 }
+  const third: Attempt = { ...shot, id: 'third', railCount: 3, guess: 6.75, result: 8 }
+  const data = new Map([['pool-physics-lab:attempts:v1', JSON.stringify([legacy])]])
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => data.set(key, value),
+  })
+  const saved = recordAttempt(recordAttempt(loadAttempts(), third), second)
+  expect(recordAttempt(saved, { ...third, spin: 'left' })).toBe(saved)
+  const rows = loadAttempts()
+  expect(rows).toEqual([legacy, third, second])
+  expect(summarize(attemptsFor(rows, 2))).toEqual({ count: 2, mae: 0.75, bias: -0.75 })
+  expect(summarize(attemptsFor(rows, 3))).toEqual({ count: 1, mae: 1.25, bias: 1.25 })
+})
+
+it('checks both coordinates against the selected rail length and rejects unknown modes', () => {
+  const invalid = [
+    { result: 4.01 },
+    { railCount: 2, guess: 4.01 },
+    { railCount: 2, result: 4.01 },
+    { railCount: 3, guess: 8.01 },
+    { railCount: 3, result: 8.01 },
+    { railCount: 3, result: -0.01 },
+    { railCount: 4 },
+    { railCount: '3' },
+    { railCount: null },
+  ].map((fields, index) => ({ ...shot, ...fields, id: String(index) }))
+  const endpoint: Attempt = { ...shot, railCount: 3, guess: 8, result: 0 }
+  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify([...invalid, endpoint, endpoint]) })
+  expect(loadAttempts()).toEqual([endpoint])
+  expect(recordAttempt([], { ...shot, railCount: 3, guess: 8.1 })).toEqual([])
 })
 
 it('retains session progress without storage and skips invalid grades', () => {

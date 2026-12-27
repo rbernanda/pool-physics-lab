@@ -4,6 +4,8 @@ export type Attempt = {
   id: string
   scenarioId: string
   modelVersion: string
+  /** Older v1 submissions always predicted the second rail. */
+  railCount?: 2 | 3
   spin: 'left' | 'right'
   guess: number
   result: number
@@ -13,21 +15,24 @@ export type Attempt = {
 
 const storageKey = 'pool-physics-lab:attempts:v1'
 
-function isDiamond(value: unknown): value is number {
-  return typeof value === 'number' && value >= 0 && value <= 4
+function isDiamond(value: unknown, limit: number): value is number {
+  return typeof value === 'number' && value >= 0 && value <= limit
 }
 
 function isAttempt(value: unknown): value is Attempt {
   if (!value || typeof value !== 'object') return false
   const row = value as Partial<Attempt>
+  const { railCount = 2 } = row
+  if (railCount !== 2 && railCount !== 3) return false
+  const limit = railCount === 3 ? 8 : 4
   return (
     row.schemaVersion === 1 &&
     [row.id, row.scenarioId, row.modelVersion].every(
       (field) => typeof field === 'string' && field.trim().length > 0,
     ) &&
     (row.spin === 'left' || row.spin === 'right') &&
-    isDiamond(row.guess) &&
-    isDiamond(row.result) &&
+    isDiamond(row.guess, limit) &&
+    isDiamond(row.result, limit) &&
     typeof row.timestamp === 'number' &&
     Number.isFinite(row.timestamp) &&
     row.timestamp >= 0
@@ -60,7 +65,11 @@ export function recordAttempt(attempts: Attempt[], attempt: Attempt): Attempt[] 
   return updated
 }
 
-/** Positive bias means the ball arrived to the right of the guesses. */
+export function attemptsFor(attempts: Attempt[], railCount: 2 | 3): Attempt[] {
+  return attempts.filter(({ railCount: count = 2 }) => count === railCount)
+}
+
+/** Positive bias means the ball arrived at a higher diamond coordinate than predicted. */
 export function summarize(attempts: Attempt[]) {
   const count = attempts.length
   if (!count) return { count, mae: 0, bias: 0 }

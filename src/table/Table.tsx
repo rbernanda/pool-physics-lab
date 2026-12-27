@@ -81,7 +81,10 @@ export function Table() {
   const t = copy[useLocale()]
   const ref = useRef<HTMLDivElement>(null)
   const editable = useLab((s) => (s.phase === 'ready' ? s.setup : undefined))
-  const full = useLab((s) => !!s.setup)
+  const side = useLab((s) =>
+    !s.drill && s.layout.railCount === 3 ? (s.layout.mirror ? 'right' : 'left') : undefined,
+  )
+  const full = useLab((s) => !!s.setup) || !!side
   const target = useLab((s) => (s.phase === 'ready' ? s.zone : undefined))
   const placing = useLab((s) => s.placing)
   const gesture = useRef<{ key: Id | 'angle' | 'zone'; started: boolean }>({
@@ -140,6 +143,15 @@ export function Table() {
         g.started = true
       return
     }
+    if (side) {
+      if (e.type === 'pointerdown') {
+        if ((side === 'left' ? x : width - x) > 165) return
+        e.preventDefault()
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) setGuess((y - top) / 250)
+      return
+    }
     if (e.type === 'pointerdown') {
       if (y > top + 90 || useLab.getState().phase !== 'ready') return
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -148,15 +160,24 @@ export function Table() {
   }
   return (
     <div
-      className={full ? 'table full' : 'table'}
+      className={side ? 'table full multi-table' : full ? 'table full' : 'table'}
       style={{ aspectRatio: width / height(full) }}
       ref={ref}
       role="img"
-      aria-label={full ? t.freeCanvas : t.canvas}
+      aria-label={side ? t.longCanvas : full ? t.freeCanvas : t.canvas}
       onPointerDown={drag}
       onPointerMove={drag}
       onPointerUp={drag}
     >
+      {side && (
+        <div className={'side-ruler ' + side} aria-hidden="true">
+          {Array.from({ length: 9 }, (_, i) => (
+            <span key={i} style={{ top: (100 * (top + 250 * i)) / height(true) + '%' }}>
+              {i}
+            </span>
+          ))}
+        </div>
+      )}
       {target && (
         <span
           className="drag-zone"

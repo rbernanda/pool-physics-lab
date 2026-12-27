@@ -1,6 +1,6 @@
 import type { Locale } from '../i18n'
 import { add, ball, sub, unit, perp, vec, type Point, type Result, type Id } from '../physics/model'
-import { positions, contacts } from '../scenarios'
+import { positions, contacts, type RailCount } from '../scenarios'
 import { useLab } from '../store'
 import { sample } from '../playback'
 import { format } from '../scoring'
@@ -55,8 +55,8 @@ function stick(c: C, p: Point, angle: number) {
   c.fillRect(-6, 0, 12, 7)
   c.restore()
 }
-function path(c: C, r: Result, time: number, id: Id, base = false, full = false) {
-  const end = full || id === 'object' ? r.duration : (contacts(r)[1]?.after.time ?? r.duration)
+function path(c: C, r: Result, time: number, id: Id, base = false, stopAt?: RailCount) {
+  const end = stopAt ? (contacts(r)[stopAt - 1]?.after.time ?? r.duration) : r.duration
   const t = Math.min(time, end)
   const points: Point[] = []
   for (const f of r.frames) {
@@ -125,12 +125,12 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
   if (s.setup) {
     drawZone(c, s)
     if (baseline) {
-      path(c, baseline, baseline.duration, 'cue', true, true)
-      path(c, baseline, baseline.duration, 'object', true, true)
+      path(c, baseline, baseline.duration, 'cue', true)
+      path(c, baseline, baseline.duration, 'object', true)
     }
     if (!ready) {
-      path(c, shot, time, 'cue', false, true)
-      path(c, shot, time, 'object', false, true)
+      path(c, shot, time, 'cue')
+      path(c, shot, time, 'object')
       return sample(shot, time)
     }
     const { cue, object, angle } = s.setup
@@ -147,7 +147,11 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
     return { time: 0, cue: ball(cue), object: ball(object) }
   }
   const f = { ...sample(shot, time) }
-  const [first, second] = contacts(shot)
+  const rails = contacts(shot)
+  const count = layout.railCount ?? 2
+  const first = rails[0],
+    given = rails[count - 2],
+    destination = rails[count - 1]
   const { cue, object, impact, target } = positions(layout)
   const corner = project(target)
   corner.x += layout.mirror ? 9 : -9
@@ -164,7 +168,9 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
     stick(c, start, 0)
     const aim = project(object)
     arrow(c, aim, add(corner, unit(sub(aim, corner)), 68), gold)
-    line(c, [start, ghost, end], white)
+    // Stop at the last given bounce. Include the cloth-induced curve, not a straight chord.
+    if (count === 3 && given) path(c, shot, given.after.time, 'cue')
+    else line(c, [start, ghost, end], white)
     circle(c, ghost, radius, '#ffffff32')
     circle(c, ghost, radius, white, 3)
     circle(c, end, 11, '#10463b')
@@ -174,17 +180,36 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
       b = add(ghost, perp(d), -30)
     line(c, [a, add(a, perp(d), -30), b], '#ffffff88', 2)
   }
-  if (first && layout.index !== 5) {
+  if (count === 3 && given) {
+    if (ready) {
+      circle(c, project(given.before.cue.p), 13, '#10463b')
+      circle(c, project(given.before.cue.p), 12, white, 5)
+    }
+    const side = layout.mirror ? -1 : 1
+    const guessPoint = vec((layout.mirror ? rim + 1000 : rim) + side * radius, top + 250 * guess)
+    line(c, [project(given.before.cue.p), guessPoint], lime, 6, [18, 14])
+    circle(c, guessPoint, 11, '#173b28')
+    circle(c, guessPoint, 10, lime, 5)
+    const badgeX = layout.mirror ? c.canvas.width - 51 : 51
+    c.beginPath()
+    c.roundRect(badgeX - 50, guessPoint.y - 34, 100, 68, 17)
+    c.fillStyle = lime
+    c.fill()
+    c.fillStyle = '#182213'
+    c.font = 'bold 43px Arial'
+    c.textAlign = 'center'
+    c.fillText(format(guess, 1, locale), badgeX, guessPoint.y + 15)
+  } else if (first && layout.index !== 5) {
     const guessPoint = vec(rim + 250 * guess, top + radius)
     line(c, [project(first.before.cue.p), guessPoint], lime, 5, [17, 14])
     marker(c, guessPoint, guess, locale)
   }
   if (!ready) {
-    if (baseline) path(c, baseline, baseline.duration, 'cue', true)
-    path(c, shot, time, 'cue')
+    if (baseline) path(c, baseline, baseline.duration, 'cue', true, count)
+    path(c, shot, time, 'cue', false, count)
     path(c, shot, time, 'object')
-    if (second && time >= second.after.time) {
-      f.cue = second.after.cue
+    if (destination && time >= destination.after.time) {
+      f.cue = destination.after.cue
       const p = project(f.cue.p)
       circle(c, p, 32, white, 4)
     }

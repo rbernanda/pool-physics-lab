@@ -1,6 +1,14 @@
 import { create } from 'zustand'
 import { modelVersion, type Result, type Point } from './physics/model'
-import { contacts, guided, initial, validate, type ValidationError, type Layout } from './scenarios'
+import {
+  contacts,
+  guided,
+  initial,
+  validate,
+  rangeFor,
+  type ValidationError,
+  type Layout,
+} from './scenarios'
 import { flip, grade } from './scoring'
 import { loadAttempts, recordAttempt, type Attempt } from './progress'
 import { clock, lessonEnd } from './playback'
@@ -52,7 +60,7 @@ function resetTime() {
 }
 export function setGuess(value: number) {
   if (get().phase === 'ready' && !get().drill)
-    set({ guess: Math.round(Math.max(0, Math.min(4, value)) * 10) / 10 })
+    set({ guess: Math.round(Math.max(0, Math.min(rangeFor(get().layout), value)) * 10) / 10 })
 }
 export function changeLayout(layout: Layout) {
   const shot = guided(layout)
@@ -62,7 +70,7 @@ export function changeLayout(layout: Layout) {
     ...ready,
     layout,
     shot,
-    guess: 2,
+    guess: rangeFor(layout) / 2,
     baseline: undefined,
     drill: layout.index === 5 ? 'far' : undefined,
     setup: undefined,
@@ -75,6 +83,7 @@ export function nextLayout() {
   const { layout: l } = get()
   const mirror = !l.mirror
   changeLayout({
+    railCount: l.railCount,
     index: mirror ? l.index : (l.index + 1) % 5,
     mirror,
     side: mirror ? 'left' : 'right',
@@ -144,7 +153,7 @@ export function changeSpeed(speed: number) {
   clock.speed = speed
 }
 function start(shot: Result, fresh: boolean) {
-  clock.end = get().setup ? shot.duration : lessonEnd(shot)
+  clock.end = get().setup ? shot.duration : lessonEnd(shot, get().layout.railCount)
   if (fresh || clock.time >= clock.end) clock.seek(0)
   set({ shot, phase: 'playing', inspect: undefined, placing: false })
   if (fresh && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish()
@@ -163,7 +172,12 @@ export function finish() {
       ? recordAttempt(attempts, {
           schemaVersion: 1,
           id: Date.now() + '-' + attempts.length,
-          scenarioId: layout.index + '-' + (layout.mirror ? 'R' : 'L'),
+          railCount: layout.railCount ?? 2,
+          scenarioId:
+            (layout.railCount === 3 ? 'three-' : '') +
+            layout.index +
+            '-' +
+            (layout.mirror ? 'R' : 'L'),
           modelVersion,
           spin: layout.side,
           guess,
@@ -171,7 +185,8 @@ export function finish() {
           timestamp: Date.now(),
         })
       : attempts
-  const first = drill && drill !== 'far' ? shot.events[0] : contacts(shot)[0]
+  const first =
+    drill && drill !== 'far' ? shot.events[0] : contacts(shot)[(layout.railCount ?? 2) - 2]
   set({
     phase: 'done',
     revealed: true,
@@ -204,6 +219,6 @@ export function compare() {
     set({ error })
     return
   }
-  set({ layout: other, baseline: shot })
+  set({ layout: other, baseline: shot, revealed: false })
   start(result, true)
 }

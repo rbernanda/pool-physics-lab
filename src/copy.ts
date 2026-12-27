@@ -2,6 +2,15 @@ import type { Locale } from './i18n'
 
 const id = {
   progressTitle: 'Progres latihan',
+  mode: 'Rail sasaran',
+  second: 'Rail ke-2',
+  third: 'Rail ke-3',
+  longCanvas: 'Ketuk atau geser di rail panjang bernomor untuk menebak diamond.',
+  longHint: 'Hitung dari ujung jauh (0) ke arahmu (8).',
+  longIntro:
+    'Galat dan bias dalam diamond. Bias positif berarti bola tiba lebih dekat ke pemain dibanding tebakan.',
+  multiHelp:
+    'Untuk rail ke-3, ikuti jalur putih hingga dua pantulan. Tebak di rail panjang bernomor, dari 0 di ujung jauh hingga 8 di dekatmu. Setiap mode punya statistik sendiri.',
   progressIntro:
     'Rata-rata selisih absolut dan bias dalam diamond. Bias positif berarti bola tiba di kanan tebakan.',
   attempts: 'Upaya',
@@ -59,6 +68,15 @@ const id = {
 }
 const en: typeof id = {
   progressTitle: 'Practice progress',
+  mode: 'Target rail',
+  second: '2nd rail',
+  third: '3rd rail',
+  longCanvas: 'Tap or drag on the numbered long rail to predict the diamond.',
+  longHint: 'Count from the far end (0) toward you (8).',
+  longIntro:
+    'Error and bias are measured in diamonds. Positive bias means the ball arrived closer to you than your guess.',
+  multiHelp:
+    'For the 3rd rail, follow the white path through two bounces. Predict the next contact on the numbered long rail, from 0 at the far end to 8 at the near end. Each mode tracks its own progress.',
   progressIntro:
     'Mean absolute error and bias are measured in diamonds. Positive bias means the cue ball landed to the right of your guess.',
   attempts: 'Attempts',

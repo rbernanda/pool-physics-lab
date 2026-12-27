@@ -28,13 +28,13 @@ import {
   scrub,
   selectDrill,
 } from './store'
-import { summarize } from './progress'
+import { summarize, attemptsFor } from './progress'
 import { question, grade, signed, format, spinName, validationMessage, flip } from './scoring'
 import { Timeline } from './Timeline'
 import { Practice } from './PracticePanel'
 import { useLocale, setLocale } from './i18n'
 import { copy, diamondUnit } from './copy'
-import { initial } from './scenarios'
+import { initial, rangeFor, type RailCount } from './scenarios'
 
 function Logo() {
   return (
@@ -64,14 +64,37 @@ function Logo() {
     </div>
   )
 }
+function RailPicker({ value, onChange }: { value: RailCount; onChange: (n: RailCount) => void }) {
+  const t = copy[useLocale()]
+  return (
+    <div className="rail-picker" role="group" aria-label={t.mode}>
+      {([2, 3] as const).map((n) => (
+        <button
+          key={n}
+          aria-pressed={n === value}
+          onClick={() => {
+            if (n !== value) onChange(n)
+          }}
+        >
+          {n === 2 ? t.second : t.third}
+        </button>
+      ))}
+    </div>
+  )
+}
 function Progress() {
   const locale = useLocale()
   const t = copy[locale]
-  const rows = useLab((s) => s.attempts)
+  const [count, setCount] = useState<RailCount>(() => useLab.getState().layout.railCount ?? 2)
+  const rows = attemptsFor(
+    useLab((s) => s.attempts),
+    count,
+  )
   return (
     <>
       <h2>{t.progressTitle}</h2>
-      <p>{t.progressIntro}</p>
+      <RailPicker value={count} onChange={setCount} />
+      <p>{count === 3 ? t.longIntro : t.progressIntro}</p>
       <table>
         <thead>
           <tr>
@@ -110,6 +133,7 @@ function Help() {
     <>
       <h2>{t.help}</h2>
       <p>{t.goal}</p>
+      <p>{t.multiHelp}</p>
       <p>{t.steps}</p>
       <h3>{t.contact}</h3>
       <p>{t.stun}</p>
@@ -124,7 +148,9 @@ function Header() {
   const drill = useLab((s) => s.drill)
   const dialog = useRef<HTMLDialogElement>(null)
   const [progress, setProgress] = useState(false)
+  const [session, setSession] = useState(0)
   function open(stats: boolean) {
+    setSession((s) => s + 1)
     setProgress(stats)
     dialog.current?.showModal()
   }
@@ -188,7 +214,7 @@ function Header() {
           <button aria-label={t.close} className="close" onClick={() => dialog.current?.close()}>
             <X />
           </button>
-          {progress ? <Progress /> : <Help />}
+          {progress ? <Progress key={session} /> : <Help />}
         </article>
       </dialog>
     </header>
@@ -197,7 +223,8 @@ function Header() {
 function Prediction() {
   const locale = useLocale()
   const t = copy[locale]
-  const { guess, error } = useLab()
+  const { guess, error, layout } = useLab()
+  const max = rangeFor(layout)
   return (
     <div className="prediction">
       <div className="spread">
@@ -216,19 +243,19 @@ function Prediction() {
             aria-label={t.slider}
             aria-valuetext={format(guess, 1, locale) + ' ' + diamondUnit(guess, locale)}
             min={0}
-            max={4}
+            max={max}
             step={0.1}
             value={guess}
             onChange={(e) => setGuess(+e.target.value)}
-            style={{ '--fill': guess * 25 + '%' } as React.CSSProperties}
+            style={{ '--fill': (100 * guess) / max + '%' } as React.CSSProperties}
           />
           <div className="spread">
-            {[0, 1, 2, 3, 4].map((i) => (
+            {Array.from({ length: max + 1 }, (_, i) => i).map((i) => (
               <span key={i}>{i}</span>
             ))}
           </div>
         </div>
-        <button aria-label={t.more} disabled={guess === 4} onClick={() => setGuess(guess + 0.1)}>
+        <button aria-label={t.more} disabled={guess === max} onClick={() => setGuess(guess + 0.1)}>
           <Plus />
         </button>
       </div>
@@ -289,16 +316,19 @@ function Challenge() {
   const locale = useLocale()
   const t = copy[locale]
   const { layout, phase, revealed, error } = useLab()
-  const { index, mirror, side } = layout
+  const { index, mirror, side, railCount = 2 } = layout
   const inside = mirror === (side === 'right')
   return (
     <>
       <div className="intro">
         <div className="spread">
-          <div className="eyebrow">
-            <span /> {t.challenge} {String(2 * index + 1 + Number(mirror)).padStart(2, '0')}{' '}
-            <em>/ 10</em>
-          </div>
+          <RailPicker
+            value={railCount}
+            onChange={(count) => changeLayout({ ...layout, railCount: count })}
+          />
+          <span className="round-num" aria-label={t.challenge}>
+            {String(2 * index + 1 + Number(mirror)).padStart(2, '0')} / 10
+          </span>
           <button className="shuffle" onClick={nextLayout}>
             <Shuffle />
             {t.next}
@@ -340,7 +370,7 @@ function Challenge() {
           {phase === 'ready' ? (
             <>
               <MousePointerClick />
-              {t.guessHint}
+              {railCount === 3 ? t.longHint : t.guessHint}
             </>
           ) : (
             <>
@@ -391,11 +421,11 @@ function Legend() {
 export function App() {
   const locale = useLocale()
   const t = copy[locale]
-  const { drill, setup } = useLab()
+  const { drill, setup, layout } = useLab()
   return (
     <>
       <Header />
-      <main className={setup ? 'free' : ''}>
+      <main className={setup ? 'free' : !drill && layout.railCount === 3 ? 'multi' : ''}>
         <div className="board">
           <Table />
           <Legend />
