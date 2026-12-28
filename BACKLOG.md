@@ -1,20 +1,40 @@
 # Product backlog
 
-Physics Debug Mode, Shot Library, [Ghost Ball and the tangent line](README.md#ghost-ball-and-the-tangent-line), [Shot Sharing](README.md#share-a-shot), the [real-table validation toolkit](VALIDATION.md), the [Squirt & Swerve lab](README.md#squirt-and-swerve), [video analysis](VIDEO.md), [video-assisted validation](VIDEO-VALIDATION.md), [launch speed estimation](SPEED.md) and [video rail angles](RAIL.md) are implemented. See [Repeat an experiment](README.md#repeat-an-experiment) and [Debug frames and CSV](PHYSICS.md#debug-frames-and-csv) for usage and data conventions. The next priority is to test the model against independent observations. Keep learner accuracy separate from model accuracy. New controls, explanations and accessible labels should ship in Indonesian and English.
+The next engineering task is **contact timing sensitivity (±½ frame)**. The real-table pilot can run in parallel. Changes to physics coefficients depend on independent measurements.
 
-## 1. Collect independent table measurements
+Keep player prediction scores separate from model errors. Ship new controls, explanations and accessible labels in Indonesian and English. Verify both languages on desktop and phone.
 
-- The [six protocols](VALIDATION.md#six-protocols), custom layouts, local journal, repeated-trial metrics and CSV export are available. Actual table measurements are pending.
-- Run a pilot with straight stop shots to check scale, center uncertainty and launch reproducibility. Then measure draw, follow, cut throw and both directions of sidespin. Record mismatched and missing events alongside the paired sample counts.
-- Reserve independent trials before calibrating. Freeze any proposed coefficient changes, compare against held-out shots and document assumptions, model versions and regressions before adoption.
-- Cross-check video launch estimates against an independent speed sensor. Record actual FPS, camera angle and marking uncertainty. Separate speed estimates that use the cloth model from independently measured inputs.
+## 1. Quantify contact timing sensitivity (±½ frame)
 
-## 2. Quantify contact timing sensitivity
+How much does rounding the contact time to the nearest video frame change the predicted rebound angle?
 
-- For a reviewed rebound, compare the model at the selected contact time and at offsets of half a frame on either side. Keep the observed centers, rail, setup and contact order fixed. Show the separate effect of timing alongside position sensitivity.
-- Preserve the original comparison. Flag unavailable windows and neighboring contacts. Avoid choosing the offset that minimizes error on holdout clips.
-- Test a constant heading, a turning rebound, both signs of contact rounding and multiple frame rates. In the [rail example](RAIL.md), check how much of the approximately 2° difference is explained by the 30 fps time grid.
+- [ ] For a [matched rebound](PHYSICS.md#rail-angles-from-video), evaluate three possible video contact times. For marked frame `H` and offset `δ` in `−0.5, 0, +0.5` frames, sample each model center at `τ + (frame − H − δ) / fps`, where `τ` is the exact solver impact time. Keep the four measured centers, setup, rail, contact order and solver trajectory fixed.
+- [ ] Show the entry and exit angles and signed errors for each offset. Keep the original comparison at zero offset as the reported result. Explain timing separately from position uncertainty. Never select the smallest residual or count offsets as extra trials.
+- [ ] Check each shifted window for valid motion, direction and neighboring contacts. Explain unavailable comparisons and leave their values blank. A missing or mismatched contact cannot be rescued by shifting time.
+- [ ] Reproduce the comparison after [journal](VIDEO-VALIDATION.md) reload and in both video and journal CSV exports. Preserve older entries and nominal CSV fields. Keep holdout results hidden until review is complete.
+- [ ] Test straight and turning paths, earlier and later contacts, multiple frame rates and invalid windows. In the [30 fps sample](RAIL.md#why-the-rebound-angle-changes), reproduce about 56.1° observed versus 58.0° nominal and check the known +0.45 frame offset against the simulated centers. Use the sample only to test the method.
 
-## 3. Evaluate cue effects on the full table
+## 2. Collect independent table measurements
 
-The isolated `deflection-1` lesson demonstrates squirt and swerve with pivot length and elevation controls. The [model note](PHYSICS.md#squirt-and-swerve-lab) describes its limitations. Compare observed headings and lateral offsets with the lab at matched speeds, elevations and tip contacts. Use independent measurements to decide whether a new opt-in practice model is warranted. Preserve existing `planar-1` setups, predictions, links and journals. Verify level center hits, mirrored outcomes, contact order and pot clearance before considering any scored variants.
+The [validation toolkit](VALIDATION.md) is available. Real table measurements are pending.
+
+- [ ] Run a straight stop pilot. Check scale across the table at ball-center height, repeat marks on a stationary ball and measure launch repeatability. Record actual FPS, camera angle, equipment, cloth and marking uncertainty. Decide the repeat counts and reserve holdout strikes before collecting results.
+- [ ] Cross-check [video launch estimates](SPEED.md) against an independent speed sensor on the same strikes. Report signed bias, mean absolute error and paired sample counts. Keep sensor readings separate from cloth-based estimates and exclude fitted frames from independent checks.
+- [ ] Complete the [six protocols](VALIDATION.md#six-protocols) with draw, follow, cut throw and both sidespin directions. Keep one journal trial per strike. Record missing events, contact order disagreements and scratches alongside usable pairs.
+
+## 3. Evaluate calibration on held-out shots
+
+- [ ] Summarize repeated trials by setup, conditions, speed source, model version and dataset. Report finish errors in cm and angular errors in degrees with their own sample counts. Keep video angles measured over a time interval separate from instantaneous contact readings.
+- [ ] Compare the current model and a candidate on identical inputs. Fit only on calibration shots, then freeze the parameters and evaluation criteria before opening the holdout results.
+- [ ] Record the coefficients, assumptions, uncertainty, improvements and regressions across all six protocols. Repeat the deterministic physics and mirrored drill checks before adopting any change. Retain the current model if the evidence is inconclusive.
+
+## 4. Evaluate cue effects on the full table
+
+- [ ] Follow the [experimental check](PHYSICS.md#squirt-and-swerve-lab) for the isolated `deflection-1` lab. Measure the shaft's pivot length, then compare initial headings and lateral offsets at common distances for mirrored shots at matched speeds, elevations and tip contacts.
+- [ ] Use independent measurements to decide whether to offer an optional full-table practice model. Preserve existing `planar-1` setups, predictions, links and journals. Verify level center hits, mirror symmetry, contact order and pot clearance before considering scored variants.
+
+## Already available
+
+- [Multi-rail prediction](README.md#multi-rail-prediction), [position play](README.md#position-play), [Ghost Ball and the tangent line](README.md#ghost-ball-and-the-tangent-line) and the [Squirt & Swerve lab](README.md#squirt-and-swerve).
+- [Physics Debug Mode and CSV](PHYSICS.md#debug-frames-and-csv), [Shot Library](README.md#repeat-an-experiment) and [Shot Sharing](README.md#share-a-shot).
+- [Real-table validation](VALIDATION.md), [video analysis](VIDEO.md), [video-assisted validation](VIDEO-VALIDATION.md), [launch speed estimation](SPEED.md) and [video rail angles](RAIL.md).

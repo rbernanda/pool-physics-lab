@@ -166,4 +166,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, contact timing sensitivity and evaluation of cue effects on the full table.
+The [prioritized backlog](BACKLOG.md) starts with contact timing sensitivity (±½ frame). It also covers the independent table pilot, launch speed checks, held-out calibration tests and evaluation of cue effects on the full table.
