@@ -1,11 +1,15 @@
 import { readInputs, record } from '../inputs'
 import { L, W, type Point } from '../physics/model'
+import { isClipId } from '../video/clipId'
+import { isVideoFps } from '../video/frames'
+import { checkWindow } from './videoRest'
 import {
   protocols,
   type ContactKey,
   type ContactReading,
   type Observations,
   type Trial,
+  type VideoEvidence,
 } from './types'
 
 export type Journal = {
@@ -81,6 +85,26 @@ export function hasPocketConflict({ contacts, cueRest, objectRest }: Observation
   )
 }
 
+/** Recheck the observations after loading. A video trial can only attest to
+ * the measured white ball finish, never a simulated contact or object result. */
+function readVideo(raw: unknown, trial: Trial): VideoEvidence | undefined {
+  const { contacts, cueRest, objectRest, uncertaintyCm } = trial
+  if (!record(raw) || contacts.length || objectRest || !cueRest || cueRest === 'pocket') return
+  const { source, clipId, fps, strikeFrame } = raw
+  if (
+    source !== 'user_clip' ||
+    !isClipId(clipId) ||
+    !isVideoFps(fps) ||
+    typeof strikeFrame !== 'number'
+  )
+    return
+  const result = checkWindow(raw.frames, strikeFrame, fps, uncertaintyCm)
+  if (!result.ok) return
+  const end = result.frames[2].position
+  if (end.x !== cueRest.x || end.y !== cueRest.y) return
+  return { source, clipId, fps, strikeFrame, frames: result.frames }
+}
+
 /** Rebuild from known inputs. A malformed measurement invalidates the entire
  * trial so that later contacts never shift into the wrong sequence slots. */
 export function readTrial(raw: unknown): Trial | undefined {
@@ -133,6 +157,11 @@ export function readTrial(raw: unknown): Trial | undefined {
     trial[key] = value
   }
   if (hasPocketConflict(trial)) return
+  if (raw.video !== undefined) {
+    const video = readVideo(raw.video, trial)
+    if (!video) return
+    trial.video = video
+  }
   if (trial.contacts.length || trial.cueRest || trial.objectRest) return trial
 }
 
@@ -158,11 +187,13 @@ function readStorage(): Journal {
   }
   if (!record(data) || data.schemaVersion !== 1 || !Array.isArray(data.entries)) return unsupported
   const seen = new Set<string>()
+  const clips = new Set<string>()
   const entries: Trial[] = []
   for (const row of data.entries) {
     const trial = readTrial(row)
-    if (!trial || seen.has(trial.id)) continue
+    if (!trial || seen.has(trial.id) || (trial.video && clips.has(trial.video.clipId))) continue
     seen.add(trial.id)
+    if (trial.video) clips.add(trial.video.clipId)
     entries.push(trial)
   }
   return {
@@ -197,7 +228,10 @@ function update(log: Journal, entries: Trial[]): Journal {
 
 export function addTrial(log: Journal, trial: Trial): Journal {
   const clean = readTrial(trial)
-  if (!clean || log.entries.some((item) => item.id === clean.id)) return log
+  if (!clean) return log
+  const clip = clean.video?.clipId
+  if (log.entries.some((item) => item.id === clean.id || (clip && item.video?.clipId === clip)))
+    return log
   return update(log, [clean, ...log.entries].sort(newestFirst))
 }
 

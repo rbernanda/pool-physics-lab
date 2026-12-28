@@ -179,6 +179,66 @@ it('retains sparse contact order and categorical pockets without inventing coord
   })
 })
 
+it('exports the source and three checks in a single finish row without the local clip id', () => {
+  const clipId = 'f'.repeat(64)
+  const trial: Trial = {
+    ...base,
+    cueRest: vec(0.53, 1.28),
+    video: {
+      source: 'user_clip',
+      clipId,
+      fps: 30,
+      strikeFrame: 15,
+      frames: [
+        { frame: 30, position: vec(0.531, 1.279) },
+        { frame: 33, position: vec(0.528, 1.28) },
+        { frame: 36, position: vec(0.53, 1.28) },
+      ],
+    },
+  }
+  const result = rows(trial, { ...base, id: 'manual', cueRest: trial.cueRest })
+  expect(result).toHaveLength(2)
+  expect(result[0]).toMatchObject({
+    source: 'user_clip',
+    marker: 'cueRest',
+    sample: 'holdout',
+    observed_x_m: '0.53',
+    observed_y_m: '1.28',
+    video_fps: '30',
+    strike_frame: '15',
+    strike_time_s: '0.5',
+    finish_frame: '36',
+    finish_time_s: '1.2',
+    supporting_frames: '3',
+    rest_1_frame: '30',
+    rest_1_x_m: '0.531',
+    rest_1_y_m: '1.279',
+    rest_2_frame: '33',
+    rest_2_x_m: '0.528',
+    rest_2_y_m: '1.28',
+    rest_3_frame: '36',
+    rest_3_x_m: '0.53',
+    rest_3_y_m: '1.28',
+  })
+  expect(result[1]).toMatchObject({
+    source: 'manual',
+    video_fps: '',
+    strike_frame: '',
+    finish_frame: '',
+    supporting_frames: '',
+    rest_1_x_m: '',
+  })
+  expect(trialsCsv([trial])).not.toContain(clipId)
+  expect(rows({ ...trial, modelVersion: 'old' })[0]).toMatchObject({
+    comparison: 'unavailable',
+    source: 'user_clip',
+    observed_x_m: '0.53',
+    rest_2_y_m: '1.28',
+    finish_time_s: '1.2',
+    distance_cm: '',
+  })
+})
+
 it('quotes delimiters and neutralizes formula-like text without converting negative numbers', () => {
   const trial = {
     ...base,

@@ -105,6 +105,19 @@ The [video lab](VIDEO.md) runs the existing `planar-1` practice simulation once 
 - **Pairing.** Sample the cue center at elapsed time using the playback interpolation and the post-contact state at a tie. A resting center remains available. A pocketed center and times past an unfinished simulation have no model pair. For a drawing, project the observation onto each finite segment, clamp the segment parameter to [0, 1] and select the nearest point. Timing and order along the drawing are unknown. Occluded or missing centers break the trace. A camera cut excludes every subsequent pair including the cut itself.
 - **Error.** Each signed component in cm is `100 × (observed − comparison)`, with both positions in meters. The Euclidean distance in cm contributes to mean distance and RMSE over that comparison's paired frames. A distance on or inside the selected marking radius counts as in bounds. This radius excludes timing, calibration and launch uncertainty. Frames from one shot are correlated and should count as a single trial for independent validation.
 
+## Video-assisted validation
+
+The [journal workflow](VIDEO-VALIDATION.md) uses a player's confirmation of rest. For the final three visible cue centers `p1, p2, p3` at increasing indices `f1, f2, f3`, require both of the following.
+
+- `(f3 − f1) / fps ≥ 0.20 s`. All three marks follow the strike and precede the first camera cut. A missing or occluded mark resets the count. A cut ends the usable view.
+- `100 × max(distance(pi, pj)) ≤ uncertainty_cm` over all three pairs, with coordinates in meters. Compare before rounding and include the boundary.
+
+The duration is a review heuristic. It gives six frame intervals at 30 fps. Slow drift, a brief pause before draw takes effect or a later collision may pass both checks. Inspect the whole finish and keep the uncertainty estimate independent of the result. Three nearby points do not establish zero velocity or reduce systematic measurement error.
+
+The journal uses `p3` as the observed cue ball finish. It leaves contacts and the object outcome unmeasured. It compares that finish with the solver's resting center even if time alignment differs. A predicted scratch produces a categorical mismatch and an unfinished model leaves the finish unpaired. Frame-by-frame distance to the model remains a separate video metric. A journal series counts one observation per strike. An exact preset match selects that protocol, otherwise the setup is custom.
+
+Select the dataset before marking. An independent check requires fresh recordings that have never been used to tune or preview model errors. Local duplicate detection cannot identify a strike across different edits or devices. Neither workflow changes the solver or estimates new coefficients.
+
 ## Squirt and swerve lab
 
 `deflection-1` in `src/physics/deflection.ts` follows one cue ball on uninterrupted cloth. The origin is its starting center. Aim is +y, right is +x. The main practice table, scored drills and validation journal continue to use `planar-1`.

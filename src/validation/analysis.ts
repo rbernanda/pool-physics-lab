@@ -1,3 +1,4 @@
+import type { Setup } from '../practice'
 import { throwDegrees } from '../ghost'
 import { L, defaults, norm, sub, type Ball, type Point, type Result } from '../physics/model'
 import { incidence, rpm } from '../telemetry'
@@ -98,22 +99,26 @@ export function compareReadings(measured: Observations, expected: Observations):
 
 const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y
 
-/** Pool only trials with the same version, controlled inputs, conditions and split. */
-export function sameSeries(a: Trial, b: Trial): boolean {
-  const x = a.setup,
-    y = b.setup
+export function sameSetup(x: Setup, y: Setup): boolean {
   return (
-    a.modelVersion === b.modelVersion &&
-    a.protocol === b.protocol &&
-    a.equipment === b.equipment &&
-    a.surface === b.surface &&
-    a.sample === b.sample &&
     x.angle === y.angle &&
     x.slide === y.slide &&
     x.speed === y.speed &&
     samePoint(x.cue, y.cue) &&
     samePoint(x.object, y.object) &&
     samePoint(x.tip, y.tip)
+  )
+}
+
+/** Pool only trials with the same version, controlled inputs, conditions and split. */
+export function sameSeries(a: Trial, b: Trial): boolean {
+  return (
+    a.modelVersion === b.modelVersion &&
+    a.protocol === b.protocol &&
+    a.equipment === b.equipment &&
+    a.surface === b.surface &&
+    a.sample === b.sample &&
+    sameSetup(a.setup, b.setup)
   )
 }
 

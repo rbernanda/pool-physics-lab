@@ -1,0 +1,218 @@
+import { readFile } from 'node:fs/promises'
+import { test, expect, type Page } from '@playwright/test'
+import { lab, press, overlay, frame, mark, jump, checkSize } from './videoHelpers'
+
+// This independent UI fixture exercises the confirmation flow only in isolated
+// Playwright storage. Its motion supplies no physical validation measurements.
+const fixture = 'e2e/fixtures/review-test.webm'
+const key = 'pool-physics-lab:trials:v1'
+const journal = (page: Page) => page.evaluate((key) => localStorage.getItem(key), key)
+const purpose = (page: Page) => lab(page).getByLabel('Tujuan rekaman')
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await page.getByLabel('Pilih latihan').selectOption('stop')
+  await page.getByRole('button', { name: 'Analisis video', exact: true }).click()
+})
+
+async function prepare(page: Page, mobile: boolean, sample: 'calibration' | 'holdout') {
+  const button = press(page),
+    dialog = lab(page)
+  await dialog.locator('input[type=file]').setInputFiles(fixture)
+  await jump(page, 15)
+  for (const [x, y] of [
+    [60, 760],
+    [420, 760],
+    [420, 40],
+    [60, 40],
+  ])
+    await mark(page, x, y, mobile)
+  await expect(purpose(page)).toHaveValue('analysis')
+  await purpose(page).selectOption(sample)
+  await dialog.getByLabel('Meja & peralatan').fill('Test table')
+  await dialog.getByLabel('Kain & kondisi').fill('Test cloth')
+  await expect(button('Tetapkan awal pukulan')).toBeDisabled()
+  await dialog.getByRole('checkbox').check()
+  await checkSize(page)
+  await button('Tetapkan awal pukulan').click()
+  await button('Lanjut tanpa prediksi').click()
+  await expect(purpose(page)).toHaveCount(0)
+  await expect(button('Tinjau percobaan')).toBeDisabled()
+}
+async function point(page: Page, mobile: boolean, at: number, x = 252) {
+  await jump(page, at)
+  await mark(page, x, 208, mobile)
+  await expect(press(page)('Ke frame ' + at)).toBeVisible()
+}
+
+test('review a holdout offline, save one observed finish and audit the journal after reload', async ({
+  page,
+  isMobile,
+}, info) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 680 })
+  await page.context().setOffline(true)
+  const button = press(page),
+    dialog = lab(page)
+  await prepare(page, isMobile, 'holdout')
+  await dialog.getByRole('slider', { name: 'Ketidakpastian posisi' }).fill('1.5')
+  await point(page, isMobile, 30)
+  await point(page, isMobile, 33)
+  await point(page, isMobile, 36, 265)
+  await expect(dialog).toContainText('Jarak antartanda')
+  await expect(button('Tinjau percobaan')).toBeDisabled()
+  await point(page, isMobile, 36, 253)
+  await button('Tinjau percobaan').click()
+  await expect(overlay(page)).toHaveAttribute('aria-disabled', 'true')
+  await expect(overlay(page).locator('.video-model')).toHaveCount(0)
+  await expect(dialog).toContainText('Uji independen')
+  await expect(button('Simpan & bandingkan')).toBeDisabled()
+  await button('Tinjau frame 30').click()
+  await expect(frame(page)).toHaveValue('30')
+  await button('Tinjau frame 36').click()
+  await expect(frame(page)).toHaveValue('36')
+  await checkSize(page)
+  await page.screenshot({ path: 'test-results/trial-review-' + info.project.name + '.png' })
+  await dialog.getByRole('checkbox').check()
+  expect(await journal(page)).toBeNull()
+  await button('Simpan & bandingkan').click()
+  await expect(dialog).toContainText('Satu percobaan masuk jurnal')
+  await expect(overlay(page).locator('.video-model')).toHaveCount(1)
+  await expect(button('Edit tanda')).toHaveCount(0)
+  const stored = (await journal(page))!
+  expect(stored).not.toMatch(/webm|review-test|blob:/)
+  const entries = JSON.parse(stored).entries
+  expect(entries).toHaveLength(1)
+  const [trial] = entries
+  expect(trial).toMatchObject({
+    protocol: 'stop',
+    sample: 'holdout',
+    uncertaintyCm: 1.5,
+    contacts: [],
+    setup: { speed: 2.1 },
+    video: { source: 'user_clip', strikeFrame: 15, fps: 30 },
+  })
+  expect(trial.objectRest).toBeUndefined()
+  expect(trial.cueRest).toEqual(trial.video.frames[2].position)
+  await button('EN').click()
+  await button('Open journal').click()
+  const history = page.locator('dialog.validation')
+  await expect(history.locator('.trial-video')).toContainText('1 trial · 3 frames')
+  await expect(history).toContainText('Series summary · 1')
+  await expect(history).toContainText('Holdout')
+  expect(await history.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true)
+  await page.screenshot({ path: 'test-results/trial-journal-' + info.project.name + '.png' })
+  const pending = page.waitForEvent('download')
+  await history.getByRole('button', { name: 'Export CSV' }).click()
+  const csv = await readFile(await (await pending).path(), 'utf8')
+  expect(csv).not.toContain(trial.video.clipId)
+  expect(csv).not.toContain('review-test')
+  const lines = csv.trim().split('\r\n')
+  expect(lines).toHaveLength(2)
+  const row = lines[1].split(',')
+  const col = (name: string) => row[lines[0].split(',').indexOf(name)]
+  expect(
+    [
+      'source',
+      'sample',
+      'strike_time_s',
+      'finish_time_s',
+      'marker',
+      'supporting_frames',
+      'rest_2_frame',
+    ].map(col),
+  ).toEqual(['user_clip', 'holdout', '0.5', '1.2', 'cueRest', '3', '33'])
+  expect(col('observed_x_m')).toBe(col('rest_3_x_m'))
+  await history.getByRole('button', { name: 'Close validation' }).click()
+  await expect(button('Close analysis')).toBeVisible()
+  await button('Close analysis').click()
+  await page.context().setOffline(false)
+  await page.reload()
+  await page.getByRole('button', { name: 'Free practice', exact: true }).click()
+  await page.getByRole('button', { name: 'Video analysis', exact: true }).click()
+  await lab(page)
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'renamed.webm',
+      mimeType: 'video/webm',
+      buffer: await readFile(fixture),
+    })
+  await dialog.getByLabel('Clip purpose').selectOption('calibration')
+  await expect(dialog).toContainText('already in the journal')
+  expect(await journal(page)).toBe(stored)
+})
+
+test('blocks the demo and both distributed files even when chosen as personal clips', async ({
+  page,
+}) => {
+  const button = press(page)
+  await button('Coba video contoh').click()
+  await expect(frame(page)).toHaveValue('15')
+  await expect(purpose(page)).toHaveCount(0)
+  await button('Ganti video').click()
+  for (const path of ['e2e/fixtures/straight-stop.webm', 'public/straight-stop.mp4']) {
+    await lab(page).locator('input[type=file]').setInputFiles(path)
+    await purpose(page).selectOption('holdout')
+    await expect(lab(page)).toContainText('Video contoh hanya untuk latihan')
+    await expect(button('Tetapkan awal pukulan')).toBeDisabled()
+    await button('Ganti video').click()
+  }
+  expect(await journal(page)).toBeNull()
+})
+
+test('rejects short windows, breaks on gaps, and prevents saving after disclosure', async ({
+  page,
+  isMobile,
+}) => {
+  const button = press(page)
+  await prepare(page, isMobile, 'calibration')
+  for (const f of [30, 31, 32]) await point(page, isMobile, f)
+  await expect(lab(page)).toContainText('terlalu singkat')
+  await point(page, isMobile, 38)
+  await expect(button('Tinjau percobaan')).toBeEnabled()
+  await jump(page, 35)
+  await button('Tertutup').click()
+  await expect(button('Tinjau percobaan')).toBeDisabled()
+  await expect(lab(page)).toContainText('tanpa jeda')
+  await jump(page, 37)
+  await button('Ganti sudut kamera').click()
+  await jump(page, 38)
+  await expect(overlay(page)).toHaveAttribute('aria-disabled', 'true')
+  await button('Bandingkan tanpa menyimpan').click()
+  await button('Edit tanda').click()
+  await expect(button('Tinjau percobaan')).toHaveCount(0)
+  expect(await journal(page)).toBeNull()
+})
+
+test('keeps a temporary trial accessible with unknown storage, then returns safely after deletion', async ({
+  page,
+  isMobile,
+}) => {
+  const before = '{"schemaVersion":999,"entries":[]}'
+  await page.evaluate(({ key, before }) => localStorage.setItem(key, before), { key, before })
+  const button = press(page)
+  await prepare(page, isMobile, 'calibration')
+  for (const at of [36, 40, 44]) await point(page, isMobile, at)
+  await button('Tinjau percobaan').click()
+  await lab(page).getByRole('checkbox').check()
+  await button('Kembali ke tanda').click()
+  await button('Tinjau percobaan').click()
+  await expect(button('Simpan & bandingkan')).toBeDisabled()
+  await lab(page).getByRole('checkbox').check()
+  await button('Simpan & bandingkan').click()
+  await expect(lab(page)).toContainText('tersimpan sementara')
+  await expect(lab(page)).toContainText('Format penyimpanan tidak dikenali')
+  expect(await journal(page)).toBe(before)
+  await button('Buka jurnal').click()
+  const history = page.locator('dialog.validation')
+  await expect(history.locator('.trial-video')).toContainText('1 percobaan · 3 frame')
+  await history.getByRole('button', { name: 'Hapus percobaan' }).click()
+  await history.getByRole('button', { name: 'Ya, hapus' }).click()
+  await expect(history).toContainText('Belum ada pengukuran')
+  await page.keyboard.press('Escape')
+  await expect(button('Buka jurnal')).toHaveCount(0)
+  await button('Edit tanda').click()
+  await expect(button('Tinjau percobaan')).toHaveCount(0)
+  expect(await journal(page)).toBe(before)
+})

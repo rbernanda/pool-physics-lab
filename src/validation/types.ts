@@ -1,5 +1,6 @@
 import type { Id, Point, Rail } from '../physics/model'
 import type { Setup } from '../practice'
+import type { RestWindow } from './videoRest'
 
 export const protocols = ['stop', 'draw', 'follow', 'cut', 'left', 'right'] as const
 export type Protocol = (typeof protocols)[number] | 'custom'
@@ -20,6 +21,14 @@ export type Observations = {
   cueRest?: Rest
   objectRest?: Rest
 }
+/** Three checks of the same resting ball support a single measured finish. */
+export type VideoEvidence = {
+  source: 'user_clip'
+  clipId: string // local duplicate detection only
+  fps: number
+  strikeFrame: number
+  frames: RestWindow
+}
 export type Trial = Observations & {
   id: string
   dateMs: number
@@ -30,4 +39,5 @@ export type Trial = Observations & {
   surface: string
   sample: Sample
   uncertaintyCm: number // radial uncertainty of each measured center
+  video?: VideoEvidence
 }

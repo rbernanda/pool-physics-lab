@@ -15,6 +15,13 @@ import { Stage, steps, type Step } from './Stage'
 import { FrameLog, Summary } from './Report'
 import { SetupPanel, type Tool } from './SetupPanel'
 
+import { useLabels } from '../validation/copy'
+import { checkRest } from '../validation/videoRest'
+import { TrialPlan, useClipCheck } from './TrialPlan'
+import { TrialReview, TrialReceipt, RestStatus, type Receipt } from './TrialReview'
+import { useTrialCopy } from './trialCopy'
+import { analysisOnly, readyToMeasure } from './trial'
+
 type Props = {
   file: File | null
   initial: Setup
@@ -26,6 +33,13 @@ export function Workspace({ file, initial, dirty, top }: Props) {
   const t = useVideoCopy(),
     locale = useLocale()
   const p = useTransport(file)
+  const j = useTrialCopy(),
+    v = useLabels()
+  const [plan, setPlan] = useState(analysisOnly)
+  const measuring = plan.purpose !== 'analysis'
+  const clip = useClipCheck(file, measuring)
+  const [reviewing, setReviewing] = useState(false)
+  const [receipt, setReceipt] = useState<Receipt>()
   const [phase, setPhase] = useState<Step>('calibrate')
   const [baseline] = useState(() => (file ? initial : straight('stop')))
   const [setup, setSetup] = useState(baseline)
@@ -42,6 +56,10 @@ export function Workspace({ file, initial, dirty, top }: Props) {
   const start = origin / p.fps
   const time = p.frame / p.fps
   const end = cutTime(marks)
+  const rest = useMemo(
+    () => (measuring ? checkRest(marks, origin, p.fps, radius) : undefined),
+    [measuring, marks, origin, p.fps, radius],
+  )
   const shot = useMemo(() => (phase === 'results' ? practice(setup) : undefined), [phase, setup])
   const result = useMemo(
     () => shot && compareVideo(shot, start, marks, prediction, radius),
@@ -100,7 +118,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
     dirty(!!path.length)
     setOutside(false)
   }
-  const marking = phase === 'track' && canMark
+  const marking = phase === 'track' && canMark && !reviewing
   const selecting = phase === 'calibrate' && (corners.length < 4 || !!tool)
   const interactive = paused && (selecting || phase === 'predict' || marking)
   function exportData() {
@@ -246,10 +264,17 @@ export function Workspace({ file, initial, dirty, top }: Props) {
               {projection && (
                 <SetupPanel setup={setup} change={setSetup} tool={tool} choose={choose} />
               )}
+              {file && <TrialPlan plan={plan} check={clip} change={setPlan} />}
               <p>{t.ready}</p>
               <button
                 className="primary"
-                disabled={!paused || !projection || !legal(setup) || p.frame >= p.last}
+                disabled={
+                  !paused ||
+                  !projection ||
+                  !legal(setup) ||
+                  p.frame >= p.last ||
+                  !readyToMeasure(plan, clip.id)
+                }
                 onClick={() => {
                   setOrigin(p.frame)
                   changePhase('predict')
@@ -262,6 +287,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
           )}
           {phase !== 'calibrate' && (
             <p>
+              {plan.purpose !== 'analysis' && <b>{v[plan.purpose]} · </b>}
               {t.startLabel} · F {origin} · {n(start, 3)} s
             </p>
           )}
@@ -311,7 +337,29 @@ export function Workspace({ file, initial, dirty, top }: Props) {
               ) : time >= end ? (
                 <p role="status">{t.afterCut}</p>
               ) : null}
-              {phase === 'track' && (
+              {reviewing && rest?.ok && (
+                <TrialReview
+                  plan={plan}
+                  clipId={clip.id}
+                  origin={origin}
+                  radius={radius}
+                  setup={setup}
+                  player={p}
+                  check={rest}
+                  top={top}
+                  back={() => {
+                    setReviewing(false)
+                    top()
+                  }}
+                  done={(data) => {
+                    setReceipt(data)
+                    setReviewing(false)
+                    dirty(drawing || marks.length > 3)
+                    changePhase('results')
+                  }}
+                />
+              )}
+              {phase === 'track' && !reviewing && (
                 <>
                   <h3>
                     {t.track} · F {p.frame}
@@ -349,12 +397,34 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                     />
                   </label>
                   <p>{t.uncertaintyHint}</p>
+                  {rest && (
+                    <>
+                      <RestStatus check={rest} fps={p.fps} />
+                      <button
+                        className="primary"
+                        disabled={!rest.ok || !paused}
+                        onClick={() => {
+                          if (!rest.ok) return
+                          p.seek(rest.frames[2].frame)
+                          setReviewing(true)
+                          top()
+                        }}
+                      >
+                        {j.review}
+                        <ArrowRight />
+                      </button>
+                      <p>{j.bypassHint}</p>
+                    </>
+                  )}
                   <button
-                    className="primary"
+                    className={measuring ? 'clip-alt' : 'primary'}
                     disabled={!canReview || !paused}
-                    onClick={() => changePhase('results')}
+                    onClick={() => {
+                      setPlan(analysisOnly)
+                      changePhase('results')
+                    }}
                   >
-                    {t.review}
+                    {measuring ? j.bypass : t.review}
                     <ArrowRight />
                   </button>
                 </>
@@ -362,16 +432,30 @@ export function Workspace({ file, initial, dirty, top }: Props) {
               {result && (
                 <>
                   {shot?.status !== 'rest' && <p role="status">{t.incomplete}</p>}
+                  {receipt && shot && (
+                    <TrialReceipt
+                      data={receipt}
+                      shot={shot}
+                      player={p}
+                      onRemoved={() => {
+                        setReceipt(undefined)
+                        setPlan(analysisOnly)
+                        dirty(!saved)
+                      }}
+                    />
+                  )}
                   <Summary result={result} radius={radius} />
                   <div className="clip-row">
-                    <button
-                      onClick={() => {
-                        if (p.playing) p.toggle()
-                        changePhase('track')
-                      }}
-                    >
-                      {t.edit}
-                    </button>
+                    {!receipt && (
+                      <button
+                        onClick={() => {
+                          if (p.playing) p.toggle()
+                          changePhase('track')
+                        }}
+                      >
+                        {t.edit}
+                      </button>
+                    )}
                     <button className="primary" onClick={exportData}>
                       <Download />
                       {t.download}
@@ -380,14 +464,16 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                   {saved && <p role="status">{t.saved}</p>}
                 </>
               )}
-              <FrameLog
-                marks={marks}
-                frame={p.frame}
-                fps={p.fps}
-                seek={p.seek}
-                result={result}
-                remove={(time) => updateMarks(marks.filter((m) => m.time !== time))}
-              />
+              {!reviewing && (
+                <FrameLog
+                  marks={marks}
+                  frame={p.frame}
+                  fps={p.fps}
+                  seek={p.seek}
+                  result={result}
+                  remove={(time) => updateMarks(marks.filter((m) => m.time !== time))}
+                />
+              )}
             </>
           )}
         </section>

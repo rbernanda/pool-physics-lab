@@ -4,6 +4,8 @@
 
 Buka **Latihan bebas → Validasi meja → Catat percobaan**. Mulai dengan **Stop lurus** karena kamu cukup mengukur posisi akhir bola putih. Hasil pengukuran disimpan terpisah dari skor prediksi pemain.
 
+Kamu juga bisa [mencatat percobaan dari video](VIDEO-VALIDATION.id.md). Satu pukulan menghasilkan satu catatan posisi akhir. **Ulangi secara manual** menyalin setelan untuk pukulan baru dan mengosongkan pengukuran serta data frame.
+
 ## Siapkan meja
 
 - Gunakan meja dengan bidang permainan 127 × 254 cm. Ukur **pusat bola** dari sudut kiri bawah bidang permainan, di perpotongan garis kedua bantalan. X bertambah ke kanan dan Y menjauh dari pemain. Arah 0° sejajar sumbu Y dan bertambah searah jarum jam.

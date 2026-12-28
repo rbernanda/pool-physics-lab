@@ -4,7 +4,8 @@ const id = {
   title: 'Analisis video',
   close: 'Tutup analisis',
   intro: 'Bandingkan lintasan bola putih dalam video dengan prediksi dan simulasi.',
-  local: 'Video diproses di perangkat ini. Video dan tanda tidak disimpan setelah ditutup.',
+  local:
+    'Video tetap di perangkat ini. Setelah ditutup, hanya data yang kamu simpan ke jurnal yang tersisa di aplikasi.',
   open: 'Pilih video',
   demo: 'Coba video contoh',
   sample: 'Contoh sintetis · Stop lurus',
@@ -16,7 +17,8 @@ const id = {
   blocked: 'Pemutaran gagal. Coba lagi atau pilih video lain.',
   loading: 'Menyiapkan video…',
   replace: 'Ganti video',
-  discard: 'Tutup sesi dan buang tanda yang belum diekspor?',
+  discard:
+    'Tutup sesi dan buang tanda yang belum diekspor? Percobaan yang sudah disimpan tetap di jurnal.',
   play: 'Putar video',
   pause: 'Jeda video',
   previous: 'Frame sebelumnya',
@@ -106,7 +108,8 @@ const en: typeof id = {
   title: 'Video analysis',
   close: 'Close analysis',
   intro: 'Compare the recorded cue ball path with your prediction and the simulation.',
-  local: 'Video stays on this device. The clip and annotations are discarded on close.',
+  local:
+    'Video stays on this device. Only data you save to the journal remains in the app after closing.',
   open: 'Choose video',
   demo: 'Try sample video',
   sample: 'Synthetic example · Straight stop',
@@ -118,7 +121,8 @@ const en: typeof id = {
   blocked: 'Playback failed. Try again or choose another clip.',
   loading: 'Preparing video…',
   replace: 'Change video',
-  discard: 'Close the session and discard unexported annotations?',
+  discard:
+    'Close the session and discard unexported annotations? Saved trials stay in the journal.',
   play: 'Play video',
   pause: 'Pause video',
   previous: 'Previous frame',

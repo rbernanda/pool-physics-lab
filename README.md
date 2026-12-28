@@ -102,7 +102,18 @@ The journal starts empty. Measurements and inputs stay in this browser and origi
 3. Tap the cue ball center on frames 15, 18 and 24. Choose **Bandingkan** / **Compare**. The cyan marks show your observations. The green model uses the same elapsed time as the clip. Each mark also gets a distance to the nearest point on your dashed yellow prediction. Select a frame number to inspect its signed model error.
 4. Choose **Ekspor CSV** / **Export CSV** before leaving. Clips and annotations stay on the device and are discarded when the session ends. The example uses the same solver as the model. Its errors check software consistency only.
 
-For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indonesia](VIDEO.id.md). Use a fixed camera, a single shot and a known constant frame rate. The lab takes a copy of your starting layout and lets you match the recorded shot without changing free practice, scores or the measurement journal.
+For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indonesia](VIDEO.id.md). Use a fixed camera, a single shot and a known constant frame rate. The lab copies your starting layout. Free practice and scores stay unchanged. **Analysis only** keeps the clip outside the measurement journal.
+
+### Validate a real shot from video
+
+[English guide](VIDEO-VALIDATION.md) · [Panduan Bahasa Indonesia](VIDEO-VALIDATION.id.md)
+
+1. Choose **Pilih video** / **Choose video**. Under **Tujuan rekaman** / **Clip purpose**, select **Kalibrasi** / **Calibration** or **Uji independen** / **Holdout**. Confirm a real shot and enter the equipment and cloth conditions. Use HTTPS or localhost for the local file check.
+2. Calibrate the table, check scale and match the launch. Set the strike and lock or skip the prediction. Mark the cue ball after it settles on three frames spanning at least 0.20 s. For example, use frames 90, 93 and 96 at 30 fps.
+3. Choose **Tinjau percobaan** / **Review trial**. Seek to the marks, verify the finish and confirm the ball stopped. **Simpan & bandingkan** / **Save & compare** records the last center as one trial. The other two marks support the visual check.
+4. Use **Buka jurnal** / **Open journal** for the final position comparison and the journal CSV. The video CSV still contains the full frame log. Choosing **Compare without saving** ends journal collection for this session.
+
+Only use the bundled synthetic clip for practice. No recorded video or filename goes into the journal. Reopening the same file in this browser detects a saved duplicate, even if renamed. Count edited copies of one strike only once.
 
 ### Controls and storage
 
@@ -119,7 +130,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/library.ts` persists shot inputs. `src/telemetry.ts` pairs exact frame references with contacts and writes locale-independent CSV. `src/DebugView.tsx` drives numeric readouts directly from the external playback clock.
 - `src/physics/deflection.ts` solves the isolated `deflection-1` path using the shared cloth law. `src/deflection/` renders its measurement plane, controls, reference and bilingual coaching.
 - `src/validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. See [measurement conventions](PHYSICS.md#real-table-comparisons).
-- `src/video/` separates browser playback and SVG annotations from the [table projection and comparisons](PHYSICS.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking.
+- `src/video/` separates browser playback and SVG annotations from the [table projection and comparisons](PHYSICS.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking. `src/validation/videoRest.ts` checks the three supporting observations both on review and when the journal reopens. See [how a measured finish is selected](PHYSICS.md#video-assisted-validation).
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
@@ -136,4 +147,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, video-assisted validation and evaluation of cue effects on the full table.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, launch speed estimation and evaluation of cue effects on the full table.

@@ -35,6 +35,16 @@ function readings(side: 'observed' | 'predicted'): Columns {
   }
 }
 
+// Keep the checks on one row so grouping by marker counts each strike once.
+function restFrame(index: 0 | 1 | 2): Columns {
+  const name = 'rest_' + (index + 1)
+  return {
+    [name + '_frame']: (r) => r.trial.video?.frames[index].frame,
+    [name + '_x_m']: (r) => r.trial.video?.frames[index].position.x,
+    [name + '_y_m']: (r) => r.trial.video?.frames[index].position.y,
+  }
+}
+
 const columns: Columns = {
   trial_id: (r) => r.trial.id,
   date_ms: (r) => r.trial.dateMs,
@@ -71,6 +81,16 @@ const columns: Columns = {
   error_spin_z_rpm: (r) => r.error.spinZ,
   error_rebound_deg: (r) => (r.observed.key?.includes(':rail:') ? r.error.exitAngle : undefined),
   error_throw_deg: (r) => (r.observed.key === 'ball' ? r.error.exitAngle : undefined),
+  source: (r) => r.trial.video?.source ?? 'manual',
+  video_fps: (r) => r.trial.video?.fps,
+  strike_frame: (r) => r.trial.video?.strikeFrame,
+  strike_time_s: ({ trial: { video } }) => video && video.strikeFrame / video.fps,
+  finish_frame: (r) => r.trial.video?.frames[2].frame,
+  finish_time_s: ({ trial: { video } }) => video && video.frames[2].frame / video.fps,
+  supporting_frames: (r) => r.trial.video?.frames.length,
+  ...restFrame(0),
+  ...restFrame(1),
+  ...restFrame(2),
 }
 
 function encode(value: Cell): string {

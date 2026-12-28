@@ -2,7 +2,9 @@
 
 [English guide](VIDEO.md)
 
-Buka **Latihan bebas → Analisis video** untuk membandingkan lintasan bola putih dengan prediksi dan simulasi. Aplikasi memproses video di perangkatmu tanpa mengunggahnya. Pilih **Ekspor CSV** sebelum menutup analisis atau memilih **Ganti video**. Tanda akan hilang saat sesi berakhir. File asli tetap utuh.
+Buka **Latihan bebas → Analisis video** untuk membandingkan lintasan bola putih dengan prediksi dan simulasi. Aplikasi memproses video di perangkatmu tanpa mengunggahnya. Pilih **Ekspor CSV** sebelum menutup analisis atau memilih **Ganti video**. Sesi berakhir saat video ditutup. Percobaan yang disimpan di jurnal tetap tersedia. File asli tetap utuh.
+
+Untuk menyimpan posisi akhir dari rekaman sendiri ke jurnal, ikuti [panduan validasi dari video](VIDEO-VALIDATION.id.md). Pilih tujuan rekaman sebelum menetapkan awal pukulan.
 
 ## Coba video contoh
 

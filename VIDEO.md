@@ -2,7 +2,9 @@
 
 [Panduan Bahasa Indonesia](VIDEO.id.md)
 
-Open **Free practice → Video analysis** to compare marked cue ball centers with your drawn prediction and the [practice simulation](PHYSICS.md). Your clip stays on your device. Choose **Export CSV** before closing the lab or changing videos. Both actions discard the session.
+Open **Free practice → Video analysis** to compare marked cue ball centers with your drawn prediction and the [practice simulation](PHYSICS.md). Your clip stays on your device. Choose **Export CSV** before closing the lab or changing videos. Both actions discard the session. Trials saved to the local journal remain available.
+
+To record an observed finish in the journal, use [video-assisted validation](VIDEO-VALIDATION.md). Choose a dataset before setting the strike.
 
 ## Try the sample
 

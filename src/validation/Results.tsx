@@ -230,6 +230,7 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
     locale = useLocale()
   const [index, setIndex] = useState(0)
   const [confirm, setConfirm] = useState(false)
+  const { video } = trial
   const shot = useMemo(
     () => (trial.modelVersion === modelVersion ? practice(trial.setup) : undefined),
     [trial],
@@ -259,6 +260,7 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
             {entries.map((entry, i) => (
               <option key={entry.id} value={entry.id}>
                 #{entries.length - i} · {t[entry.protocol]} · {t[entry.sample]}
+                {entry.video && ' · ' + t.videoSource}
               </option>
             ))}
           </select>
@@ -267,7 +269,18 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
           <b>{t[trial.sample]}</b> · {date.format(trial.dateMs)} · {trial.modelVersion}
           <br />
           {trial.equipment} · {trial.surface}
+          {!video && ' · ' + t.manualSource}
         </p>
+        {video && (
+          <p className="trial-video">
+            <b>{t.videoSource}</b> · {t.videoCount}
+            <br />
+            {t.videoStart} F {video.strikeFrame} ·{' '}
+            {format(video.fps, Number.isInteger(video.fps) ? 0 : 3, locale)} FPS
+            <br />
+            {t.videoRest} · {video.frames.map(({ frame }) => 'F ' + frame).join(' → ')}
+          </p>
+        )}
         <TablePlan
           setup={trial.setup}
           showLaunch
@@ -309,7 +322,7 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
               {shot && (
                 <button className="primary" onClick={repeat}>
                   <Repeat />
-                  {t.repeat}
+                  {video ? t.manualRepeat : t.repeat}
                 </button>
               )}
               <button onClick={() => setConfirm(true)}>

@@ -87,6 +87,12 @@
 .validation p b {
   color: #ecf0f3;
 }
+.validation .trial-video {
+  background: #13272c;
+  color: #9ee8f2;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
 .validation h3 {
   font: bold 18px var(--display);
   margin: 5px 0 -6px;

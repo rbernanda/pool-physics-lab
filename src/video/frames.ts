@@ -1,6 +1,14 @@
 import type { Point } from '../physics/model'
 import type { Mark } from './analysis'
 
+export const frameRates = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60, 100, 120, 240]
+export const nominal = (fps: number) =>
+  [23.976, 29.97, 59.94].includes(fps) ? (Math.round(fps) * 1000) / 1001 : fps
+
+export function isVideoFps(value: unknown): value is number {
+  return frameRates.some((rate) => nominal(rate) === value)
+}
+
 // A constant-frame-rate time grid. Rounding avoids a phantom final frame
 // when a container rounds its duration up to a whole millisecond.
 export const lastFrame = (duration: number, fps: number) =>

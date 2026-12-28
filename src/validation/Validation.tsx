@@ -15,14 +15,22 @@ import { Results } from './Results'
 import type { Trial } from './types'
 import './validation.css'
 
-function Workspace({ setup, close }: { setup: Setup; close: () => void }) {
+export function ValidationDialog({
+  setup,
+  close,
+  initialTrial,
+}: {
+  setup: Setup
+  close: () => void
+  initialTrial?: string
+}) {
   const t = useLabels(),
     locale = useLocale()
   const dialog = useRef<HTMLDialogElement>(null)
   const [log, setLog] = useState(loadJournal)
   const [draft, setDraft] = useState(() => newDraft('custom', setup))
-  const [history, setHistory] = useState(false)
-  const [selected, setSelected] = useState<string>()
+  const [history, setHistory] = useState(!!initialTrial)
+  const [selected, setSelected] = useState(initialTrial)
   const trial = log.entries.find((item) => item.id === selected) ?? log.entries[0]
   const discard = () => !started(draft) || window.confirm(t.discard)
   useEffect(() => {
@@ -43,8 +51,14 @@ function Workspace({ setup, close }: { setup: Setup; close: () => void }) {
       className="validation"
       ref={dialog}
       aria-labelledby="validation-title"
-      onClose={close}
+      onClose={(event) => {
+        // React propagates dialog events through portals. Keep the video
+        // workspace open when returning from a journal review.
+        event.stopPropagation()
+        close()
+      }}
       onCancel={(event) => {
+        event.stopPropagation()
         if (!discard()) event.preventDefault()
       }}
     >
@@ -131,7 +145,10 @@ export function Validation({ setup }: { setup: Setup }) {
         <ChevronRight />
       </button>
       {visible &&
-        createPortal(<Workspace setup={setup} close={() => setVisible(false)} />, document.body)}
+        createPortal(
+          <ValidationDialog setup={setup} close={() => setVisible(false)} />,
+          document.body,
+        )}
     </>
   )
 }

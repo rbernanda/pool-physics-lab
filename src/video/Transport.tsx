@@ -3,11 +3,7 @@ import { ChevronLeft, ChevronRight, Play, Pause, SkipBack } from 'lucide-react'
 import { useLocale } from '../i18n'
 import { format } from '../scoring'
 import { useVideoCopy } from './copy'
-import { indexAt, lastFrame, seekTime } from './frames'
-
-const frameRates = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60, 100, 120, 240]
-const nominal = (fps: number) =>
-  [23.976, 29.97, 59.94].includes(fps) ? (Math.round(fps) * 1000) / 1001 : fps
+import { frameRates, nominal, indexAt, lastFrame, seekTime } from './frames'
 
 /** The player owns its media URL. React only receives changes of controls,
  * coarse playback updates and the paused frame, never a frame buffer. */

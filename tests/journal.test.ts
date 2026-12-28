@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { L, W, modelVersion, vec } from '../src/physics/model'
 import { freeStart, practice } from '../src/practice'
-import type { Trial } from '../src/validation/types'
+import { parseDraft, repeatDraft, started } from '../src/validation/draft'
+import { predictions, summarizeTrials } from '../src/validation/analysis'
+import type { Trial, VideoEvidence } from '../src/validation/types'
 import { protocols } from '../src/validation/types'
 
 const key = 'pool-physics-lab:trials:v1'
@@ -33,6 +35,27 @@ function sample(): Trial {
     ],
     cueRest: vec(0.55, 0.85),
     objectRest: 'pocket',
+  }
+}
+
+function fromVideo(): Trial & { video: VideoEvidence } {
+  const trial = sample()
+  delete trial.objectRest
+  return {
+    ...trial,
+    id: 'video-1',
+    contacts: [],
+    video: {
+      source: 'user_clip',
+      clipId: 'a'.repeat(64),
+      fps: 30000 / 1001,
+      strikeFrame: 15,
+      frames: [
+        { frame: 60, position: vec(0.55, 0.852) },
+        { frame: 63, position: vec(0.551, 0.85) },
+        { frame: 66, position: vec(0.55, 0.85) },
+      ],
+    },
   }
 }
 
@@ -91,6 +114,81 @@ it('supports categorical observations, gaps, physical boundary measurements and 
   const category = [{ order: 2, key: 'ball' }]
   expect(api.readTrial({ ...observation, contacts: category })?.contacts).toStrictEqual(category)
   expect(api.readTrial({ ...observation, contacts: [] })).toBeUndefined()
+})
+
+it('rebuilds only three reviewed centers and one finish alongside older manual records', () => {
+  const input = fromVideo()
+  const first = input.video.frames[0]
+  Object.assign(first.position, { private: 'extra' })
+  Object.assign(first, { image: 'data:image' })
+  Object.assign(input.video, { filename: 'private.mp4', url: 'blob:local' })
+  const manual = api.addTrial(api.loadJournal(), sample())
+  const saved = api.addTrial(manual, input)
+  first.position.x = 0.1
+  expect(saved.entries).toStrictEqual([fromVideo(), sample()])
+  expect(api.loadJournal()).toStrictEqual(saved)
+  expect(storage.get(key)).not.toMatch(/private|blob:|data:image|extra/)
+  const draft = repeatDraft(saved.entries[0])
+  expect(started(draft)).toBe(false)
+  expect(draft).toMatchObject({ sample: 'holdout', uncertainty: '0.75', initial: input.setup })
+  draft.cueRest = { x: '55', y: '85', pocket: false }
+  const repeat = parseDraft(draft, 'rerun', 12)
+  expect(repeat).toMatchObject({ id: 'rerun', cueRest: vec(0.55, 0.85) })
+  expect(repeat).not.toHaveProperty('video')
+})
+
+it('counts one trial per clip across reload, id, changed strike frame and dataset', () => {
+  const trial = fromVideo()
+  const log = api.addTrial(api.loadJournal(), trial)
+  const duplicate: Trial = {
+    ...trial,
+    id: 'renamed',
+    sample: 'calibration',
+    video: { ...trial.video, strikeFrame: 0 },
+  }
+  expect(api.addTrial(log, duplicate)).toBe(log)
+  storage.set(key, JSON.stringify({ schemaVersion: 1, entries: [trial, duplicate] }))
+  const reloaded = api.loadJournal()
+  expect(reloaded.entries).toStrictEqual([trial])
+  expect(reloaded.skipped).toBe(1)
+  const expected = predictions(practice(trial.setup))
+  expect(summarizeTrials(reloaded.entries, trial, expected, 'cueRest')).toMatchObject({
+    total: 1,
+    n: 1,
+  })
+  const nextClip = { ...trial, id: 'video-2', video: { ...trial.video, clipId: 'b'.repeat(64) } }
+  const next = api.addTrial(reloaded, nextClip)
+  expect(next.entries).toHaveLength(2)
+  expect(api.addTrial(api.deleteTrial(next, trial.id), trial).entries).toHaveLength(2)
+})
+
+it('rejects malformed video evidence without silently converting it to a manual observation', () => {
+  const trial = fromVideo()
+  const { video } = trial
+  for (const patch of [
+    { video: null },
+    { cueRest: 'pocket' },
+    { cueRest: undefined },
+    { cueRest: video.frames[0].position },
+    { objectRest: 'pocket' },
+    { contacts: [{ order: 1, key: 'ball' }] },
+    { uncertaintyCm: 0.1 },
+    ...[
+      { source: 'synthetic_sample' },
+      { source: undefined },
+      { clipId: 'private.mp4' },
+      { clipId: undefined },
+      { fps: 29.97 },
+      { fps: '30' },
+      { fps: 60 },
+      { strikeFrame: -1 },
+      { strikeFrame: 60 },
+      { strikeFrame: 3.25 },
+      { frames: video.frames.slice(1) },
+      { frames: [video.frames[0], { frame: 62, gap: 'missing' }, video.frames[2]] },
+    ].map((change) => ({ video: { ...video, ...change } })),
+  ])
+    expect(api.readTrial({ ...trial, ...patch })).toBeUndefined()
 })
 
 it('rejects invalid headers, unsafe setups and incomplete rest positions without writing', () => {

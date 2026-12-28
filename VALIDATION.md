@@ -4,6 +4,8 @@
 
 Open **Free practice → Table validation → Record trial**. Start with **Straight stop**. Record the cue ball's resting center, then choose **Save & compare**. This measures agreement with a physical shot. Player guesses never enter the comparison.
 
+A [trial from video](VIDEO-VALIDATION.md) adds one cue ball finish to the same journal. **Repeat manually** copies its inputs for a fresh strike and clears the video evidence and measured outcome.
+
 ## Before each series
 
 - Measure ball centers in **cm** from the near-left corner of the playing area. X increases rightward to 127 and Y away from you to 254. Aim increases clockwise from +Y. Ball radius R is 2.8575 cm.

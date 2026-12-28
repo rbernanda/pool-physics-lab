@@ -35,3 +35,7 @@ One source pixel corresponds to about 0.353 cm. Rendering, compression, pointer 
 ## Checking the encoded frames
 
 For each encoding, check that all 68 presentation timestamps are within 0.51 ms of `i / 30`. Decode to RGB24 and examine the 125 × 125 pixel region starting at (155, 180). Select pixels whose three channels all exceed 195. Take the largest four-connected region to exclude the white number patch on the 1 ball. Compare the mean of its pixel centers with the projected cue center above. With FFmpeg decoding, the maximum separation was 0.470 pixels for MP4 and 0.381 pixels for WebM. This check is specific to the colors and geometry of this clip. In the app the player marks centers manually.
+
+## Journal UI fixture
+
+`review-test.webm` is an independent synthetic 480 × 800 VP8 clip with 60 frames at 30 fps. The test table uses the same corner coordinates. A white dot moves from (180, 280) at frame 15 to (252, 208) at frame 24 and stays there. The browser tests exercise user confirmation, storage, deduplication and export only in isolated Playwright contexts. The clip is a UI test input and stays out of the production build. Never use its readings as real-table observations.
