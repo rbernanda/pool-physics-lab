@@ -9,10 +9,10 @@ Follow the layered + vertical-slice structure under `src/`:
 ```text
 src/
 ├── main.tsx              # Entry point (bootstraps styles, i18n, hash link listener, React root)
-├── app/                  # Thin application shell (app.tsx, header.tsx, help-dialog.tsx, legend.tsx, style.css)
+├── app/                  # Thin application shell (app.tsx, header.tsx, help-dialog.tsx, legend.tsx, tokens.css, style.css)
 ├── physics/              # Pure, DOM-free SI physics kernel (model, forces, simulate, deflection, kinematics)
-├── shared/               # Cross-cutting infrastructure (i18n.ts, format.ts, download.ts)
-├── domain/               # Pure, DOM-free shared shot models & schemas (scenarios, practice, zone, ghost, inputs, playback)
+├── shared/               # Cross-cutting infrastructure (i18n.ts, format.ts, download.ts, csv.ts, storage.ts, id.ts, keyboard.ts, ui/)
+├── domain/               # Pure, DOM-free shared shot & measurement models (scenarios, practice, zone, ghost, inputs, playback, scoring, progress, sharing, measurement, protocols, speed, rail, video-rest)
 ├── state/                # Single cohesive Zustand lab store (lab-store.ts)
 ├── features/<feature>/   # Vertical feature slices colocating UI, feature logic, and feature CSS
 ├── locales/{id,en}/      # Namespace-scoped JSON translation catalogs (Indonesian default, English)
@@ -55,7 +55,7 @@ src/
 ## 5. Core Engineering Invariants
 
 - **Offline & browser-only**: No runtime account, backend API, or network fetch is required beyond serving static assets.
-- **Imperative playback clock**: Keep 60fps animation outside React via `clock` in `src/domain/playback.ts` (driving PixiJS in `src/features/table/table.tsx` and direct DOM `<output>` refs in timeline/debug views).
+- **Imperative playback clock**: Keep 60fps animation outside React via `clock` in `src/domain/playback.ts` (driving the 2D Canvas compositor in `src/features/table/table.tsx` and direct DOM `<output>` refs in timeline/debug views).
 - **Single cohesive lab store**: Coordinate shot setup, undo history, playback phase, target zone, ghost guide, debug cursor, and shared links in `src/state/lab-store.ts` so transitions stay atomic.
 - **Data isolation**: Keep learner prediction stats (`pool-physics-lab:attempts:v1`) strictly separate from real-table validation trials (`pool-physics-lab:trials:v1`), and never persist video blobs, filenames, or trajectories in the journal, shot library, or share links.
 
