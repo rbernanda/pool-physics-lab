@@ -95,6 +95,15 @@ The library uses the localStorage key `pool-physics-lab:library:v1` with a versi
 
 The journal starts empty. Measurements and inputs stay in this browser and origin under `pool-physics-lab:trials:v1`. They are excluded from shot links, library entries and debug exports. An unknown schema is preserved. Invalid rows are counted and skipped, and only valid entries survive the next successful write. A warning appears if storage is unavailable, full or changed by another tab. Export before reloading in that case.
 
+### Analyze a video
+
+1. Choose **Latihan bebas → Analisis video → Coba video contoh** / **Free practice → Video analysis → Try sample video** with any editable shot. The bundled straight stop shot opens at frame 15, with the camera already calibrated.
+2. Set the strike frame. Draw the expected cue ball path by tapping successive points or dragging on the frozen image, then lock it. For keyboard control, focus the video and use arrows and Enter. Shift moves the cursor in larger steps.
+3. Tap the cue ball center on frames 15, 18 and 24. Choose **Bandingkan** / **Compare**. The cyan marks show your observations. The green model uses the same elapsed time as the clip. Each mark also gets a distance to the nearest point on your dashed yellow prediction. Select a frame number to inspect its signed model error.
+4. Choose **Ekspor CSV** / **Export CSV** before leaving. Clips and annotations stay on the device and are discarded when the session ends. The example uses the same solver as the model. Its errors check software consistency only.
+
+For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indonesia](VIDEO.id.md). Use a fixed camera, a single shot and a known constant frame rate. The lab takes a copy of your starting layout and lets you match the recorded shot without changing free practice, scores or the measurement journal.
+
 ### Controls and storage
 
 Use Tab and Enter or Space for controls. Arrow keys adjust focused sliders and the tip. Expand **Posisi dengan keyboard**, focus a ball and use arrows for 1 cm moves or Shift+arrow for 1 mm. The timeline jumps to contacts or scrubs continuously. Reduced motion starts new shots on the final frame. Explicit replay still animates.
@@ -110,6 +119,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/library.ts` persists shot inputs. `src/telemetry.ts` pairs exact frame references with contacts and writes locale-independent CSV. `src/DebugView.tsx` drives numeric readouts directly from the external playback clock.
 - `src/physics/deflection.ts` solves the isolated `deflection-1` path using the shared cloth law. `src/deflection/` renders its measurement plane, controls, reference and bilingual coaching.
 - `src/validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. See [measurement conventions](PHYSICS.md#real-table-comparisons).
+- `src/video/` separates browser playback and SVG annotations from the [table projection and comparisons](PHYSICS.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking.
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
@@ -126,4 +136,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, video analysis and evaluation of cue effects on the full table.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, video-assisted validation and evaluation of cue effects on the full table.

@@ -21,6 +21,7 @@ import { ZoneControls, ZoneFeedback } from './ZonePanel'
 import { Timeline } from './Timeline'
 import { DeflectionLab } from './deflection/DeflectionLab'
 import { Validation } from './validation/Validation'
+import { VideoLab } from './video/VideoLab'
 import { ShotLibrary } from './ShotLibrary'
 import { GhostGuide, GhostToggle } from './GhostGuide'
 
@@ -294,6 +295,7 @@ export function Practice() {
           <DeflectionLab />
           {setup && <Validation setup={setup} />}
         </div>
+        {setup && <VideoLab setup={setup} />}
         {setup && ready && <ZoneControls />}
         {(!zone || !ready) && <p>{!setup ? guidedHint : ready ? aimHint : copy.inspectHelp}</p>}
       </div>
