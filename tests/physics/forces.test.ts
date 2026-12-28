@@ -110,10 +110,10 @@ describe('local cushion effects for identical up-right entries', () => {
       return Math.atan2(Math.abs(dot(b.v, perp(n))), dot(b.v, n))
     }
     const runningSide = rail === 'right' ? -12 : 12
-    const reference = rebound(0, 'netral')
+    const reference = rebound(0, 'neutral')
     expect(rebound(runningSide, 'running')).toBeGreaterThan(reference)
     expect(rebound(-runningSide, 'reverse')).toBeLessThan(reference)
-    expect(railEffect(ball(vec(), scale(n, -1), 12), n)).toBe('netral')
+    expect(railEffect(ball(vec(), scale(n, -1), 12), n)).toBe('neutral')
   })
 })
 

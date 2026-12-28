@@ -1,3 +1,4 @@
+import { formatCsv, type CsvCell } from '@/shared/csv'
 import {
   L,
   R,
@@ -122,18 +123,19 @@ function ballFields({ frame, index, phase, event, eventIndex, solverTime }: Trac
   }
 }
 
-/** Only numeric values and closed machine tokens enter the CSV. Array.join
- * preserves round-trippable JS decimal numbers and leaves missing cells empty. */
+/** Export numeric and closed-token snapshots in deterministic CSV order. */
 export function shotCsv(shot: Result, context: TraceContext): string {
   const fields = shotFields(shot, context)
-  const metadata = Object.values(fields).join(',')
-  const lines: string[] = []
+  const metadata = Object.values(fields) as CsvCell[]
+  const metaKeys = Object.keys(fields)
+  let headers: string[] = []
+  const rows: CsvCell[][] = []
   for (const row of trace(shot, context)) {
     for (const id of ['cue', 'object'] as const) {
       const state = ballFields(row, id)
-      if (!lines.length) lines.push([...Object.keys(state), ...Object.keys(fields)].join(','))
-      lines.push(Object.values(state).join(',') + ',' + metadata)
+      if (!headers.length) headers = [...Object.keys(state), ...metaKeys]
+      rows.push([...(Object.values(state) as CsvCell[]), ...metadata])
     }
   }
-  return lines.join('\r\n') + '\r\n'
+  return formatCsv(headers, rows)
 }

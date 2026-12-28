@@ -1,156 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, Trash2, Save } from 'lucide-react'
-import { useLocale } from '@/shared/i18n'
+import { Plus, Save } from 'lucide-react'
 import type { Setup } from '@/domain/practice'
-import { protocols, type ContactKey, type Protocol, type Trial } from './types'
-import { contactLabel } from './labels'
-import {
-  newContact,
-  newDraft,
-  parseDraft,
-  started,
-  type Draft,
-  type FormError,
-  type ContactDraft,
-} from './draft'
-import { protocolSetup } from './protocols'
+import { protocolSetup } from '@/domain/protocols'
+import { createId } from '@/shared/id'
+import { ConfirmBar } from '@/shared/ui/confirm-bar'
+import { protocols, type Protocol, type Trial } from './types'
+import { newContact, newDraft, parseDraft, started, type Draft, type FormError } from './draft'
+import { ContactForm } from './contact-form'
+import { MeasureField } from './measure-field'
 import { TablePlan } from './table-plan'
-
-type FieldProps = {
-  label: string
-  name?: string
-  value: string
-  update: (text: string) => void
-  signed?: boolean
-  disabled?: boolean
-}
-function Field({ label, name = label, value, update, signed, disabled }: FieldProps) {
-  const { t } = useTranslation('validation')
-  return (
-    <div className="measure-field">
-      <label>
-        {label}
-        <input
-          type="text"
-          inputMode="decimal"
-          disabled={disabled}
-          aria-label={name}
-          value={value}
-          maxLength={24}
-          placeholder="—"
-          onChange={(e) => update(e.target.value)}
-        />
-      </label>
-      {signed && (
-        <button
-          type="button"
-          aria-label={t('changeSign') + ' ' + name}
-          onClick={() =>
-            update(value.startsWith('-') ? value.slice(1) : '-' + value.replace(/^\+/, ''))
-          }
-        >
-          ±
-        </button>
-      )}
-    </div>
-  )
-}
-
-const contactKeys: ContactKey[] = ['ball']
-for (const id of ['cue', 'object'] as const)
-  for (const kind of ['rail', 'pocket'] as const)
-    for (const rail of ['left', 'right', 'near', 'far'] as const)
-      contactKeys.push(`${id}:${kind}:${rail}`)
-
-type ContactProps = {
-  row: ContactDraft
-  index: number
-  update: (patch: Partial<ContactDraft>) => void
-  remove: () => void
-}
-function ContactForm({ row, index, update, remove }: ContactProps) {
-  const { t } = useTranslation('validation')
-  const locale = useLocale()
-  const ball = row.key === 'ball'
-  const name = (label: string) => label + ' #' + (index + 1)
-  return (
-    <fieldset className="trial-contact">
-      <legend>
-        {t('event')} #{index + 1}
-      </legend>
-      <div className="contact-id">
-        <Field
-          label={t('order')}
-          name={name(t('order'))}
-          value={row.order}
-          update={(order) => update({ order })}
-        />
-        <label>
-          {t('event')}
-          <select
-            aria-label={name(t('event'))}
-            value={row.key}
-            onChange={(e) => update({ key: e.target.value as ContactKey, exitAngle: '' })}
-          >
-            <option value="" disabled>
-              {t('select')}
-            </option>
-            {contactKeys.map((key) => (
-              <option key={key} value={key}>
-                {contactLabel(key, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" aria-label={name(t('remove'))} onClick={remove}>
-          <Trash2 />
-        </button>
-      </div>
-      {row.key.includes(':pocket:') && <p>{t('pocketHelp')}</p>}
-      <div className="measure-pair">
-        <Field label="X (cm)" name={name('X (cm)')} value={row.x} update={(x) => update({ x })} />
-        <Field label="Y (cm)" name={name('Y (cm)')} value={row.y} update={(y) => update({ y })} />
-      </div>
-      <details>
-        <summary>
-          {t('entry')} · {t('optional')}
-        </summary>
-        <div className="measure-pair">
-          <Field
-            label={t('entrySpeed') + ' (m/s)'}
-            name={name(t('entrySpeed'))}
-            value={row.entrySpeed}
-            update={(entrySpeed) => update({ entrySpeed })}
-          />
-          <Field
-            label={t('entryAngle') + ' (°)'}
-            name={name(t('entryAngle'))}
-            value={row.entryAngle}
-            update={(entryAngle) => update({ entryAngle })}
-          />
-          <Field
-            label={t('spinZ') + ' (RPM)'}
-            name={name(t('spinZ'))}
-            signed
-            value={row.spinZ}
-            update={(spinZ) => update({ spinZ })}
-          />
-          {row.key && !row.key.includes(':pocket:') && (
-            <Field
-              label={(ball ? t('throw') : t('rebound')) + ' (°)'}
-              name={name(ball ? t('throw') : t('rebound'))}
-              signed={ball}
-              value={row.exitAngle}
-              update={(exitAngle) => update({ exitAngle })}
-            />
-          )}
-        </div>
-        <p>{t('angleHelp')}</p>
-      </details>
-    </fieldset>
-  )
-}
 
 type Props = {
   current: Setup
@@ -162,22 +21,28 @@ type Props = {
 export function RecordForm({ current, draft: d, change, save }: Props) {
   const { t } = useTranslation('validation')
   const [error, setError] = useState<FormError>()
+  const [confirmReset, setConfirmReset] = useState(false)
   const hasReadings = started(d)
+
   function update(patch: Partial<Draft>) {
     setError(undefined)
+    setConfirmReset(false)
     change({ ...d, ...patch })
   }
+
   function choose(protocol: Protocol) {
     update(newDraft(protocol, protocol === 'custom' ? current : protocolSetup(protocol), d))
   }
+
   function submit(e: React.FormEvent) {
     e.preventDefault()
-    const now = Date.now()
-    const trial = parseDraft(d, globalThis.crypto?.randomUUID?.() ?? now + '-' + Math.random(), now)
+    const trial = parseDraft(d, createId(), Date.now())
     if (typeof trial === 'string') setError(trial)
     else save(trial)
   }
+
   const hint = d.protocol === 'left' || d.protocol === 'right' ? 'cushion' : d.protocol
+
   return (
     <form className="trial-layout" onSubmit={submit} noValidate>
       <section className="trial-side">
@@ -232,7 +97,7 @@ export function RecordForm({ current, draft: d, change, save }: Props) {
               <option value="holdout">{t('holdout')}</option>
             </select>
           </label>
-          <Field
+          <MeasureField
             label={t('uncertainty') + ' (cm)'}
             value={d.uncertainty}
             update={(uncertainty) => update({ uncertainty })}
@@ -242,18 +107,18 @@ export function RecordForm({ current, draft: d, change, save }: Props) {
           {t('splitHint')} {t('precisionHint')}
         </p>
         <div className="measure-launch">
-          <Field
+          <MeasureField
             label={t('speed') + ' (m/s)'}
             value={d.speed}
             update={(speed) => update({ speed })}
           />
-          <Field
+          <MeasureField
             label="Tip X (R)"
             value={d.tip.x}
             signed
             update={(x) => update({ tip: { ...d.tip, x } })}
           />
-          <Field
+          <MeasureField
             label="Tip Y (R)"
             value={d.tip.y}
             signed
@@ -280,14 +145,14 @@ export function RecordForm({ current, draft: d, change, save }: Props) {
                   {t('pocket')}
                 </label>
               </div>
-              <Field
+              <MeasureField
                 label="X (cm)"
                 name={name + ' X (cm)'}
                 disabled={row.pocket}
                 value={row.x}
                 update={(x) => update({ [key]: { ...row, x } })}
               />
-              <Field
+              <MeasureField
                 label="Y (cm)"
                 name={name + ' Y (cm)'}
                 disabled={row.pocket}
@@ -310,6 +175,19 @@ export function RecordForm({ current, draft: d, change, save }: Props) {
             remove={() => update({ contacts: d.contacts.filter((_, j) => i !== j) })}
           />
         ))}
+        {confirmReset && (
+          <ConfirmBar
+            message={t('discard')}
+            onCancel={() => setConfirmReset(false)}
+            onConfirm={() =>
+              update({
+                contacts: [],
+                cueRest: { x: '', y: '', pocket: false },
+                objectRest: { x: '', y: '', pocket: false },
+              })
+            }
+          />
+        )}
         <div className="trial-actions">
           <button
             type="button"
@@ -320,28 +198,18 @@ export function RecordForm({ current, draft: d, change, save }: Props) {
               })
             }
           >
-            <Plus />
+            <Plus aria-hidden="true" />
             {t('add')}
           </button>
-          {hasReadings && (
-            <button
-              type="button"
-              onClick={() =>
-                window.confirm(t('discard')) &&
-                update({
-                  contacts: [],
-                  cueRest: { x: '', y: '', pocket: false },
-                  objectRest: { x: '', y: '', pocket: false },
-                })
-              }
-            >
+          {hasReadings && !confirmReset && (
+            <button type="button" onClick={() => setConfirmReset(true)}>
               {t('reset')}
             </button>
           )}
         </div>
         {error && <p role="alert">{error === 'launch' ? t('launchError') : t(error)}</p>}
         <button className="primary" type="submit">
-          <Save />
+          <Save aria-hidden="true" />
           {t('save')}
         </button>
       </div>

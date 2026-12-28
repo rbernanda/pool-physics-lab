@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { format, signed } from '@/shared/format'
-import { grade, question, validationMessage } from '@/features/prediction/scoring'
+import { grade, question, validationMessage } from '@/domain/scoring'
 import { guided, initial } from '@/domain/scenarios'
 import { getLocale, resources, setLocale } from '@/shared/i18n'
 

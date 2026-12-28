@@ -34,7 +34,7 @@
   "errors": {
     "unfinished": "The simulation did not finish.",
     "miss": "The cue ball missed the object ball.",
-    "scratch": "Scratch — the cue ball went in.",
+    "scratch": "Scratch: the cue ball went in.",
     "wrongPocket": "The object ball missed the target pocket.",
     "shortOfThird": "The cue ball stopped before the third rail.",
     "stopped": "The cue ball stopped before the second rail.",
@@ -49,7 +49,7 @@
   "closer": "closer to you",
   "farther": "farther from you",
   "effects": {
-    "netral": "neutral",
+    "neutral": "neutral",
     "running": "running",
     "reverse": "reverse"
   },

@@ -1,16 +1,27 @@
 import { useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { Pause, Play, ChevronDown, Activity, ArrowUpRight } from 'lucide-react'
 import { useLab, pause, play, changeSpeed, scrub, openDebug } from '@/state/lab-store'
 import { clock } from '@/domain/playback'
 import { format, railName } from '@/shared/format'
 import { useLocale } from '@/shared/i18n'
 import { Inspector } from './inspector'
+import './playback.css'
 
 export function Timeline() {
   const { t } = useTranslation(['playback', 'debug'])
   const locale = useLocale()
-  const { phase, speed, shot, setup, inspect, revealed } = useLab()
+  const { phase, speed, shot, hasSetup, inspect, revealed } = useLab(
+    useShallow((s) => ({
+      phase: s.phase,
+      speed: s.speed,
+      shot: s.shot,
+      hasSetup: !!s.setup,
+      inspect: s.inspect,
+      revealed: s.revealed,
+    })),
+  )
   const slider = useRef<HTMLInputElement>(null)
   const timer = useRef<HTMLOutputElement>(null)
   useEffect(() => {
@@ -36,12 +47,13 @@ export function Timeline() {
       </div>
       <div className="row">
         <button
+          type="button"
           aria-label={
             phase === 'playing' ? t('pause') : phase === 'done' ? t('replay') : t('resume')
           }
           onClick={phase === 'playing' ? pause : play}
         >
-          {phase === 'playing' ? <Pause /> : <Play />}
+          {phase === 'playing' ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
         </button>
         <input
           ref={slider}
@@ -53,6 +65,7 @@ export function Timeline() {
           onInput={(e) => scrub(+e.currentTarget.value)}
         />
         <button
+          type="button"
           onClick={() => changeSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}
           aria-label={t('slow')}
         >
@@ -64,6 +77,7 @@ export function Timeline() {
           (e, i) =>
             e.before.time <= clock.end && (
               <button
+                type="button"
                 key={i}
                 className={inspect === i ? 'chosen' : ''}
                 onClick={() => scrub(e.after.time, i)}
@@ -80,16 +94,16 @@ export function Timeline() {
       {inspect !== undefined && shot.events[inspect] && (
         <details>
           <summary>
-            {t('details')} <ChevronDown />
+            {t('details')} <ChevronDown aria-hidden="true" />
           </summary>
-          <Inspector event={shot.events[inspect]} guided={!setup} />
+          <Inspector event={shot.events[inspect]} guided={!hasSetup} />
         </details>
       )}
       {revealed && (
-        <button id="open-debug" onClick={openDebug}>
-          <Activity />
+        <button type="button" id="open-debug" onClick={openDebug}>
+          <Activity aria-hidden="true" />
           {t('debug:title')}
-          <ArrowUpRight />
+          <ArrowUpRight aria-hidden="true" />
         </button>
       )}
     </section>

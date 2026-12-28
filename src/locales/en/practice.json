@@ -39,7 +39,7 @@
   "miss": "The cue ball missed.",
   "pot": "You pocketed the 1 ball.",
   "noPot": "The 1 ball stayed on the table.",
-  "scratch": "Scratch — the cue ball went in.",
+  "scratch": "Scratch: the cue ball went in.",
   "initial": "Starting spin",
   "left": "Left",
   "right": "Right",

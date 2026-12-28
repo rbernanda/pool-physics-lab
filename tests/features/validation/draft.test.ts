@@ -10,7 +10,7 @@ import {
   trialSetup,
   type Draft,
 } from '@/features/validation/draft'
-import { protocolSetup } from '@/features/validation/protocols'
+import { protocolSetup } from '@/domain/protocols'
 import { protocols } from '@/features/validation/types'
 
 function draft(): Draft {

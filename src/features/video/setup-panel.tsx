@@ -61,6 +61,7 @@ export function SetupPanel({ setup: s, change, tool, choose }: Props) {
         <b>{t('adjust')}</b>
         {(['cue', 'object', 'aim'] as const).map((key) => (
           <button
+            type="button"
             key={key}
             aria-pressed={tool === key}
             onClick={() => choose(tool === key ? undefined : key)}

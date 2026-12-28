@@ -8,7 +8,7 @@
   "timeline": "Frame simulasi",
   "time": "Waktu simulasi",
   "angle": "Sudut",
-  "normal": "Sudut diukur dari garis normal putus-putus. Tanda — berarti tidak ada arah gerak.",
+  "normal": "Sudut diukur dari garis normal putus-putus. Tanda strip berarti tidak ada arah gerak.",
   "mouth": "Normal mengikuti bidang mulut lubang. Tidak ada pantulan.",
   "guide": "Gerak awal hanya ilustrasi. Waktu nol dimulai saat kontak stun yang ditentukan.",
   "free": "Waktu nol dimulai tepat setelah stik mengenai bola putih.",

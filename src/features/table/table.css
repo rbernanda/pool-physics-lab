@@ -1,0 +1,80 @@
+.table {
+  width: 100%;
+  position: relative;
+  touch-action: pan-y;
+}
+.table:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 80%;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 1;
+}
+.table canvas {
+  width: 100%;
+  display: block;
+  mask-image: linear-gradient(black 90%, transparent);
+  filter: drop-shadow(0 13px 18px #0006);
+}
+.table.full canvas {
+  mask-image: none;
+}
+.table.full {
+  cursor: crosshair;
+  overflow: hidden;
+}
+.table.full:before {
+  display: none;
+}
+.table.full.multi-table {
+  overflow: visible;
+  cursor: default;
+}
+.drag-zone {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  height: 44px;
+  width: 44px;
+  touch-action: none;
+  cursor: grab;
+}
+.side-ruler {
+  user-select: none;
+  -webkit-user-select: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(14% + 23px);
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 1;
+}
+.side-ruler.left {
+  left: -23px;
+}
+.side-ruler.right {
+  right: -23px;
+}
+.side-ruler span {
+  position: absolute;
+  transform: translateY(-50%);
+  font: 700 14px var(--display);
+  color: var(--green);
+  width: 20px;
+  text-align: center;
+}
+.side-ruler.left span {
+  left: 0;
+}
+.side-ruler.right span {
+  right: 0;
+}
+
+@media (max-width: 700px) {
+  .table:not(.full) {
+    max-width: min(100%, max(270px, calc(100svh - 460px)));
+    margin: auto;
+  }
+}

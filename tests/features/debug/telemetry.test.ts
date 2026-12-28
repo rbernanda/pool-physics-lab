@@ -4,7 +4,7 @@ import { incidence, rpm } from '@/physics/kinematics'
 import { simulate } from '@/physics/simulate'
 import { freeStart, practice } from '@/domain/practice'
 import { contacts, guided, initial } from '@/domain/scenarios'
-import { grade } from '@/features/prediction/scoring'
+import { grade } from '@/domain/scoring'
 import { shotCsv, trace } from '@/features/debug/telemetry'
 import { zoneFor } from '@/domain/zone'
 

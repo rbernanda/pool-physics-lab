@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, Copy, Link2, Share2, X } from 'lucide-react'
 import { clearLinkNotice, useLab } from '@/state/lab-store'
-import { shotLink } from './sharing'
+import { shotLink } from '@/domain/sharing'
 import './sharing.css'
 
 export function LinkNotice() {
@@ -12,10 +12,10 @@ export function LinkNotice() {
   if (!notice) return null
   return (
     <div className="link-notice" role={notice === 'loaded' ? 'status' : 'alert'}>
-      <Link2 />
+      <Link2 aria-hidden="true" />
       <span>{t(notice)}</span>
-      <button aria-label={t('dismiss')} onClick={clearLinkNotice}>
-        <X />
+      <button type="button" aria-label={t('dismiss')} onClick={clearLinkNotice}>
+        <X aria-hidden="true" />
       </button>
     </div>
   )
@@ -29,7 +29,6 @@ export function ShareShot() {
   const [status, setStatus] = useState<'copied' | 'manual'>()
   const free = useLab((s) => !!s.setup)
   const local = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].includes(location.hostname)
-  const preview = location.hostname.endsWith('.preview.chatgpt.site')
   function open() {
     const { setup, drill, zone, layout } = useLab.getState()
     setStatus(undefined)
@@ -60,13 +59,14 @@ export function ShareShot() {
   return (
     <>
       <button
+        type="button"
         className="share-trigger"
         onClick={open}
         aria-label={t('title')}
         title={t('title')}
         aria-haspopup="dialog"
       >
-        <Share2 />
+        <Share2 aria-hidden="true" />
       </button>
       {createPortal(
         <dialog
@@ -79,11 +79,12 @@ export function ShareShot() {
         >
           <article>
             <button
+              type="button"
               aria-label={t('close')}
               className="close"
               onClick={() => dialog.current?.close()}
             >
-              <X />
+              <X aria-hidden="true" />
             </button>
             <h2 id="share-title">{t('title')}</h2>
             {link ? (
@@ -99,15 +100,13 @@ export function ShareShot() {
                   spellCheck={false}
                   onFocus={(e) => e.currentTarget.select()}
                 />
-                <button className="primary" onClick={copyLink}>
-                  {status === 'copied' ? <Check /> : <Copy />}
+                <button type="button" className="primary" onClick={copyLink}>
+                  {status === 'copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
                   {t('copy')}
                 </button>
                 <div role="status">{status && t(status)}</div>
                 <p>{t('privacy')}</p>
-                {(local || preview) && (
-                  <p className="link-scope">{local ? t('local') : t('preview')}</p>
-                )}
+                {local && <p className="link-scope">{t('local')}</p>}
               </>
             ) : (
               <p role="alert">{t('unavailable')}</p>

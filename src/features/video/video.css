@@ -91,8 +91,8 @@
 .clip-row button:not(.primary),
 .clip-setup button,
 .clip-lab select {
-  border: 1px solid #3b424a;
-  background: #23282e;
+  border: 1px solid var(--border-control);
+  background: var(--surface-control);
   color: #edf1f5;
   font-weight: 700;
   padding: 0 12px;
@@ -470,9 +470,9 @@
 
 .clip-trial {
   padding: 14px;
-  border: 1px solid #35545b;
-  background: #112328;
-  border-radius: 12px;
+  border: 1px solid var(--info-border);
+  background: var(--info-surface);
+  border-radius: var(--radius-md);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
@@ -498,8 +498,8 @@
   min-width: 0;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #101519;
-  border: 1px solid #40535a;
+  background: var(--bg);
+  border: 1px solid var(--border-control);
   cursor: text;
   font-weight: 500;
 }
@@ -538,7 +538,7 @@
   flex-wrap: wrap;
   min-height: 48px;
   background: #172b2f;
-  border: 1px solid #35545b;
+  border: 1px solid var(--info-border);
   gap: 7px;
 }
 :is(.clip-speed, .clip-rail) > summary b {

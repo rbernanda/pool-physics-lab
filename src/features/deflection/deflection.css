@@ -1,11 +1,3 @@
-.lab-tools .open-library {
-  gap: 7px;
-  padding: 0 10px;
-  white-space: nowrap;
-}
-.lab-tools .open-library:has(+ .open-library) {
-  flex-grow: 1.12;
-}
 .curve-lab {
   --pad: clamp(14px, 1.6vw, 20px);
   width: min(930px, 96vw);
@@ -167,12 +159,13 @@
 }
 .curve-scale button {
   padding: 0 11px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border-control);
+  background: var(--surface-control);
 }
 .curve-scale button[aria-pressed='true'] {
   color: var(--green);
-  border-color: #bdf75d55;
-  background: #bdf75d0a;
+  border-color: var(--green);
+  background: #bdf75d12;
 }
 .curve-info {
   margin-top: 9px;
@@ -216,8 +209,8 @@
 }
 .curve-buttons button,
 .curve-pin {
-  background: #24292e;
-  border: 1px solid #3b424a;
+  background: var(--surface-control);
+  border: 1px solid var(--border-control);
   font-size: 13px;
   padding: 0 8px;
   flex: 1;
@@ -228,9 +221,9 @@
 .curve-pin {
   width: 100%;
   margin: 14px 0 8px;
-  color: #64eaff;
-  border-color: #64eaff55;
-  background: #112328;
+  color: var(--viz-ice);
+  border-color: var(--info-border);
+  background: var(--info-surface);
 }
 .curve-settings details {
   border-top: 1px solid var(--line);
@@ -326,20 +319,7 @@
     font-size: 11px;
   }
 }
-@media (min-width: 801px) and (max-width: 1020px), (max-width: 430px) {
-  .lab-tools .open-library svg:last-child {
-    display: none;
-  }
-  .lab-tools .open-library {
-    font-size: 13px;
-    padding: 0 5px;
-    gap: 5px;
-  }
-}
 @media (max-width: 365px) {
-  .lab-tools .open-library {
-    font-size: 12px;
-  }
   .curve-lab {
     --pad: 9px;
   }

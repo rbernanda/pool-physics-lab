@@ -114,7 +114,9 @@ function pocket(c: C, x: number, y: number, corner: boolean) {
   )
   circle(c, p, r, '#0009', 3)
 }
+let cachedTable: HTMLCanvasElement | undefined
 export function tableArt() {
+  if (cachedTable) return cachedTable
   const canvas = surface(width, height(true)),
     c = canvas.getContext('2d')!
   c.translate(rim, top)
@@ -193,9 +195,14 @@ export function tableArt() {
   c.font = 'bold 41px Manrope, sans-serif'
   c.fillStyle = '#c6ccd1'
   for (let i = 0; i <= 4; i++) c.fillText(String(i), i * 250, -119)
+  cachedTable = canvas
   return canvas
 }
+let cachedCueBall: HTMLCanvasElement | undefined
+let cachedObjectBall: HTMLCanvasElement | undefined
 export function ballArt(numbered: boolean) {
+  if (numbered && cachedObjectBall) return cachedObjectBall
+  if (!numbered && cachedCueBall) return cachedCueBall
   const canvas = surface(128, 128),
     c = canvas.getContext('2d')!
   const p = vec(64, 64)
@@ -226,5 +233,7 @@ export function ballArt(numbered: boolean) {
   c.ellipse(48, 34, 13, 6, -0.36, 0, 2 * Math.PI)
   c.fillStyle = '#ffffffa8'
   c.fill()
+  if (numbered) cachedObjectBall = canvas
+  else cachedCueBall = canvas
   return canvas
 }

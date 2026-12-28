@@ -9,7 +9,6 @@
   "privacy": "Only the setup is in the link. Names, guesses, results and progress stay on your device.",
   "free": "The recipient can adjust the layout and settings before shooting.",
   "guided": "The recipient starts at this layout and must shoot to reveal the result.",
-  "preview": "This preview is private. Only an account with access can open this link.",
   "local": "This local address only works on the device running the app.",
   "unavailable": "Sharing is unavailable for this setup or address.",
   "loaded": "Shared shot ready to play.",

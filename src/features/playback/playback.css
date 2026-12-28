@@ -1,0 +1,56 @@
+.timer {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+.timeline button {
+  font-size: 13px;
+}
+.eventrow {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.timeline .chosen {
+  border-color: var(--green);
+}
+.timeline #open-debug {
+  width: 100%;
+  margin-top: 12px;
+  color: var(--green);
+  background: #bdf75d0f;
+  border-color: #7ea844;
+}
+#open-debug svg:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+.inspector {
+  font-size: 13px;
+}
+.inspector small {
+  display: block;
+  color: var(--muted);
+  margin-top: 10px;
+  font-size: 12px;
+}
+.inspector td,
+.inspector th {
+  padding: 5px 0;
+}
+.contact-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.contact-head svg {
+  width: 86px;
+  height: 86px;
+}
+.contact-head p {
+  margin: 4px 0;
+}

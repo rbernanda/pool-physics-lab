@@ -1,85 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Application, Sprite, Texture } from 'pixi.js'
 import { sub, norm, type Id } from '@/physics/model'
 import { clock } from '@/domain/playback'
 import { adjustZone, placeZone, edit, useLab, setGuess, finish } from '@/state/lab-store'
 import { getLocale, subscribeLocale } from '@/shared/i18n'
 import { tableArt, ballArt, project, surface, rim, top, width, height, unproject } from './art'
 import { draw } from './draw'
+import './table.css'
 
-/** Pixi composites static felt, a dynamic annotation layer and the two balls. */
-async function mount(host: HTMLDivElement, full: boolean, signal: AbortSignal) {
-  const app = new Application()
-  await app.init({
-    width,
-    height: height(full),
-    preference: 'canvas',
-    backgroundAlpha: 0,
-    autoStart: false,
-  })
-  if (signal.aborted) {
-    app.destroy()
-    return
-  }
-  host.append(app.canvas)
-  function sprite(canvas: HTMLCanvasElement) {
-    const s = new Sprite(Texture.from(canvas))
-    app.stage.addChild(s)
-    return s
-  }
-  sprite(tableArt())
-  const overlay = surface(width, height(full))
-  const ink = sprite(overlay),
-    c = overlay.getContext('2d')!
-  const balls = { cue: sprite(ballArt(false)), object: sprite(ballArt(true)) }
-  for (const b of Object.values(balls)) {
-    b.anchor.set(0.5)
-    b.scale.set(0.5)
-  }
-  let dirty = true,
-    last = performance.now(),
-    id = 0
-  function render() {
-    const now = performance.now(),
-      dt = Math.min((now - last) / 1000, 0.08)
-    last = now
-    if (useLab.getState().phase === 'playing' && clock.tick(dt)) finish()
-    if (dirty) {
-      const frame = draw(c, useLab.getState(), clock.time, getLocale())
-      ink.texture.source.update()
-      for (const key of ['cue', 'object'] as const) {
-        const p = project(frame[key].p)
-        balls[key].position.set(p.x, p.y)
-        balls[key].visible = !frame[key].gone
-      }
-      app.render()
-      dirty = false
-    }
-    id = useLab.getState().phase === 'playing' ? requestAnimationFrame(render) : 0
-  }
-  function invalidate() {
-    dirty = true
-    if (!id) {
-      last = performance.now()
-      id = requestAnimationFrame(render)
-    }
-  }
-  const unsubscribeLocale = subscribeLocale(invalidate)
-  const unsubscribe = useLab.subscribe(invalidate)
-  clock.listeners.add(invalidate)
-  render()
-  signal.addEventListener('abort', () => {
-    cancelAnimationFrame(id)
-    unsubscribeLocale()
-    unsubscribe()
-    clock.listeners.delete(invalidate)
-    app.destroy(true, { children: true, texture: true, textureSource: true })
-  })
-}
+const ballDisplaySize = 64
+const ballHalf = ballDisplaySize / 2
+
 export function Table() {
   const { t } = useTranslation('table')
-  const ref = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
   const debug = useLab((s) => !!s.debug)
   const editable = useLab((s) => (s.phase === 'ready' ? s.setup : undefined))
   const side = useLab((s) =>
@@ -96,12 +30,75 @@ export function Table() {
     key: 'angle',
     started: false,
   })
+  const canvasHeight = height(full)
+
   useEffect(() => {
-    const controller = new AbortController()
-    void mount(ref.current!, full, controller.signal)
-    return () => controller.abort()
-  }, [full])
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const felt = tableArt()
+    const overlay = surface(width, canvasHeight)
+    const overlayCtx = overlay.getContext('2d')!
+    const balls = { cue: ballArt(false), object: ballArt(true) }
+
+    let dirty = true
+    let last = performance.now()
+    let rafId = 0
+
+    function render() {
+      const now = performance.now()
+      const dt = Math.min((now - last) / 1000, 0.08)
+      last = now
+      if (useLab.getState().phase === 'playing' && clock.tick(dt)) finish()
+      if (dirty) {
+        const frame = draw(overlayCtx, useLab.getState(), clock.time, getLocale())
+        ctx!.clearRect(0, 0, width, canvasHeight)
+        ctx!.drawImage(felt, 0, 0)
+        ctx!.drawImage(overlay, 0, 0)
+        for (const key of ['cue', 'object'] as const) {
+          if (frame[key].gone) continue
+          const p = project(frame[key].p)
+          ctx!.drawImage(
+            balls[key],
+            p.x - ballHalf,
+            p.y - ballHalf,
+            ballDisplaySize,
+            ballDisplaySize,
+          )
+        }
+        dirty = false
+      }
+      rafId = useLab.getState().phase === 'playing' ? requestAnimationFrame(render) : 0
+    }
+
+    function invalidate() {
+      dirty = true
+      if (!rafId) {
+        last = performance.now()
+        rafId = requestAnimationFrame(render)
+      }
+    }
+
+    const unsubscribeLocale = subscribeLocale(invalidate)
+    const unsubscribeStore = useLab.subscribe(invalidate)
+    clock.listeners.add(invalidate)
+    render()
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      unsubscribeLocale()
+      unsubscribeStore()
+      clock.listeners.delete(invalidate)
+    }
+  }, [canvasHeight])
+
   function drag(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.type === 'pointercancel') {
+      if (e.currentTarget.hasPointerCapture(e.pointerId))
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      return
+    }
     const box = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - box.left) * width) / box.width
     const y = ((e.clientY - box.top) * width) / box.width
@@ -113,8 +110,6 @@ export function Table() {
         object = sub(point, setup.object)
       if (e.type === 'pointerdown') {
         const nearest = norm(cue) < norm(object) ? 'cue' : 'object'
-        // Resolve overlapping touch areas by distance. Explicit placement can
-        // also reach targets hidden directly under a ball.
         const ballDistance = Math.min(norm(cue), norm(object))
         const key = ballDistance < Math.max(0.05, 28 / box.width) ? nearest : 'angle'
         const grabTarget =
@@ -127,7 +122,6 @@ export function Table() {
       if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
       const g = gesture.current
       if (g.key === 'zone') {
-        // On bare cloth finish a one-tap placement only after finger lift.
         if (placing && e.type !== 'pointerup') return
         if (e.type !== 'pointerup' || g.started || placing) {
           adjustZone(point, undefined, !g.started)
@@ -136,7 +130,6 @@ export function Table() {
         if (e.type === 'pointerup') placeZone(false)
         return
       }
-      // Keep vertical page scrolling available on bare cloth. A tap sets aim.
       if (g.key === 'angle' && e.pointerType === 'touch' && e.type !== 'pointerup') return
       if (e.type === 'pointerup' && g.key !== 'angle') return
       if (
@@ -163,11 +156,11 @@ export function Table() {
     }
     if (e.currentTarget.hasPointerCapture(e.pointerId)) setGuess((x - rim) / 250)
   }
+
   return (
     <div
       className={side ? 'table full multi-table' : full ? 'table full' : 'table'}
-      style={{ aspectRatio: width / height(full) }}
-      ref={ref}
+      style={{ aspectRatio: width / canvasHeight }}
       role="img"
       aria-label={
         debug ? t('debugCanvas') : side ? t('longCanvas') : full ? t('freeCanvas') : t('canvas')
@@ -175,7 +168,9 @@ export function Table() {
       onPointerDown={drag}
       onPointerMove={drag}
       onPointerUp={drag}
+      onPointerCancel={drag}
     >
+      <canvas ref={canvasRef} width={width} height={canvasHeight} />
       {side && (
         <div className={'side-ruler ' + side} aria-hidden="true">
           {Array.from({ length: 9 }, (_, i) => (

@@ -1,14 +1,3 @@
-.timeline #open-debug {
-  width: 100%;
-  margin-top: 12px;
-  color: var(--green);
-  background: #bdf75d0b;
-  border-color: #bdf75d40;
-}
-#open-debug svg:last-child {
-  margin-left: auto;
-  width: 16px;
-}
 .debug {
   max-width: 980px;
   grid-template-columns: minmax(290px, 1fr) minmax(375px, 455px);
@@ -45,10 +34,10 @@
 .debug button,
 .debug select {
   min-width: 44px;
-  background: #24282f;
+  background: var(--surface-control);
   font-size: 14px;
   color: #edf0f3;
-  border: 1px solid #3b4047;
+  border: 1px solid var(--border-control);
   padding: 0 10px;
   border-radius: 10px;
   min-height: 44px;
@@ -58,13 +47,13 @@
 }
 .debug-head button:last-child {
   background: var(--green);
-  color: #15200b;
+  color: var(--green-ink);
   border-color: transparent;
   padding: 0 15px;
 }
 .debug-head button:last-child:hover {
-  background: #d0ff83;
-  color: #15200b;
+  background: var(--green-hover);
+  color: var(--green-ink);
 }
 .meters {
   display: grid;
@@ -180,7 +169,7 @@
   color: var(--green);
   border-color: currentColor;
 }
-@media (max-width: 800px) {
+@media (max-width: 700px) {
   .debug {
     display: grid;
     margin-top: 10px;

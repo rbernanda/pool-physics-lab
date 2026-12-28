@@ -2,7 +2,7 @@ import { it, expect } from 'vitest'
 import { straight } from '@/domain/practice'
 import { modelVersion, vec } from '@/physics/model'
 import { protocols } from '@/features/validation/types'
-import { protocolSetup } from '@/features/validation/protocols'
+import { protocolSetup } from '@/domain/protocols'
 import {
   analysisOnly,
   readyToMeasure,
@@ -10,8 +10,8 @@ import {
   videoTrial,
   type Plan,
 } from '@/features/video/trial'
-import type { RestWindow } from '@/features/validation/video-rest'
-import { measureSpeed, speedEvidence } from '@/features/video/speed'
+import type { RestWindow } from '@/domain/video-rest'
+import { measureSpeed, speedEvidence } from '@/domain/speed'
 import { railTrial } from '../../fixtures/rail-trial'
 
 const clip = 'a'.repeat(64)

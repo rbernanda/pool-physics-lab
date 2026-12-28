@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import {
   Shuffle,
   Minus,
@@ -12,17 +13,20 @@ import {
   Info,
 } from 'lucide-react'
 import { rangeFor } from '@/domain/scenarios'
+import { question, grade, validationMessage } from '@/domain/scoring'
 import { useLab, setGuess, play, compare, nextLayout, changeLayout, scrub } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
 import { diamondUnit, flip, format, signed, spinName } from '@/shared/format'
 import { Timeline } from '@/features/playback/timeline'
-import { question, grade, validationMessage } from './scoring'
 import { RailPicker } from './rail-picker'
+import './prediction.css'
 
 function PredictionControls() {
   const { t } = useTranslation('prediction')
   const locale = useLocale()
-  const { guess, error, layout } = useLab()
+  const { guess, error, layout } = useLab(
+    useShallow((s) => ({ guess: s.guess, error: s.error, layout: s.layout })),
+  )
   const max = rangeFor(layout)
   return (
     <div className="prediction">
@@ -33,8 +37,13 @@ function PredictionControls() {
         </div>
       </div>
       <div className="adjust">
-        <button aria-label={t('less')} disabled={!guess} onClick={() => setGuess(guess - 0.1)}>
-          <Minus />
+        <button
+          type="button"
+          aria-label={t('less')}
+          disabled={!guess}
+          onClick={() => setGuess(guess - 0.1)}
+        >
+          <Minus aria-hidden="true" />
         </button>
         <div className="track">
           <input
@@ -55,15 +64,16 @@ function PredictionControls() {
           </div>
         </div>
         <button
+          type="button"
           aria-label={t('more')}
           disabled={guess === max}
           onClick={() => setGuess(guess + 0.1)}
         >
-          <Plus />
+          <Plus aria-hidden="true" />
         </button>
       </div>
-      <button className="primary" disabled={!!error} onClick={play}>
-        <MoveUpRight strokeWidth={2.7} />
+      <button type="button" className="primary" disabled={!!error} onClick={play}>
+        <MoveUpRight aria-hidden="true" strokeWidth={2.7} />
         {t('shoot')}
       </button>
     </div>
@@ -73,7 +83,15 @@ function PredictionControls() {
 function ResultPanel() {
   const { t } = useTranslation('prediction')
   const locale = useLocale()
-  const { shot, guess, layout, baseline, phase } = useLab()
+  const { shot, guess, layout, baseline, phase } = useLab(
+    useShallow((s) => ({
+      shot: s.shot,
+      guess: s.guess,
+      layout: s.layout,
+      baseline: s.baseline,
+      phase: s.phase,
+    })),
+  )
   const g = grade(shot, layout, guess, locale)
   const prev = baseline && grade(baseline, { ...layout, side: flip(layout.side) }, guess, locale)
   return (
@@ -100,16 +118,17 @@ function ResultPanel() {
       )}
       <div className="row">
         <button
+          type="button"
           onClick={() => {
             scrub(0)
             play()
           }}
         >
-          <RotateCcw />
+          <RotateCcw aria-hidden="true" />
           {t('replay')}
         </button>
-        <button disabled={phase === 'playing'} className="primary" onClick={compare}>
-          <ArrowLeftRight />
+        <button type="button" disabled={phase === 'playing'} className="primary" onClick={compare}>
+          <ArrowLeftRight aria-hidden="true" />
           {t('compare')}
         </button>
       </div>
@@ -120,7 +139,14 @@ function ResultPanel() {
 export function ChallengePanel() {
   const { t } = useTranslation('prediction')
   const locale = useLocale()
-  const { layout, phase, revealed, error } = useLab()
+  const { layout, phase, revealed, error } = useLab(
+    useShallow((s) => ({
+      layout: s.layout,
+      phase: s.phase,
+      revealed: s.revealed,
+      error: s.error,
+    })),
+  )
   const { index, mirror, side, railCount = 2 } = layout
   const inside = mirror === (side === 'right')
   return (
@@ -134,30 +160,31 @@ export function ChallengePanel() {
           <span className="round-num" aria-label={t('challenge')}>
             {String(2 * index + 1 + Number(mirror)).padStart(2, '0')} / 10
           </span>
-          <button className="shuffle" onClick={nextLayout}>
-            <Shuffle />
+          <button type="button" className="shuffle" onClick={nextLayout}>
+            <Shuffle aria-hidden="true" />
             {t('next')}
           </button>
         </div>
         <h1>{question(layout, locale)}</h1>
         <div className="tags">
           <span>
-            {mirror ? <ArrowUpRight /> : <ArrowUpLeft />}
+            {mirror ? <ArrowUpRight aria-hidden="true" /> : <ArrowUpLeft aria-hidden="true" />}
             {mirror ? t('rightCut') : t('leftCut')}
           </span>
           <span>
-            <i className="ball" />
+            <i className="ball" aria-hidden="true" />
             Stun
           </span>
           <button
+            type="button"
             className="spin"
             aria-label={t('swap')}
             disabled={phase !== 'ready'}
             onClick={() => changeLayout({ ...layout, side: flip(side) })}
           >
-            <i className={'ball ' + side} />
+            <i className={'ball ' + side} aria-hidden="true" />
             {spinName(side, locale)} <small>· {inside ? 'inside' : 'outside'}</small>
-            {phase === 'ready' && <ArrowLeftRight />}
+            {phase === 'ready' && <ArrowLeftRight aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -174,12 +201,12 @@ export function ChallengePanel() {
         <p className="hint">
           {phase === 'ready' ? (
             <>
-              <MousePointerClick />
+              <MousePointerClick aria-hidden="true" />
               {railCount === 3 ? t('longHint') : t('guessHint')}
             </>
           ) : (
             <>
-              <Info />
+              <Info aria-hidden="true" />
               {t('eventHint')}
             </>
           )}

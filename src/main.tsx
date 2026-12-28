@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/space-grotesk'
+import '@/app/tokens.css'
 import '@/app/style.css'
 import { App } from '@/app/app'
 import { getLocale, subscribeLocale } from '@/shared/i18n'

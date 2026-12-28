@@ -1,12 +1,11 @@
 import type { Id, Point, Rail } from '@/physics/model'
 import type { Setup } from '@/domain/practice'
-import type { RailReading } from '@/features/video/rail'
-import type { SpeedEvidence } from '@/features/video/speed'
-import type { RestWindow } from './video-rest'
+import { protocols, type Protocol, type Sample } from '@/domain/protocols'
+import type { RailReading } from '@/domain/rail'
+import type { SpeedEvidence } from '@/domain/speed'
+import type { RestWindow } from '@/domain/video-rest'
 
-export const protocols = ['stop', 'draw', 'follow', 'cut', 'left', 'right'] as const
-export type Protocol = (typeof protocols)[number] | 'custom'
-export type Sample = 'calibration' | 'holdout'
+export { protocols, type Protocol, type Sample }
 export type ContactKey = 'ball' | `${Id}:${'rail' | 'pocket'}:${Rail}`
 export type ContactReading = {
   order: number // one-based within the complete event sequence

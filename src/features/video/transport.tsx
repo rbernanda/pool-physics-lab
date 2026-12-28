@@ -32,11 +32,9 @@ export function useTransport(file: File | null, railExample = false) {
     else {
       // A static host may ignore Range. Buffer the small bundled example so
       // frame seeks work even on a server that only sends the whole file.
-      const sample = video.canPlayType('video/mp4; codecs="avc1.42E01E"')
-        ? import.meta.env.BASE_URL + (railExample ? 'rail-bounce.mp4' : 'straight-stop.mp4')
-        : railExample
-          ? new URL('../../../e2e/fixtures/rail-bounce.webm', import.meta.url)
-          : new URL('../../../e2e/fixtures/straight-stop.webm', import.meta.url)
+      const ext = video.canPlayType('video/mp4; codecs="avc1.42E01E"') ? 'mp4' : 'webm'
+      const sample =
+        import.meta.env.BASE_URL + (railExample ? 'rail-bounce.' : 'straight-stop.') + ext
       fetch(sample, { signal: controller.signal })
         .then((response) => {
           if (!response.ok) throw new Error('Sample unavailable')
@@ -173,35 +171,39 @@ export function Player({
       />
       <div className="clip-controls">
         <button
+          type="button"
           aria-label={t('previous')}
           disabled={locked || p.frame === 0}
           onClick={() => p.seek(p.frame - 1)}
         >
-          <ChevronLeft />
+          <ChevronLeft aria-hidden="true" />
         </button>
         <button
+          type="button"
           className="clip-play"
           disabled={locked}
           aria-label={p.playing ? t('pause') : t('play')}
           onClick={p.toggle}
         >
-          {p.playing ? <Pause /> : <Play />}
+          {p.playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
         </button>
         <button
+          type="button"
           aria-label={t('next')}
           disabled={locked || p.frame === p.last}
           onClick={() => p.seek(p.frame + 1)}
         >
-          <ChevronRight />
+          <ChevronRight aria-hidden="true" />
         </button>
         {start !== undefined && (
           <button
+            type="button"
             aria-label={t('beforeTrial')}
             title={t('beforeTrial')}
             disabled={locked}
             onClick={() => p.seek(start)}
           >
-            <SkipBack />
+            <SkipBack aria-hidden="true" />
           </button>
         )}
         <select

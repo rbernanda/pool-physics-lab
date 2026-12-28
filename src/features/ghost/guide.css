@@ -1,28 +1,22 @@
-.practice-tools {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-.practice-tools .open-library {
-  flex: 1;
-  margin: 0;
-}
 .ghost-toggle {
-  border: 1px solid var(--line);
-  padding: 0 14px;
-  font-size: 14px;
+  border: 1px solid var(--border-control);
+  background: var(--surface-inset);
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .ghost-toggle svg {
-  color: #64eaff;
+  color: var(--viz-ice);
 }
 .ghost-toggle[aria-pressed='true'] {
-  color: #8eeeff;
-  border-color: #64eaff9c;
-  background: #64eaff12;
+  color: var(--viz-ice-soft);
+  border-color: var(--viz-ice);
+  background: #64eaff14;
 }
 .ghost-note {
   background: #142226;
-  border: 1px solid #64eaff35;
+  border: 1px solid var(--info-border);
   border-radius: 14px;
   padding: 14px 16px;
   margin-bottom: 12px;
@@ -30,7 +24,7 @@
   line-height: 1.5;
 }
 .ghost-note .spread span:last-child {
-  color: #8eeeff;
+  color: var(--viz-ice-soft);
   text-transform: uppercase;
   font: bold 12px var(--display);
   letter-spacing: 1px;
@@ -51,24 +45,20 @@
 .guide-key span:before {
   content: '';
   width: 18px;
-  border-top: 2px dashed #ffc852;
+  border-top: 2px dashed var(--viz-object);
 }
 .guide-key span + span:before {
-  border-color: #64eaff;
+  border-color: var(--viz-ice);
 }
 .ghost-note p {
   margin: 0;
   font-size: 13px;
 }
 @media (max-width: 385px) {
-  .practice-tools .open-library,
   .ghost-toggle {
-    font-size: 13px;
+    font-size: 12px;
     gap: 5px;
     padding: 0 9px;
-  }
-  .practice-tools .open-library svg:last-child {
-    display: none;
   }
   .ghost-note {
     padding: 12px;

@@ -1,0 +1,199 @@
+.free {
+  grid-template-columns: 1fr minmax(370px, 460px);
+  max-width: 1010px;
+  grid-template-rows: auto 1fr;
+  margin-top: 22px;
+}
+.free .board {
+  max-width: clamp(330px, calc(50dvh - 75px), 490px);
+}
+.free .legend {
+  gap: 9px;
+  font-size: 12px;
+}
+.free .legend span {
+  gap: 6px;
+}
+.free .legend i {
+  width: 15px;
+}
+.free .controls {
+  margin-top: 0;
+}
+.free .intro {
+  margin-top: 8px;
+}
+.practice-heading {
+  margin: 0;
+  font: 700 20px / 1.2 var(--display);
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+.drill-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: stretch;
+}
+.drill-bar select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--surface-control);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.intro .row button {
+  min-width: 44px;
+}
+.intro .row button:disabled {
+  opacity: 0.4;
+}
+.panel {
+  margin-top: 14px;
+  padding: 16px 21px;
+  font-size: 14px;
+}
+.panel label {
+  font-weight: 600;
+}
+.panel b {
+  font-weight: 700;
+}
+.panel label b {
+  color: var(--green);
+}
+.panel details {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.panel details[open] summary svg {
+  transform: rotate(180deg);
+}
+.tip-control {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  margin-top: 8px;
+  text-align: center;
+}
+.sphere {
+  width: 108px;
+  height: 108px;
+  position: relative;
+  background: radial-gradient(circle at 38% 26%, white 10%, #f0f2f1 40%, #a2a9af 67%, #e8eeee 80%);
+  border-radius: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 6px 9px #0005;
+}
+.sphere:before {
+  content: '';
+  position: absolute;
+  inset: 25%;
+  border: 1px dashed #75797c;
+  border-radius: 50%;
+  background:
+    linear-gradient(#80808060, #80808060) center / 1px 100% no-repeat,
+    linear-gradient(90deg, #80808060, #80808060) center / 100% 1px no-repeat;
+}
+.sphere i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #087460;
+  border: 2px solid #122723;
+  width: 14px;
+  height: 14px;
+}
+.tip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  font-size: 18px;
+}
+.free .results .row {
+  margin-top: 12px;
+}
+.free .results .row button {
+  flex: auto;
+}
+.free .results .primary {
+  width: auto;
+}
+
+@media (max-width: 960px) {
+  .free {
+    grid-template-columns: minmax(0, 1.02fr) minmax(300px, 1fr);
+  }
+  .lab-launcher svg:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .free {
+    margin-top: 4px;
+  }
+  .free .board {
+    max-width: min(100%, calc(43dvh - 20px));
+    align-self: center;
+  }
+  .free .intro {
+    margin-top: 0;
+  }
+  .free .intro p {
+    margin: 6px 0;
+  }
+  .free .controls {
+    margin-top: 10px;
+  }
+  .practice-heading {
+    font-size: 18px;
+  }
+  .panel {
+    padding: 14px;
+  }
+  .tip-control {
+    justify-content: space-between;
+  }
+  .free .legend {
+    gap: 6px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .free .row {
+    gap: 4px;
+  }
+  .free .results .row {
+    gap: 9px;
+  }
+  .free .intro .row button {
+    font-size: 12px;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .free .board {
+    max-width: min(100%, max(260px, calc(43dvh - 20px)));
+  }
+  .lab-grid {
+    gap: 6px;
+  }
+  .lab-launcher {
+    padding: 0 7px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}

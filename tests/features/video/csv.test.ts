@@ -3,7 +3,7 @@ import { modelVersion, vec } from '@/physics/model'
 import { practice, straight } from '@/domain/practice'
 import { compareVideo, type Mark } from '@/features/video/analysis'
 import { videoCsv, type VideoData } from '@/features/video/csv'
-import { compareRail } from '@/features/video/rail-comparison'
+import { compareRail } from '@/domain/rail-comparison'
 import { fittedTrial } from '../../fixtures/fitted-speed'
 import { railTrial } from '../../fixtures/rail-trial'
 

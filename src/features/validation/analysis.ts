@@ -1,7 +1,9 @@
-import type { Setup } from '@/domain/practice'
 import { incidence, rpm, throwDegrees } from '@/physics/kinematics'
-import { L, defaults, norm, sub, type Ball, type Point, type Result } from '@/physics/model'
+import { defaults, norm, sub, type Ball, type Point, type Result } from '@/physics/model'
+import { sameSetup, withinUncertainty } from '@/domain/measurement'
 import type { ContactReading, Observations, Rest, Trial } from './types'
+
+export { sameSetup, withinUncertainty }
 
 const fields = ['entrySpeed', 'entryAngle', 'spinZ', 'exitAngle'] as const
 type Field = (typeof fields)[number]
@@ -96,19 +98,6 @@ export function compareReadings(measured: Observations, expected: Observations):
   return results
 }
 
-const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y
-
-export function sameSetup(x: Setup, y: Setup): boolean {
-  return (
-    x.angle === y.angle &&
-    x.slide === y.slide &&
-    x.speed === y.speed &&
-    samePoint(x.cue, y.cue) &&
-    samePoint(x.object, y.object) &&
-    samePoint(x.tip, y.tip)
-  )
-}
-
 /** A speed fitted from video depends on the cloth model, even when a manual
  * input happens to have exactly the same numeric value. */
 export function sameSeries(a: Trial, b: Trial): boolean {
@@ -133,13 +122,7 @@ function metric(values: number[]): Metric {
   }
 }
 
-/** Include the boundary, allowing roundoff from subtracting table coordinates. */
-export function withinUncertainty(distanceCm: number, uncertaintyCm: number) {
-  return distanceCm <= uncertaintyCm + Number.EPSILON * L * 100
-}
-
-/** One marker per independent trial. Position and each optional scalar have
- * their own denominator. The uncertainty bound is radial and inclusive. */
+/** One marker per independent trial with separate denominators per metric. */
 export function summarizeTrials(
   trials: Trial[],
   reference: Trial,

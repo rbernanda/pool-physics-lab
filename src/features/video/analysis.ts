@@ -1,10 +1,8 @@
-import { add, defaults, dot, sub, type Point, type Result } from '@/physics/model'
-import { frameAt, sample } from '@/domain/playback'
-import { withinUncertainty } from '@/features/validation/analysis'
+import { type Point, type Result } from '@/physics/model'
+import { closestOnSegment } from '@/physics/kinematics'
+import { inSpeedFit, videoCenter, withinUncertainty, type Mark } from '@/domain/measurement'
 
-/** Absolute clip seconds and cue centers in table meters. */
-export type Mark =
-  { time: number; position: Point } | { time: number; gap: 'occluded' | 'missing' | 'cut' }
+export { inSpeedFit, videoCenter, type Mark }
 
 export type Delta = { point: Point; dxCm: number; dyCm: number; distanceCm: number }
 export type VideoRow = {
@@ -16,41 +14,22 @@ export type VideoRow = {
 export type Metrics = { n: number; meanCm?: number; rmseCm?: number; within: number }
 export type VideoComparison = { rows: VideoRow[]; model: Metrics; drawing: Metrics }
 
-/** Elapsed solver time in seconds. Use the same bracketing and post-contact
- * convention as playback. Subtracting the video origin can place an exact
- * contact a few floating-point units before its recorded time. */
-export function videoCenter(shot: Result, elapsed: number): Point | undefined {
-  const last = shot.frames.at(-1)
-  if (!last || !Number.isFinite(elapsed) || elapsed < shot.frames[0].time) return
-  if (shot.status !== 'rest' && elapsed > last.time + defaults.epsilon) return
-  const next = shot.frames[frameAt(shot, elapsed) + 1]
-  const time = next && next.time - elapsed <= defaults.epsilon ? next.time : elapsed
-  const { cue } = sample(shot, time)
-  if (!cue.gone) return cue.p
-}
-
 function finite(p: Point) {
   return Number.isFinite(p.x) && Number.isFinite(p.y)
 }
 
-/** A drawn path carries no speed information. Minimize distance to its
- * finite segments and prefer the earlier segment in a tie. */
+/** Minimize distance to finite polyline segments, preferring the earlier segment on ties. */
 function nearest(position: Point, path: readonly Point[]): Point | undefined {
   let minimum = Infinity
   let point: Point | undefined
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1],
       b = path[i]
-    const v = sub(b, a)
-    const length2 = dot(v, v)
-    if (!length2) continue
-    const fraction = Math.max(0, Math.min(1, dot(sub(position, a), v) / length2))
-    const candidate = add(a, v, fraction)
-    const offset = sub(position, candidate)
-    const distance2 = dot(offset, offset)
-    if (distance2 < minimum) {
-      minimum = distance2
-      point = candidate
+    if (a.x === b.x && a.y === b.y) continue
+    const candidate = closestOnSegment(position, a, b)
+    if (candidate.distance < minimum) {
+      minimum = candidate.distance
+      point = candidate.point
     }
   }
   return point
@@ -85,14 +64,7 @@ function metrics(rows: VideoRow[], side: 'model' | 'drawing', uncertaintyCm: num
   return { n, within, meanCm: sum / n, rmseCm: Math.sqrt(squared / n) }
 }
 
-/** The fitted interval includes both reviewed endpoints in absolute clip time. */
-export function inSpeedFit(time: number, start: number, end?: number) {
-  return end !== undefined && Number.isFinite(end) && start <= time && time <= end
-}
-
-/** Preserve input order and gap annotations. A cut ends this shot even if
- * observations are entered out of order. Other gaps suppress only that mark.
- * Neither comparison interpolates the observed path across missing frames. */
+/** Preserve input order and gap annotations without interpolating across gaps. */
 export function compareVideo(
   shot: Result,
   start: number,
@@ -120,8 +92,7 @@ export function compareVideo(
     if (drawing) row.drawing = delta(mark.position, drawing)
     return row
   })
-  // Keep residuals for inspection. Only the model used these frames to fit
-  // its launch speed. The drawing was locked before the measurements.
+  // Exclude frames used to fit launch speed from model summary metrics.
   const modelRows =
     fitEndTime === undefined
       ? rows

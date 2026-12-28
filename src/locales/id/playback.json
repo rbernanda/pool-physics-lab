@@ -26,7 +26,7 @@
   "follow": "Sisa follow mendorong bola putih ke depan lewat gesekan kain.",
   "railRebound": "Spin {{effect}}. Pantulan membentuk sudut {{rebound}}° dari garis normal rail.",
   "railEffects": {
-    "netral": "netral",
+    "neutral": "netral",
     "running": "running",
     "reverse": "reverse"
   },

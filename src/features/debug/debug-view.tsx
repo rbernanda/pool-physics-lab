@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, Pause, Play } from 'lucide-react'
 import { downloadCsv } from '@/shared/download'
 import { format, railName } from '@/shared/format'
@@ -21,11 +22,15 @@ function download() {
 
 function contactName(event: Contact, locale: Locale) {
   if (event.kind === 'ball')
-    return i18n.t('playback:cue', { lng: locale }) + ' × ' + i18n.t('playback:object', { lng: locale })
+    return (
+      i18n.t('playback:cue', { lng: locale }) + ' × ' + i18n.t('playback:object', { lng: locale })
+    )
   return (
     i18n.t(`playback:${event.id}`, { lng: locale }) +
     ' · ' +
-    (event.kind === 'pocket' ? i18n.t('playback:pocket', { lng: locale }) : railName(event.rail!, locale))
+    (event.kind === 'pocket'
+      ? i18n.t('playback:pocket', { lng: locale })
+      : railName(event.rail!, locale))
   )
 }
 
@@ -41,7 +46,7 @@ function ContactMetrics({ row }: { row: TraceRow }) {
   const values = (b: Ball) => {
     const angle = incidence(b.v, event.normal)
     return [
-      angle === null ? '—' : format(angle, 2, locale) + '°',
+      angle === null ? '–' : format(angle, 2, locale) + '°',
       format(norm(b.v), 3, locale),
       ...axes.map((axis) => format(rpm(b.w[axis]), 1, locale)),
     ]
@@ -55,6 +60,7 @@ function ContactMetrics({ row }: { row: TraceRow }) {
       <div className="contact-switch">
         {(['before', 'after'] as const).map((side, i) => (
           <button
+            type="button"
             key={side}
             aria-pressed={phase === side}
             onClick={() => seekFrame(beforeIndex + i)}
@@ -82,7 +88,7 @@ function ContactMetrics({ row }: { row: TraceRow }) {
                   <tr key={label}>
                     <th scope="row">{label}</th>
                     <td>{a[i]}</td>
-                    <td>{event.after[id].gone ? '—' : b[i]}</td>
+                    <td>{event.after[id].gone ? '–' : b[i]}</td>
                   </tr>
                 ),
               )}
@@ -100,7 +106,9 @@ function ContactMetrics({ row }: { row: TraceRow }) {
 function useReadings(rows: TraceRow[]) {
   const { t } = useTranslation(['debug', 'playback'])
   const locale = useLocale()
-  const { debug, phase, shot } = useLab()
+  const { debug, phase, shot } = useLab(
+    useShallow((s) => ({ debug: s.debug, phase: s.phase, shot: s.shot })),
+  )
   const fields = useRef(new Map<string, HTMLOutputElement>())
   const slider = useRef<HTMLInputElement>(null)
   const output = (key: string) => (
@@ -123,7 +131,7 @@ function useReadings(rows: TraceRow[]) {
       const label = t(row.phase) + (row.eventIndex === undefined ? '' : ' #' + (row.eventIndex + 1))
       put('phase', label)
       put('index', String(row.index))
-      put('time', row.solverTime === undefined ? '—' : format(row.solverTime, 5, locale) + ' s')
+      put('time', row.solverTime === undefined ? '–' : format(row.solverTime, 5, locale) + ' s')
       if (slider.current) {
         slider.current.value = String(row.index)
         slider.current.setAttribute('aria-valuetext', row.index + ' · ' + label)
@@ -133,7 +141,7 @@ function useReadings(rows: TraceRow[]) {
         put(id + 'x', format(b.p.x, 4, locale))
         put(id + 'y', format(b.p.y, 4, locale))
         put(id + 'speed', b.gone ? t('playback:pocket') : format(norm(b.v), 3, locale))
-        for (const k of axes) put(id + 'w' + k, b.gone ? '—' : format(rpm(b.w[k]), 1, locale))
+        for (const k of axes) put(id + 'w' + k, b.gone ? '–' : format(rpm(b.w[k]), 1, locale))
       }
     }
     sync(clock.time)
@@ -148,7 +156,17 @@ function useReadings(rows: TraceRow[]) {
 export function DebugView() {
   const { t } = useTranslation(['debug', 'playback'])
   const locale = useLocale()
-  const { debug, phase, speed, shot, setup, layout, zone } = useLab()
+  const { debug, phase, speed, shot, setup, layout, zone } = useLab(
+    useShallow((s) => ({
+      debug: s.debug,
+      phase: s.phase,
+      speed: s.speed,
+      shot: s.shot,
+      setup: s.setup,
+      layout: s.layout,
+      zone: s.zone,
+    })),
+  )
   const rows = useMemo(() => trace(shot, { setup, layout, zone }), [shot, setup, layout, zone])
   const { output, slider } = useReadings(rows)
   const back = useRef<HTMLButtonElement>(null)
@@ -171,15 +189,15 @@ export function DebugView() {
   return (
     <main className="debug">
       <div className="debug-head spread">
-        <button ref={back} onClick={leave} aria-label={t('back')} title={t('back')}>
-          <ArrowLeft />
+        <button type="button" ref={back} onClick={leave} aria-label={t('back')} title={t('back')}>
+          <ArrowLeft aria-hidden="true" />
         </button>
         <h1>
           {t('title')}
           <small>{modelVersion}</small>
         </h1>
-        <button aria-label={t('download')} onClick={download}>
-          <Download />
+        <button type="button" aria-label={t('download')} onClick={download}>
+          <Download aria-hidden="true" />
           CSV
         </button>
       </div>
@@ -215,10 +233,11 @@ export function DebugView() {
         </div>
         <div className="row">
           <button
+            type="button"
             onClick={playing ? pause : play}
             aria-label={playing ? t('playback:pause') : t('play')}
           >
-            {playing ? <Pause /> : <Play />}
+            {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           </button>
           <input
             ref={slider}
@@ -230,6 +249,7 @@ export function DebugView() {
             onInput={(e) => seekFrame(+e.currentTarget.value)}
           />
           <button
+            type="button"
             onClick={() => changeSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}
             aria-label={t('playback:slow')}
           >
@@ -238,14 +258,19 @@ export function DebugView() {
         </div>
         <div className="row">
           <button
+            type="button"
             disabled={!playing && index === 0}
             aria-label={t('earlier')}
             title={t('earlier')}
             onClick={() => step(-1)}
           >
-            <ChevronLeft />
+            <ChevronLeft aria-hidden="true" />
           </button>
-          <select value="" aria-label={t('jump')} onChange={(e) => seekFrame(+e.currentTarget.value)}>
+          <select
+            value=""
+            aria-label={t('jump')}
+            onChange={(e) => seekFrame(+e.currentTarget.value)}
+          >
             <option value="" disabled>
               {t('jump')}
             </option>
@@ -263,12 +288,13 @@ export function DebugView() {
             })}
           </select>
           <button
+            type="button"
             disabled={!playing && index === last}
             aria-label={t('later')}
             title={t('later')}
             onClick={() => step(1)}
           >
-            <ChevronRight />
+            <ChevronRight aria-hidden="true" />
           </button>
         </div>
         {shot.status !== 'rest' && <p role="alert">{t('incomplete')}</p>}
