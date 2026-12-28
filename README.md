@@ -1,6 +1,6 @@
 # Pool Physics Lab
 
-A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Study the first contact with Ghost Ball, share a shot by link, save setups in the Shot Library and inspect or export a shot in Physics Debug Mode. Use [Table validation](VALIDATION.md) to compare observed shots with the model.
+A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Study the first contact with Ghost Ball, share a shot by link, save setups in the Shot Library and inspect or export a shot in Physics Debug Mode. Use [Table validation](VALIDATION.md) to compare observed shots with the model. The [Squirt & Swerve lab](#squirt-and-swerve) isolates cue-ball deflection before any collision.
 
 ## Local setup
 
@@ -50,6 +50,18 @@ In **Latihan bebas** / **Free practice**, leave the default cut selected and tur
 - Shoot and compare the solid paths with the dashed references. The card reports the cut angle, surviving roll or draw, and any measurable throw of the 1 ball in the model. Try a different tip height to see how cloth friction changes the cue ball's path.
 - The guide stays active across editable presets and spin comparisons. Loading a saved or shared shot starts with it off. The guide is unavailable in scored predictions and the guided far-first example. See [the geometry note](PHYSICS.md#first-contact-geometry).
 
+### Squirt and swerve
+
+Open **Latihan bebas → Squirt & Swerve** / **Free practice → Squirt & Swerve**. This unscored experiment follows a single ball on uninterrupted cloth. It starts from a fixed example so the same controls reproduce the lesson from any practice preset.
+
+1. Choose **Stik datar** / **Level cue**. The default tip contact is 0.35 ball radii right of center. The model launches the ball about 1.99° left of aim. This immediate change in heading is squirt. At 150 cm, both the yellow launch ray and the green center path give a lateral offset of −5.21 cm.
+2. Choose **Simpan acuan** / **Pin reference**, then **Naikkan ke 10°** / **Raise to 10°**. Elevation tilts the spin axis. The cloth bends the sliding ball toward the right. At the same 150 cm the model adds +6.75 cm of swerve and the center ends up +1.55 cm right of aim. The total uses full precision before display rounding. The cyan reference stays at the original settings.
+3. Drag the measurement line or use the distance slider between 20 and 200 cm. All offsets compare the same forward distance. Positive is right. The diamond marks the start of straight rolling when visible. After that point the path can still move farther from the launch ray. The plot initially magnifies horizontal displacement fivefold. Choose **Skala asli** / **True scale** to see actual angles.
+4. Increase speed and watch where rolling begins. A slow shot can stop short, in which case the lab reports the stop instead of predicting a position beyond it. **Balik spin** / **Reverse spin** mirrors the current strike. Try **Shaft & kain** / **Shaft & cloth** to vary the assumed natural pivot length and sliding friction separately.
+5. Reset to the defaults or close the lab. Opening it pauses active playback. The reference lasts only inside the lab. It leaves the current practice setup, shot library, share link, measurements and progress unchanged.
+
+These are [model estimates](PHYSICS.md#squirt-and-swerve-lab). The separate model uses an assumed tip curvature and pivot length. It excludes impact-time cloth friction, airborne motion, other balls and cushions. Its controls do not affect scored or free shots.
+
 ### Share a shot
 
 Choose the share icon beside the mode buttons, then **Salin link** / **Copy link**. When clipboard access is unavailable the field selects the link for manual copying. The recipient needs access to the same app address. A local address works on the serving device and a private preview retains its access restrictions.
@@ -96,6 +108,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/store.ts` coordinates Zustand transitions. `src/progress.ts` validates stored rows and computes statistics. `src/playback.ts` samples one trajectory per shot. Animation time runs outside React.
 - `src/ghost.ts` derives contact geometry from an existing solution. `src/inputs.ts` validates shared inputs for the local library and `src/sharing.ts`. The link parser caps the fragment at 512 characters and accepts a complete, versioned set of fields.
 - `src/library.ts` persists shot inputs. `src/telemetry.ts` pairs exact frame references with contacts and writes locale-independent CSV. `src/DebugView.tsx` drives numeric readouts directly from the external playback clock.
+- `src/physics/deflection.ts` solves the isolated `deflection-1` path using the shared cloth law. `src/deflection/` renders its measurement plane, controls, reference and bilingual coaching.
 - `src/validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. See [measurement conventions](PHYSICS.md#real-table-comparisons).
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
@@ -113,4 +126,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, squirt and swerve, and video analysis.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, video analysis and evaluation of cue effects on the full table.

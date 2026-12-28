@@ -38,7 +38,7 @@ const id = {
   spinHelp:
     'Inside dan outside mengikuti arah cut. Running dan reverse mengikuti arah datang ke tiap rail. Label bisa berubah dalam satu pukulan.',
   limits:
-    'Jarak adalah estimasi model 9 kaki. Defleksi stik, swerve, massé, lompatan dan bentuk detail bibir lubang belum dimodelkan.',
+    'Jarak adalah estimasi model 9 kaki. Coba Squirt & Swerve di Latihan bebas. Efek ini hanya aktif di lab tersebut. Massé, lompatan dan bentuk rinci mulut lubang belum dimodelkan.',
   predict: 'Prediksi',
   practice: 'Latihan bebas',
   progress: 'Progres',
@@ -112,7 +112,7 @@ const en: typeof id = {
   spinHelp:
     'Inside and outside depend on the direction of the cut. Running and reverse depend on the approach to each rail. The label can change during a shot.',
   limits:
-    'Distances are estimates for a 9-foot table. The model omits cue deflection, swerve, massé, jump shots and detailed pocket jaws.',
+    'Distances are estimates for a 9-foot table. Explore Squirt & Swerve in Free practice. These effects apply only in that lab. The model omits massé, jump shots and detailed pocket jaws.',
   predict: 'Prediction',
   practice: 'Free practice',
   progress: 'Progress',

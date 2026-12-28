@@ -19,6 +19,7 @@ import { practiceCopy } from './practiceCopy'
 import { useLab, edit, undo, selectDrill, prepare, play, scrub, compare, type Drill } from './store'
 import { ZoneControls, ZoneFeedback } from './ZonePanel'
 import { Timeline } from './Timeline'
+import { DeflectionLab } from './deflection/DeflectionLab'
 import { Validation } from './validation/Validation'
 import { ShotLibrary } from './ShotLibrary'
 import { GhostGuide, GhostToggle } from './GhostGuide'
@@ -289,7 +290,10 @@ export function Practice() {
           <ShotLibrary />
           {setup && <GhostToggle />}
         </div>
-        {setup && <Validation setup={setup} />}
+        <div className="practice-tools lab-tools">
+          <DeflectionLab />
+          {setup && <Validation setup={setup} />}
+        </div>
         {setup && ready && <ZoneControls />}
         {(!zone || !ready) && <p>{!setup ? guidedHint : ready ? aimHint : copy.inspectHelp}</p>}
       </div>
