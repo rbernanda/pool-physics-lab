@@ -4,7 +4,7 @@ import { freeStart, practice } from '@/domain/practice'
 import { protocolSetup } from '@/features/validation/protocols'
 import { videoCenter } from '@/features/video/analysis'
 import { measureRail, type RailReading } from '@/features/video/rail'
-import { compareRail, railFields } from '@/features/video/railComparison'
+import { compareRail, railFields } from '@/features/video/rail-comparison'
 
 const fps = 60
 const left = protocolSetup('left')

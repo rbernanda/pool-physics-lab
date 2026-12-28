@@ -2,7 +2,7 @@ import type { Id, Point, Rail } from '@/physics/model'
 import type { Setup } from '@/domain/practice'
 import type { RailReading } from '@/features/video/rail'
 import type { SpeedEvidence } from '@/features/video/speed'
-import type { RestWindow } from './videoRest'
+import type { RestWindow } from './video-rest'
 
 export const protocols = ['stop', 'draw', 'follow', 'cut', 'left', 'right'] as const
 export type Protocol = (typeof protocols)[number] | 'custom'

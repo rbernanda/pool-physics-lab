@@ -4,7 +4,7 @@ import { BookMarked, ChevronRight, Copy, Pencil, Trash2, X } from 'lucide-react'
 import { useLocale } from '@/shared/i18n'
 import { format } from '@/shared/format'
 import { L, W, modelVersion } from '@/physics/model'
-import { openShot, pause, useLab } from '@/state/labStore'
+import { openShot, pause, useLab } from '@/state/lab-store'
 import {
   deleteShot,
   duplicateShot,

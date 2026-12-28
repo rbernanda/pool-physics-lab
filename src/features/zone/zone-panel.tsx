@@ -3,7 +3,7 @@ import { CheckCircle2, Crosshair, Move, Target } from 'lucide-react'
 import { W, add, vec, type Point, type Result } from '@/physics/model'
 import { i18n, useLocale, type Locale } from '@/shared/i18n'
 import { diamondUnit, format } from '@/shared/format'
-import { useLab, toggleZone, placeZone, adjustZone } from '@/state/labStore'
+import { useLab, toggleZone, placeZone, adjustZone } from '@/state/lab-store'
 import { evaluateZone, type Zone } from '@/domain/zone'
 
 const steps: Record<string, Point> = {

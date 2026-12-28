@@ -13,7 +13,7 @@ import {
   finish,
   compare,
   setGuess,
-} from '@/state/labStore'
+} from '@/state/lab-store'
 import { attemptsFor } from '@/features/prediction/progress'
 const multi: Layout = { ...initial, railCount: 3 }
 it.each(threeRailPairs.map((_, index) => index))(

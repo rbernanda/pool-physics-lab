@@ -5,8 +5,8 @@ import { useLocale } from '@/shared/i18n'
 import { railName } from '@/shared/format'
 import type { Rail } from '@/physics/model'
 import type { Mark } from './analysis'
-import type { Transport } from './Transport'
-import { RailReport } from './RailReport'
+import type { Transport } from './transport'
+import { RailReport } from './rail-report'
 import {
   measureRail,
   sides,

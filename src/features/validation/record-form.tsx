@@ -15,7 +15,7 @@ import {
   type ContactDraft,
 } from './draft'
 import { protocolSetup } from './protocols'
-import { TablePlan } from './TablePlan'
+import { TablePlan } from './table-plan'
 
 type FieldProps = {
   label: string

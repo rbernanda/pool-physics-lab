@@ -9,11 +9,11 @@ import {
   X,
 } from 'lucide-react'
 import { initial } from '@/domain/scenarios'
-import { useLab, changeLayout, closeDebug, selectDrill } from '@/state/labStore'
+import { useLab, changeLayout, closeDebug, selectDrill } from '@/state/lab-store'
 import { useLocale, setLocale } from '@/shared/i18n'
-import { ShareShot } from '@/features/sharing/ShotSharing'
-import { ProgressDialog } from '@/features/prediction/ProgressDialog'
-import { HelpDialog } from './HelpDialog'
+import { ShareShot } from '@/features/sharing/shot-sharing'
+import { ProgressDialog } from '@/features/prediction/progress-dialog'
+import { HelpDialog } from './help-dialog'
 
 function Logo() {
   return (

@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { useLab } from '@/state/labStore'
-import { Table } from '@/features/table/Table'
-import { DebugView } from '@/features/debug/DebugView'
-import { LinkNotice } from '@/features/sharing/ShotSharing'
-import { Practice } from '@/features/practice/PracticePanel'
-import { ChallengePanel } from '@/features/prediction/ChallengePanel'
-import { Header } from './Header'
-import { Legend } from './Legend'
+import { useLab } from '@/state/lab-store'
+import { Table } from '@/features/table/table'
+import { DebugView } from '@/features/debug/debug-view'
+import { LinkNotice } from '@/features/sharing/shot-sharing'
+import { Practice } from '@/features/practice/practice-panel'
+import { ChallengePanel } from '@/features/prediction/challenge-panel'
+import { Header } from './header'
+import { Legend } from './legend'
 
 export function App() {
   const { t } = useTranslation('app')

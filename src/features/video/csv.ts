@@ -3,7 +3,7 @@ import type { Setup } from '@/domain/practice'
 import { withinUncertainty } from '@/features/validation/analysis'
 import { inSpeedFit, type VideoRow } from './analysis'
 import type { RailReading } from './rail'
-import { railFields, type RailComparison } from './railComparison'
+import { railFields, type RailComparison } from './rail-comparison'
 import { speedFields, type SpeedEvidence } from './speed'
 
 export type VideoData = {

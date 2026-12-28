@@ -14,7 +14,7 @@ import {
   toggleZone,
   undo,
   useLab,
-} from '@/state/labStore'
+} from '@/state/lab-store'
 import { zoneFor, evaluateZone } from '@/domain/zone'
 import { practice, straight } from '@/domain/practice'
 

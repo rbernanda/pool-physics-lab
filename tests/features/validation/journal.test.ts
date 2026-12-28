@@ -5,8 +5,8 @@ import { parseDraft, repeatDraft, started } from '@/features/validation/draft'
 import { predictions, summarizeTrials } from '@/features/validation/analysis'
 import type { Trial, VideoEvidence } from '@/features/validation/types'
 import { protocols } from '@/features/validation/types'
-import { fittedTrial } from '../../fixtures/fittedSpeed'
-import { railTrial } from '../../fixtures/railTrial'
+import { fittedTrial } from '../../fixtures/fitted-speed'
+import { railTrial } from '../../fixtures/rail-trial'
 
 const key = 'pool-physics-lab:trials:v1'
 const storage = new Map<string, string>()

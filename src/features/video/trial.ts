@@ -4,10 +4,10 @@ import { sameSetup } from '@/features/validation/analysis'
 import { readTrial } from '@/features/validation/journal'
 import { protocolSetup } from '@/features/validation/protocols'
 import { protocols, type Sample, type Trial } from '@/features/validation/types'
-import type { RestWindow } from '@/features/validation/videoRest'
+import type { RestWindow } from '@/features/validation/video-rest'
 import type { RailReading } from './rail'
 import type { SpeedEvidence } from './speed'
-import { isClipId } from './clipId'
+import { isClipId } from './clip-id'
 
 export type Plan = {
   purpose: 'analysis' | Sample

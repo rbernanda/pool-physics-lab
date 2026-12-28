@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight, FileVideo, Play, Upload, X } from 'lucide-react'
-import { pause, useLab } from '@/state/labStore'
+import { pause, useLab } from '@/state/lab-store'
 import { setLocale, useLocale } from '@/shared/i18n'
 import type { Setup } from '@/domain/practice'
-import { Workspace } from './Workspace'
+import { Workspace } from './workspace'
 import './video.css'
 
 function Lab({ setup, close }: { setup: Setup; close: () => void }) {

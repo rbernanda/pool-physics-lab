@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { checkSize, frame, jump, lab, mark, overlay, press } from './videoHelpers'
+import { checkSize, frame, jump, lab, mark, overlay, press } from './video-helpers'
 
 const panel = (page: Page) => lab(page).locator('details.clip-speed')
 const modelCount = (page: Page) =>

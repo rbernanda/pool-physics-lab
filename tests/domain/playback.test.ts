@@ -11,7 +11,7 @@ import {
   compare,
   scrub,
   setGuess,
-} from '@/state/labStore'
+} from '@/state/lab-store'
 
 afterEach(() => vi.unstubAllGlobals())
 it('samples event boundaries after the impulse without changing shot state or grade', () => {

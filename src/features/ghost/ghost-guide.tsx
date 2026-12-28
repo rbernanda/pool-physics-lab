@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { CircleDashed } from 'lucide-react'
-import { useLab, toggleGuide } from '@/state/labStore'
+import { useLab, toggleGuide } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
 import { format } from '@/shared/format'
 import './guide.css'

@@ -1,10 +1,10 @@
 import { readInputs, record } from '@/domain/inputs'
 import { L, W, type Point } from '@/physics/model'
-import { isClipId } from '@/features/video/clipId'
+import { isClipId } from '@/features/video/clip-id'
 import { isVideoFps } from '@/features/video/frames'
 import { readRail } from '@/features/video/rail'
 import { readSpeedEvidence } from '@/features/video/speed'
-import { checkWindow } from './videoRest'
+import { checkWindow } from './video-rest'
 import {
   protocols,
   type ContactKey,

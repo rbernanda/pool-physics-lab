@@ -11,7 +11,7 @@ import {
   withinUncertainty,
 } from '@/features/validation/analysis'
 import type { Observations, Trial } from '@/features/validation/types'
-import { fittedTrial } from '../../fixtures/fittedSpeed'
+import { fittedTrial } from '../../fixtures/fitted-speed'
 
 const trial = (id: string, changes: Partial<Trial> = {}): Trial => ({
   id,

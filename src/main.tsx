@@ -2,9 +2,9 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/space-grotesk'
 import '@/app/style.css'
-import { App } from '@/app/App'
+import { App } from '@/app/app'
 import { getLocale, subscribeLocale } from '@/shared/i18n'
-import { loadShotLink } from '@/state/labStore'
+import { loadShotLink } from '@/state/lab-store'
 
 document.documentElement.lang = getLocale()
 subscribeLocale((locale) => {

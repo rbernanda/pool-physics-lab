@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
-import { lab, press, overlay, frame, mark, jump, checkSize } from './videoHelpers'
+import { lab, press, overlay, frame, mark, jump, checkSize } from './video-helpers'
 async function download(page: Page, name: string) {
   const pending = page.waitForEvent('download')
   await press(page)(name).click()

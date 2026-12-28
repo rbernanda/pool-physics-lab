@@ -4,7 +4,7 @@ import { Gauge, Undo2 } from 'lucide-react'
 import { useLocale } from '@/shared/i18n'
 import { format } from '@/shared/format'
 import { measureSpeed, speedEvidence, type SpeedEvidence, type SpeedInput } from './speed'
-import type { Transport } from './Transport'
+import type { Transport } from './transport'
 
 export type AppliedSpeed = { speed: number; evidence: SpeedEvidence }
 export type Interval = { endFrame?: number; firstContactFrame?: number }

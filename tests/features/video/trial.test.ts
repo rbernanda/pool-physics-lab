@@ -10,9 +10,9 @@ import {
   videoTrial,
   type Plan,
 } from '@/features/video/trial'
-import type { RestWindow } from '@/features/validation/videoRest'
+import type { RestWindow } from '@/features/validation/video-rest'
 import { measureSpeed, speedEvidence } from '@/features/video/speed'
-import { railTrial } from '../../fixtures/railTrial'
+import { railTrial } from '../../fixtures/rail-trial'
 
 const clip = 'a'.repeat(64)
 const setup = straight('stop')

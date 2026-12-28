@@ -20,7 +20,7 @@ import {
   toggleZone,
   undo,
   useLab,
-} from '@/state/labStore'
+} from '@/state/lab-store'
 import { zoneFor } from '@/domain/zone'
 
 const state = useLab.getState

@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import { Inspector } from '@/features/playback/Inspector'
+import { Inspector } from '@/features/playback/inspector'
 import type { Contact } from '@/physics/model'
 import { contacts, guided, initial } from '@/domain/scenarios'
 import { freeStart, practice, straight } from '@/domain/practice'

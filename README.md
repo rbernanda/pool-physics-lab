@@ -144,19 +144,19 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/domain/` holds pure, DOM-free shot models shared across features: guided pairs and mirrors (`scenarios.ts`), legal free setups and strike presets (`practice.ts`), target zone geometry (`zone.ts`), first-contact geometry (`ghost.ts`), shared input validation (`inputs.ts`), and trajectory sampling + external playback clock (`playback.ts`). See [the model note](docs/physics.md).
 - `src/locales/{id,en}/` stores namespace-scoped JSON translation catalogs loaded statically by `i18next` + `react-i18next` with typed keys in `src/types/i18next.d.ts`.
 - `src/shared/` provides the `i18next` configuration and locale helpers (`i18n.ts`), locale-aware formatting (`format.ts`), and CSV download helpers (`download.ts`).
-- `src/state/labStore.ts` coordinates Zustand transitions while animation time runs outside React.
-- `src/app/` holds the thin application shell (`App.tsx`, `Header.tsx`, `HelpDialog.tsx`, `Legend.tsx`, and base stylesheet).
+- `src/state/lab-store.ts` coordinates Zustand transitions while animation time runs outside React.
+- `src/app/` holds the thin application shell (`app.tsx`, `header.tsx`, `help-dialog.tsx`, `legend.tsx`, and base stylesheet).
 - `src/features/` organizes vertical feature slices:
   - `table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half; third-rail predictions and editable free practice show the entire surface.
   - `prediction/` implements scored 2nd/3rd-rail challenges, grading (`scoring.ts`), and local attempt statistics (`progress.ts`).
   - `practice/`, `zone/`, and `ghost/` render the free-practice controls, target zone play, and Ghost Ball guide.
   - `playback/` renders the scrubber timeline and contact inspector.
-  - `debug/` pairs exact frame references with contacts, writes locale-independent CSV (`telemetry.ts`), and drives numeric readouts directly from the external playback clock (`DebugView.tsx`).
+  - `debug/` pairs exact frame references with contacts, writes locale-independent CSV (`telemetry.ts`), and drives numeric readouts directly from the external playback clock (`debug-view.tsx`).
   - `library/` persists named shot inputs locally (`library.ts`).
   - `sharing/` encodes and parses versioned URL fragments capped at 512 characters (`sharing.ts`).
   - `deflection/` renders the Squirt & Swerve measurement plane, controls, reference and bilingual coaching.
-  - `validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. `videoRest.ts` checks the three supporting observations both on review and when the journal reopens. See [measurement conventions](docs/physics.md#real-table-comparisons) and [how a measured finish is selected](docs/physics.md#video-assisted-validation).
-  - `video/` separates browser playback and SVG annotations from the [table projection and comparisons](docs/physics.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking. `speedMath.ts` estimates a launch using the existing cloth impulses, `speed.ts` checks selected frames and saved evidence ([assumptions and limits](docs/physics.md#launch-speed-from-video)), `rail.ts` checks measured chords against table geometry and occlusions, and `railComparison.ts` matches the reviewed cue sequence to an existing shot ([angle conventions and uncertainty](docs/physics.md#rail-angles-from-video)).
+  - `validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. `video-rest.ts` checks the three supporting observations both on review and when the journal reopens. See [measurement conventions](docs/physics.md#real-table-comparisons) and [how a measured finish is selected](docs/physics.md#video-assisted-validation).
+  - `video/` separates browser playback and SVG annotations from the [table projection and comparisons](docs/physics.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking. `speed-math.ts` estimates a launch using the existing cloth impulses, `speed.ts` checks selected frames and saved evidence ([assumptions and limits](docs/physics.md#launch-speed-from-video)), `rail.ts` checks measured chords against table geometry and occlusions, and `rail-comparison.ts` matches the reviewed cue sequence to an existing shot ([angle conventions and uncertainty](docs/physics.md#rail-angles-from-video)).
 - `tests/` mirrors `src/` with Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
 ```sh

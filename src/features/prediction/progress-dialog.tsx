@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RailCount } from '@/domain/scenarios'
-import { useLab } from '@/state/labStore'
+import { useLab } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
 import { format, signed } from '@/shared/format'
 import { summarize, attemptsFor } from './progress'
-import { RailPicker } from './RailPicker'
+import { RailPicker } from './rail-picker'
 
 export function ProgressDialog() {
   const { t } = useTranslation('prediction')

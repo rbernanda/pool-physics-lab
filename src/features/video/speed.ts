@@ -3,7 +3,7 @@ import { L, R, W, add, defaults, dot, norm, perp, sub, vec, type Point } from '@
 import { legal, type Setup } from '@/domain/practice'
 import type { Mark } from './analysis'
 import { isVideoFps } from './frames'
-import { maxSpeedSeconds, speedMath, type SpeedMath } from './speedMath'
+import { maxSpeedSeconds, speedMath, type SpeedMath } from './speed-math'
 
 export type SpeedEvidence = {
   method: 'cloth-1'

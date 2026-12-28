@@ -12,12 +12,12 @@ import {
   Info,
 } from 'lucide-react'
 import { rangeFor } from '@/domain/scenarios'
-import { useLab, setGuess, play, compare, nextLayout, changeLayout, scrub } from '@/state/labStore'
+import { useLab, setGuess, play, compare, nextLayout, changeLayout, scrub } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
 import { diamondUnit, flip, format, signed, spinName } from '@/shared/format'
-import { Timeline } from '@/features/playback/Timeline'
+import { Timeline } from '@/features/playback/timeline'
 import { question, grade, validationMessage } from './scoring'
-import { RailPicker } from './RailPicker'
+import { RailPicker } from './rail-picker'
 
 function PredictionControls() {
   const { t } = useTranslation('prediction')

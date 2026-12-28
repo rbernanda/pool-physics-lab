@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadJournal } from '@/features/validation/journal'
-import { clipIdentity, isClipId } from './clipId'
+import { clipIdentity, isClipId } from './clip-id'
 import type { Plan } from './trial'
 
 type Check =

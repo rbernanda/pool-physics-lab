@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
-import { lab, press, overlay, frame, mark, jump, checkSize } from './videoHelpers'
+import { lab, press, overlay, frame, mark, jump, checkSize } from './video-helpers'
 
 // This independent UI fixture exercises the confirmation flow only in isolated
 // Playwright storage. Its motion supplies no physical validation measurements.

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useLab } from '@/state/labStore'
+import { useLab } from '@/state/lab-store'
 
 export function Legend() {
   const { t } = useTranslation('app')

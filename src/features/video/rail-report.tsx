@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { format, railName, signed } from '@/shared/format'
 import type { RailReading } from './rail'
-import type { RailComparison } from './railComparison'
+import type { RailComparison } from './rail-comparison'
 import './rail.css'
 
 /** Orient the schematic with the local rail across the top. Increasing

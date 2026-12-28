@@ -12,8 +12,8 @@ import {
 } from '@/physics/deflection'
 import { R } from '@/physics/model'
 import { format, signed } from '@/shared/format'
-import { pause, useLab } from '@/state/labStore'
-import { minCm, maxCm, stepCm, Plot } from './Plot'
+import { pause, useLab } from '@/state/lab-store'
+import { minCm, maxCm, stepCm, Plot } from './plot'
 import './deflection.css'
 
 type SliderProps = {

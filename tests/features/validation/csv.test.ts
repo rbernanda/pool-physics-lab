@@ -5,8 +5,8 @@ import { predictions } from '@/features/validation/analysis'
 import { trialsCsv } from '@/features/validation/csv'
 import { protocolSetup } from '@/features/validation/protocols'
 import type { Trial } from '@/features/validation/types'
-import { fittedTrial } from '../../fixtures/fittedSpeed'
-import { railTrial } from '../../fixtures/railTrial'
+import { fittedTrial } from '../../fixtures/fitted-speed'
+import { railTrial } from '../../fixtures/rail-trial'
 
 const base: Trial = {
   id: 'run-1',

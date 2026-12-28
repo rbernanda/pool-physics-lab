@@ -5,7 +5,7 @@ import type { Setup } from '@/domain/practice'
 import { videoCenter, type Mark } from './analysis'
 import { cutTime, segments } from './frames'
 import type { Projection } from './projection'
-import type { Transport } from './Transport'
+import type { Transport } from './transport'
 
 export const steps = ['calibrate', 'predict', 'track', 'results'] as const
 export type Step = (typeof steps)[number]

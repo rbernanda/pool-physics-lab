@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { it, expect } from 'vitest'
-import { clipIdentity, isClipId } from '@/features/video/clipId'
+import { clipIdentity, isClipId } from '@/features/video/clip-id'
 import { frameRates, isVideoFps, nominal } from '@/features/video/frames'
 
 it.each(['public/straight-stop.mp4', 'e2e/fixtures/straight-stop.webm'])(

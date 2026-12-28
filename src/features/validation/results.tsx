@@ -16,9 +16,9 @@ import {
   type Summary,
 } from './analysis'
 import { contactLabel } from './labels'
-import { RailReport } from '@/features/video/RailReport'
-import { compareRail } from '@/features/video/railComparison'
-import { TablePlan } from './TablePlan'
+import { RailReport } from '@/features/video/rail-report'
+import { compareRail } from '@/features/video/rail-comparison'
+import { TablePlan } from './table-plan'
 import type { Trial } from './types'
 
 function useUnits(ball: boolean) {

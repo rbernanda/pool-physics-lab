@@ -3,9 +3,9 @@ import { modelVersion, vec } from '@/physics/model'
 import { practice, straight } from '@/domain/practice'
 import { compareVideo, type Mark } from '@/features/video/analysis'
 import { videoCsv, type VideoData } from '@/features/video/csv'
-import { compareRail } from '@/features/video/railComparison'
-import { fittedTrial } from '../../fixtures/fittedSpeed'
-import { railTrial } from '../../fixtures/railTrial'
+import { compareRail } from '@/features/video/rail-comparison'
+import { fittedTrial } from '../../fixtures/fitted-speed'
+import { railTrial } from '../../fixtures/rail-trial'
 
 const setup = straight('stop')
 type Clip = Omit<VideoData, 'rows' | 'solverStatus'> & { marks: Mark[] }

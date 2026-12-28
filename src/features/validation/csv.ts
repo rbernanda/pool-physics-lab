@@ -1,6 +1,6 @@
 import { modelVersion, type Result } from '@/physics/model'
 import { practice } from '@/domain/practice'
-import { compareRail, railFields, type RailComparison } from '@/features/video/railComparison'
+import { compareRail, railFields, type RailComparison } from '@/features/video/rail-comparison'
 import { speedFields } from '@/features/video/speed'
 import {
   compareReadings,

@@ -1,11 +1,11 @@
 import { useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pause, Play, ChevronDown, Activity, ArrowUpRight } from 'lucide-react'
-import { useLab, pause, play, changeSpeed, scrub, openDebug } from '@/state/labStore'
+import { useLab, pause, play, changeSpeed, scrub, openDebug } from '@/state/lab-store'
 import { clock } from '@/domain/playback'
 import { format, railName } from '@/shared/format'
 import { useLocale } from '@/shared/i18n'
-import { Inspector } from './Inspector'
+import { Inspector } from './inspector'
 
 export function Timeline() {
   const { t } = useTranslation(['playback', 'debug'])

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, Copy, Link2, Share2, X } from 'lucide-react'
-import { clearLinkNotice, useLab } from '@/state/labStore'
+import { clearLinkNotice, useLab } from '@/state/lab-store'
 import { shotLink } from './sharing'
 import './sharing.css'
 

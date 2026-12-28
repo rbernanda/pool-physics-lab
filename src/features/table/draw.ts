@@ -1,7 +1,7 @@
 import type { Locale } from '@/shared/i18n'
 import { add, ball, sub, unit, perp, vec, type Point, type Result, type Id } from '@/physics/model'
 import { positions, contacts, type RailCount } from '@/domain/scenarios'
-import { useLab } from '@/state/labStore'
+import { useLab } from '@/state/lab-store'
 import { frameAt, sample } from '@/domain/playback'
 import { format } from '@/shared/format'
 import { evaluateZone } from '@/domain/zone'
