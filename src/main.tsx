@@ -1,13 +1,13 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/space-grotesk'
-import './style.css'
-import { App } from './App'
-import { useLocale } from './i18n'
-import { loadShotLink } from './store'
+import '@/app/style.css'
+import { App } from '@/app/App'
+import { getLocale, subscribeLocale } from '@/shared/i18n'
+import { loadShotLink } from '@/state/labStore'
 
-document.documentElement.lang = useLocale.getState()
-useLocale.subscribe((locale) => {
+document.documentElement.lang = getLocale()
+subscribeLocale((locale) => {
   document.documentElement.lang = locale
 })
 loadShotLink(location.hash)

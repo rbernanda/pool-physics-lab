@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { modelVersion } from '../src/physics/model'
+import { modelVersion } from '@/physics/model'
 
 const button = (page: Page) => (name: string) => page.getByRole('button', { name, exact: true })
 

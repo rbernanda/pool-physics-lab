@@ -1,0 +1,15 @@
+{
+  "centers": "Garis pusat",
+  "tangent": "Garis singgung",
+  "first": "Kena rail dulu",
+  "full": "Tumbukan lurus",
+  "noCut": "Pada tumbukan lurus, bola putih datang tegak lurus terhadap garis singgung.",
+  "miss": "Bola putih tidak akan mengenai bola 1. Coba ubah arah atau kekuatan pukulan.",
+  "unknown": "Simulasi terhenti sebelum kontak bisa dipastikan.",
+  "stun": "Saat stun ideal, bola putih bergerak sepanjang garis singgung.",
+  "follow": "Dengan sisa follow, gesekan kain mendorong bola putih ke depan.",
+  "draw": "Dengan sisa draw, gesekan kain menarik bola putih ke belakang.",
+  "left": "ke kiri",
+  "right": "ke kanan",
+  "throwShift": "Throw menggeser arah bola 1 {{angle}}° {{direction}} dari garis pusat."
+}

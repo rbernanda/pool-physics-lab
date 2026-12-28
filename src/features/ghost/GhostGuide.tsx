@@ -1,0 +1,50 @@
+import { useTranslation } from 'react-i18next'
+import { CircleDashed } from 'lucide-react'
+import { useLab, toggleGuide } from '@/state/labStore'
+import { useLocale } from '@/shared/i18n'
+import { format } from '@/shared/format'
+import './guide.css'
+
+export function GhostToggle() {
+  const enabled = useLab((s) => !!s.guide)
+  return (
+    <button className="ghost-toggle" aria-pressed={enabled} onClick={toggleGuide}>
+      <CircleDashed />
+      Ghost Ball
+    </button>
+  )
+}
+
+export function GhostGuide() {
+  const { t } = useTranslation('ghost')
+  const locale = useLocale()
+  const { guide, revealed } = useLab()
+  if (!guide) return null
+  const hit = guide.contact
+  if (!hit)
+    return (
+      <aside className="ghost-note">
+        {guide.shot.status === 'rest' ? t('miss') : t('unknown')}
+      </aside>
+    )
+  const angle = format(Math.abs(hit.throwDeg), 2, locale)
+  const direction = hit.throwDeg > 0 ? t('left') : t('right')
+  const shift = t('throwShift', { angle, direction })
+  return (
+    <aside className="ghost-note" aria-label="Ghost Ball">
+      <div className="spread">
+        <b>{hit.full ? t('full') : 'Cut ' + format(hit.cutDeg, 1, locale) + '°'}</b>
+        {hit.railFirst && <span>{t('first')}</span>}
+        <span>{hit.roll}</span>
+      </div>
+      <div className="guide-key">
+        <span>{t('centers')}</span>
+        <span>{t('tangent')} · 90°</span>
+      </div>
+      <p>
+        {hit.full && t('noCut')} {(!hit.full || hit.roll !== 'stun') && t(hit.roll)}
+        {revealed && Math.abs(hit.throwDeg) >= 0.005 && ' ' + shift}
+      </p>
+    </aside>
+  )
+}

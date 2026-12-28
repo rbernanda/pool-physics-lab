@@ -1,0 +1,42 @@
+{
+  "pause": "Pause",
+  "replay": "Replay shot",
+  "resume": "Resume",
+  "time": "Shot time",
+  "slow": "Slow motion",
+  "contact": "Contact",
+  "details": "Contact details",
+  "pocket": "Pocket",
+  "cue": "Cue ball",
+  "object": "1 ball",
+  "heading": "Heading",
+  "speed": "Speed (m/s)",
+  "roll": "Forward spin",
+  "side": "Sidespin",
+  "incoming": "Incoming",
+  "outgoing": "Outgoing",
+  "centerLine": "The dashed line joins the centers of the balls.",
+  "railNormal": "The dashed line is perpendicular to the rail.",
+  "conventions": "Heading is measured from straight ahead (+ clockwise). Spin in rad/s (+ follow or right, − draw or left).",
+  "scratch": "Scratch. The cue ball went into a pocket.",
+  "pot": "The 1 ball went into a pocket.",
+  "ideal": "With ideal stun, the cue ball leaves at a right angle to the line of centers.",
+  "stun": "The cue ball has almost no forward spin or backspin at contact.",
+  "draw": "Friction with the cloth lets the remaining backspin pull the cue ball back.",
+  "follow": "Friction with the cloth lets the remaining topspin carry the cue ball forward.",
+  "railRebound": "{{effect}} spin. The ball rebounds at {{rebound}}° from the rail normal.",
+  "railEffects": {
+    "netral": "Neutral",
+    "running": "Running",
+    "reverse": "Reverse"
+  },
+  "throwShift": "Throw shifts the push on the 1-ball {{offset}}° to the {{direction}} of the line of centers.",
+  "directions": {
+    "left": "left",
+    "right": "right"
+  },
+  "motion": {
+    "cue": "Cue ball motion",
+    "object": "1 ball motion"
+  }
+}

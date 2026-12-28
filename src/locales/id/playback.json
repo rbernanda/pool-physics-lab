@@ -1,0 +1,42 @@
+{
+  "pause": "Jeda",
+  "replay": "Putar ulang",
+  "resume": "Lanjut",
+  "time": "Waktu pukulan",
+  "slow": "Gerak lambat",
+  "contact": "Kontak",
+  "details": "Detail kontak",
+  "pocket": "Lubang",
+  "cue": "Putih",
+  "object": "Bola 1",
+  "heading": "Arah",
+  "speed": "Laju (m/s)",
+  "roll": "Spin maju",
+  "side": "Spin samping",
+  "incoming": "Datang",
+  "outgoing": "Keluar",
+  "centerLine": "Garis putus-putus = garis pusat.",
+  "railNormal": "Garis putus-putus = normal rail.",
+  "conventions": "Arah dari depan (+ ke kanan). Spin dalam rad/s (+ follow atau kanan, − draw atau kiri).",
+  "scratch": "Scratch. Bola putih masuk lubang.",
+  "pot": "Bola 1 masuk lubang.",
+  "ideal": "Saat stun ideal, bola putih keluar tegak lurus garis pusat kedua bola.",
+  "stun": "Saat kontak, putaran maju atau mundur bola putih nyaris nol.",
+  "draw": "Sisa draw menarik bola putih ke belakang lewat gesekan kain.",
+  "follow": "Sisa follow mendorong bola putih ke depan lewat gesekan kain.",
+  "railRebound": "Spin {{effect}}. Pantulan membentuk sudut {{rebound}}° dari garis normal rail.",
+  "railEffects": {
+    "netral": "netral",
+    "running": "running",
+    "reverse": "reverse"
+  },
+  "throwShift": "Throw menggeser arah dorongan pada bola 1 sebesar {{offset}}° ke {{direction}} dari garis pusat.",
+  "directions": {
+    "left": "kiri",
+    "right": "kanan"
+  },
+  "motion": {
+    "cue": "Gerak putih",
+    "object": "Gerak bola 1"
+  }
+}

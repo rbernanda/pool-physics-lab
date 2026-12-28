@@ -1,8 +1,8 @@
-import { add, modelVersion, norm, sub, vec } from '../../src/physics/model'
-import { straight } from '../../src/practice'
-import type { Trial, VideoEvidence } from '../../src/validation/types'
-import type { SpeedEvidence } from '../../src/video/speed'
-import { speedMath } from '../../src/video/speedMath'
+import { add, modelVersion, norm, sub, vec } from '@/physics/model'
+import { straight } from '@/domain/practice'
+import type { Trial, VideoEvidence } from '@/features/validation/types'
+import type { SpeedEvidence } from '@/features/video/speed'
+import { speedMath } from '@/features/video/speedMath'
 
 /** Three frame intervals of free travel followed by three checks at rest. */
 export function fittedTrial(): Trial & { video: VideoEvidence & { speed: SpeedEvidence } } {

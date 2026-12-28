@@ -1,0 +1,20 @@
+{
+  "title": "Zona target",
+  "move": "Pindah",
+  "cancel": "Batal",
+  "radius": "Radius",
+  "place": "Ketuk meja untuk menempatkan zona. Gunakan tombol panah untuk menggesernya.",
+  "aim": "Masukkan bola 1 dan hentikan pusat bola putih di dalam lingkaran.",
+  "instructions": "Tombol panah menggeser zona 1 cm. Tahan Shift untuk 1 mm.",
+  "center": "Pusat zona dari kiri dan belakang",
+  "success": "Bola 1 masuk, putih di zona",
+  "outside": "Bola 1 masuk, putih di luar zona",
+  "miss": "Bola 1 tidak terkena",
+  "noPot": "Bola 1 belum masuk",
+  "scratch": "Scratch",
+  "incomplete": "Posisi akhir belum diketahui",
+  "distance": "dari pusat zona",
+  "closer": "lebih dekat dari acuan",
+  "farther": "lebih jauh dari acuan",
+  "same": "Jarak sama dengan acuan"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Bagikan pukulan",
+  "close": "Tutup",
+  "dismiss": "Tutup pemberitahuan link",
+  "field": "Link pukulan",
+  "copy": "Salin link",
+  "copied": "Link tersalin.",
+  "manual": "Salin link secara manual.",
+  "privacy": "Link hanya memuat pengaturan pukulan. Nama, tebakan, hasil, dan progres tetap di perangkatmu.",
+  "free": "Penerima bisa mengubah posisi dan pengaturan sebelum memukul.",
+  "guided": "Penerima mulai dari posisi ini dan harus memukul sendiri untuk melihat hasilnya.",
+  "preview": "Preview ini privat. Link hanya bisa dibuka dengan akun yang punya akses.",
+  "local": "Alamat lokal ini hanya bisa dibuka di perangkat yang menjalankan aplikasi.",
+  "unavailable": "Link tidak tersedia untuk setup atau alamat ini.",
+  "loaded": "Pukulan dari link siap dimainkan.",
+  "invalid": "Link pukulan tidak valid atau tidak lengkap. Periksa kembali link yang disalin.",
+  "model": "Link ini memakai model fisika yang berbeda. Buka dengan versi aplikasi yang sesuai.",
+  "version": "Versi link pukulan ini belum didukung."
+}

@@ -1,0 +1,15 @@
+{
+  "centers": "Line of centers",
+  "tangent": "Tangent line",
+  "first": "Rail first",
+  "full": "Full hit",
+  "noCut": "On a full hit the cue ball has zero speed along the tangent at contact.",
+  "miss": "The cue ball misses the 1 ball. Try changing your aim or power.",
+  "unknown": "The simulation stopped before contact could be determined.",
+  "stun": "With ideal stun the cue ball leaves along the tangent.",
+  "follow": "Residual follow causes cloth friction to push the cue ball forward.",
+  "draw": "Residual draw causes cloth friction to pull the cue ball back.",
+  "left": "left",
+  "right": "right",
+  "throwShift": "Throw sends the 1 ball {{angle}}° {{direction}} of the line of centers."
+}

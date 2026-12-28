@@ -1,0 +1,16 @@
+{
+  "rails": {
+    "left": "Rail kiri",
+    "right": "Rail kanan",
+    "far": "Rail depan",
+    "near": "Rail belakang"
+  },
+  "spin": {
+    "left": "Spin kiri",
+    "right": "Spin kanan"
+  },
+  "diamond_one": "diamond",
+  "diamond_other": "diamond",
+  "frame_one": "frame",
+  "frame_other": "frame"
+}

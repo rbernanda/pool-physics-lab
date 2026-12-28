@@ -1,7 +1,7 @@
-import { modelVersion, vec } from '../../src/physics/model'
-import { protocolSetup } from '../../src/validation/protocols'
-import type { Trial, VideoEvidence } from '../../src/validation/types'
-import { measureRail, type RailFrames, type RailReading } from '../../src/video/rail'
+import { modelVersion, vec } from '@/physics/model'
+import { protocolSetup } from '@/features/validation/protocols'
+import type { Trial, VideoEvidence } from '@/features/validation/types'
+import { measureRail, type RailFrames, type RailReading } from '@/features/video/rail'
 
 /** Rounded synthetic cue centers in meters around the right cushion.
  * The three later rest checks belong to the same strike. */

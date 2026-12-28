@@ -1,0 +1,16 @@
+{
+  "rails": {
+    "left": "Left rail",
+    "right": "Right rail",
+    "far": "Far rail",
+    "near": "Near rail"
+  },
+  "spin": {
+    "left": "Left spin",
+    "right": "Right spin"
+  },
+  "diamond_one": "diamond",
+  "diamond_other": "diamonds",
+  "frame_one": "frame",
+  "frame_other": "frames"
+}

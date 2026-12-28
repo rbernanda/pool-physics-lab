@@ -1,0 +1,20 @@
+{
+  "title": "Target zone",
+  "move": "Move",
+  "cancel": "Cancel",
+  "radius": "Radius",
+  "place": "Tap the table to place the zone or use the arrow keys to move it.",
+  "aim": "Pocket the 1 ball and stop the center of the cue ball inside the circle.",
+  "instructions": "Arrow keys move the zone 1 cm. Hold Shift for 1 mm.",
+  "center": "Zone center from left and near rails",
+  "success": "1 ball in, cue ball in the zone",
+  "outside": "1 ball in, cue ball outside",
+  "miss": "Missed the 1 ball",
+  "noPot": "The 1 ball stayed up",
+  "scratch": "Scratch",
+  "incomplete": "Final position unknown",
+  "distance": "from target center",
+  "closer": "closer than baseline",
+  "farther": "farther than baseline",
+  "same": "Same distance as baseline"
+}

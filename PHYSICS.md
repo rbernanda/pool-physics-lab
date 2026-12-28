@@ -45,7 +45,7 @@ This drift/kick approximation has first-order position error under acceleration.
 
 ## What the exercises isolate
 
-The original six (a,f) pairs in `src/scenarios.ts` are unchanged. Cue start is (fW,L−0.857W). Contact center is (fW,L−fW/a). Place the object 2R along normalized (−a,1) from contact. Mirrors map x to W−x and swap spin. Second-rail and far-first shots start at that contact with 3.3 m/s along +y, zero horizontal rotation and ±55 rad/s side. The short approach is illustrative. Perfectly elastic, frictionless ball contact isolates the [90° stun rule](https://drdavepoolinfo.com/faq/stun/90-degree-rule/). Cloth and rail effects remain active. These speed and spin values were chosen by checking pot, rail order and separation between the two spin paths. All five prediction pairs, mirrors and both spin signs, plus the far-first example, are regression tested. Invalid solutions cannot be submitted.
+The original six (a,f) pairs in `src/domain/scenarios.ts` are unchanged. Cue start is (fW,L−0.857W). Contact center is (fW,L−fW/a). Place the object 2R along normalized (−a,1) from contact. Mirrors map x to W−x and swap spin. Second-rail and far-first shots start at that contact with 3.3 m/s along +y, zero horizontal rotation and ±55 rad/s side. The short approach is illustrative. Perfectly elastic, frictionless ball contact isolates the [90° stun rule](https://drdavepoolinfo.com/faq/stun/90-degree-rule/). Cloth and rail effects remain active. These speed and spin values were chosen by checking pot, rail order and separation between the two spin paths. All five prediction pairs, mirrors and both spin signs, plus the far-first example, are regression tested. Invalid solutions cannot be submitted.
 
 The second-rail display holds the cue at its second distinct cushion contact after the ball hit and lets the object finish its pot. The solver checks the entire shot for scratches. Only cue cushion events count. The far coordinate is 4x/W diamonds. Signed error is coordinate minus guess. The application formats only at display time. The lossless first-pair oracle (1.241425, 2.092656) m and 2.49177 diamonds belongs exclusively to the geometry test.
 
@@ -63,7 +63,7 @@ For the third distinct cue cushion after object contact, use d = 8(L − y)/L. T
 
 The optional position exercise reads the final frame of a completed free shot. With cue center p, target center c and radius r in meters, the distance is ‖p − c‖. A valid pot without a scratch succeeds when this distance is at most r, allowing machine roundoff at the boundary. Distance in diamonds is 4‖p − c‖/W. A target is a visual guide with no collision response. The circle stays inside the cue-center rail planes, including when enlarged.
 
-The fixed centers in `src/zone.ts` were chosen to be reachable with the current presets. The test cases in `tests/zone.test.ts` vary only speed to establish a successful shot for each target. This verifies playability within the model. Physical accuracy still requires independent measurements on a real table.
+The fixed centers in `src/domain/zone.ts` were chosen to be reachable with the current presets. The test cases in `tests/domain/zone.test.ts` vary only speed to establish a successful shot for each target. This verifies playability within the model. Physical accuracy still requires independent measurements on a real table.
 
 ## Debug frames and CSV
 
