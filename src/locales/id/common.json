@@ -12,5 +12,8 @@
   "diamond_one": "diamond",
   "diamond_other": "diamond",
   "frame_one": "frame",
-  "frame_other": "frame"
+  "frame_other": "frame",
+  "switchLanguage": "Ganti bahasa ke {{lang}}",
+  "keepEditing": "Lanjut ubah",
+  "discardChanges": "Buang"
 }

@@ -12,5 +12,8 @@
   "diamond_one": "diamond",
   "diamond_other": "diamonds",
   "frame_one": "frame",
-  "frame_other": "frames"
+  "frame_other": "frames",
+  "switchLanguage": "Switch language to {{lang}}",
+  "keepEditing": "Keep editing",
+  "discardChanges": "Discard"
 }

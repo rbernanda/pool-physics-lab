@@ -1,0 +1,52 @@
+:root {
+  --font-body: 'Manrope Variable', sans-serif;
+  --font-display: 'Space Grotesk Variable', sans-serif;
+  --display: var(--font-display);
+
+  --bg: #101215;
+  --surface-header: #121417;
+  --surface-bar: #171a1e;
+  --surface-inset: #111519;
+  --panel: #1a1d22;
+  --surface-control: #25292f;
+  --surface-control-hover: #313740;
+  --surface-control-active: #1d2127;
+
+  --text: #f6f7f8;
+  --text-body: #c5ccd5;
+  --muted: #a6acb5;
+  --text-subtle: #9097a1;
+
+  --line: #30343a;
+  --border-control: #67707c;
+
+  --green: #bdf75d;
+  --green-hover: #d0ff83;
+  --green-active: #a8e447;
+  --green-ink: #15200b;
+
+  --viz-cue: #ffffff;
+  --viz-object: #ffc852;
+  --viz-ice: #64eaff;
+  --viz-ice-soft: #86f1ff;
+  --viz-base-object: #ff9bcb;
+
+  --status-warn: #ffd162;
+  --status-alert: #ffad95;
+  --status-danger: #ffacac;
+  --danger-border: #c96e6e;
+  --warn-border: #c9954c;
+
+  --info-surface: #112328;
+  --info-border: #578791;
+
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  font: 15px var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}

@@ -33,12 +33,18 @@ export function diamondUnit(value: number, locale: Locale) {
   return i18n.t('common:diamond', { count: Math.abs(value), lng: locale })
 }
 
+const dates = new Map<Locale, Intl.DateTimeFormat>()
 export function formatDate(ms: number, locale: Locale) {
-  return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(ms)
+  let formatter = dates.get(locale)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    dates.set(locale, formatter)
+  }
+  return formatter.format(ms)
 }
