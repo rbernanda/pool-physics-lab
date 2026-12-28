@@ -1,11 +1,13 @@
 import { modelVersion, type Point, type Result } from '../physics/model'
 import type { Setup } from '../practice'
 import { withinUncertainty } from '../validation/analysis'
-import type { VideoRow } from './analysis'
+import { inSpeedFit, type VideoRow } from './analysis'
+import { speedFields, type SpeedEvidence } from './speed'
 
 export type VideoData = {
   source: 'synthetic_sample' | 'user_clip'
   setup: Setup
+  speed?: SpeedEvidence
   fps: number
   start: number
   corners: readonly Point[]
@@ -43,6 +45,7 @@ function encode(value: string | number | undefined) {
 export function videoCsv({
   source,
   setup,
+  speed,
   fps,
   start,
   corners,
@@ -67,6 +70,7 @@ export function videoCsv({
     tip_x_radii: setup.tip.x,
     tip_y_radii: setup.tip.y,
     slide: setup.slide,
+    ...speedFields(speed),
   }
   const names = ['near_left', 'near_right', 'far_right', 'far_left']
   names.forEach((name, i) => {
@@ -76,9 +80,11 @@ export function videoCsv({
   const path = prediction.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y))
     ? prediction.map(({ x, y }) => x + ' ' + y).join('|')
     : ''
+  const fitEndTime = speed && speed.endFrame / fps
   const columns: Columns = {
     clip_time_s: ({ mark }) => mark.time,
     elapsed_s: ({ mark }) => mark.time - start,
+    speed_fit_interval: ({ mark }) => Number(inSpeedFit(mark.time, start, fitEndTime)),
     mark: ({ mark }) => ('gap' in mark ? mark.gap : 'position'),
     model_status: ({ modelStatus }) => modelStatus,
     observed_x_m: ({ mark }) => ('position' in mark ? mark.position.x : undefined),

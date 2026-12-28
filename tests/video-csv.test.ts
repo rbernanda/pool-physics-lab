@@ -3,6 +3,7 @@ import { modelVersion, vec } from '../src/physics/model'
 import { practice, straight } from '../src/practice'
 import { compareVideo, type Mark } from '../src/video/analysis'
 import { videoCsv, type VideoData } from '../src/video/csv'
+import { fittedTrial } from './fixtures/fittedSpeed'
 
 const setup = straight('stop')
 type Clip = Omit<VideoData, 'rows' | 'solverStatus'> & { marks: Mark[] }
@@ -22,7 +23,14 @@ const clip: Clip = {
 
 function exportClip(data: Clip) {
   const shot = practice(data.setup)
-  const { rows } = compareVideo(shot, data.start, data.marks, data.prediction, data.uncertaintyCm)
+  const { rows } = compareVideo(
+    shot,
+    data.start,
+    data.marks,
+    data.prediction,
+    data.uncertaintyCm,
+    data.speed && data.speed.endFrame / data.fps,
+  )
   return videoCsv({ ...data, solverStatus: shot.status, rows })
 }
 function records(data: Clip) {
@@ -60,6 +68,12 @@ it('exports SI setup, normalized calibration and the full drawing once without p
     tip_x_radii: '0',
     tip_y_radii: String(setup.tip.y),
     start_speed_m_s: '2.1',
+    speed_method: 'manual',
+    speed_fit_interval: '0',
+    original_speed_m_s: '',
+    average_speed_m_s: '',
+    speed_end_frame: '',
+    first_contact_frame: '',
     slide: '0.2',
     near_left_x_norm: '0.05',
     near_right_y_norm: '0.95',
@@ -71,6 +85,44 @@ it('exports SI setup, normalized calibration and the full drawing once without p
   expect(exportClip(extra)).not.toContain('private')
   expect(exportClip(extra)).toBe(exportClip(clip))
   expect(records({ ...clip, marks: [] })).toEqual([])
+})
+
+it('exports the speed interval, original input and applied launch with each video mark', () => {
+  const { video, setup } = fittedTrial()
+  const { fps, strikeFrame, speed } = video
+  const start = strikeFrame / fps
+  const data = records({
+    ...clip,
+    setup,
+    fps,
+    start,
+    speed,
+    marks: [
+      { time: (strikeFrame - 1) / fps, position: speed.start },
+      { time: start, position: speed.start },
+      { time: (strikeFrame + 1) / fps, position: vec(0.47, 1.74) },
+      { time: speed.endFrame / fps, position: speed.end },
+      { time: (speed.endFrame + 1) / fps, position: vec(0.61, 1.88) },
+    ],
+  })
+  expect(data.map((row) => row.speed_fit_interval)).toEqual(['0', '1', '1', '1', '0'])
+  expect(data[3].model_distance_cm).not.toBe('')
+  expect(data[3].drawing_distance_cm).not.toBe('')
+  for (const row of data) {
+    expect(row).toMatchObject({
+      speed_method: 'cloth-1',
+      start_speed_m_s: String(setup.speed),
+      original_speed_m_s: String(speed.originalSpeed),
+      average_speed_m_s: String(speed.average),
+      start_s: '0.5',
+      speed_end_frame: '18',
+      speed_start_x_m: String(speed.start.x),
+      speed_start_y_m: String(speed.start.y),
+      speed_end_x_m: String(speed.end.x),
+      speed_end_y_m: String(speed.end.y),
+      first_contact_frame: '20',
+    })
+  }
 })
 
 it('retains absolute and relative times without rounding to the configured FPS', () => {

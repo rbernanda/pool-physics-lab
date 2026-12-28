@@ -5,6 +5,7 @@ import { parseDraft, repeatDraft, started } from '../src/validation/draft'
 import { predictions, summarizeTrials } from '../src/validation/analysis'
 import type { Trial, VideoEvidence } from '../src/validation/types'
 import { protocols } from '../src/validation/types'
+import { fittedTrial } from './fixtures/fittedSpeed'
 
 const key = 'pool-physics-lab:trials:v1'
 const storage = new Map<string, string>()
@@ -135,6 +136,52 @@ it('rebuilds only three reviewed centers and one finish alongside older manual r
   const repeat = parseDraft(draft, 'rerun', 12)
   expect(repeat).toMatchObject({ id: 'rerun', cueRest: vec(0.55, 0.85) })
   expect(repeat).not.toHaveProperty('video')
+})
+
+it('preserves reviewed launch evidence but copies only the applied speed to a manual repeat', () => {
+  const trial = fittedTrial()
+  Object.assign(trial.video.speed, { file: 'private.mp4' })
+  Object.assign(trial.video.speed.end, { image: 'data:image' })
+  api.addTrial(api.loadJournal(), trial)
+  trial.video.speed.end.x = 0
+  const [saved] = api.loadJournal().entries
+  expect(saved).toStrictEqual(fittedTrial())
+  expect(storage.get(key)).not.toMatch(/private|data:image/)
+  const draft = repeatDraft(saved)
+  draft.cueRest = { x: '67', y: '194', pocket: false }
+  const repeat = parseDraft(draft, 'rerun', 456)
+  expect(repeat).toMatchObject({ setup: saved.setup })
+  expect(repeat).not.toHaveProperty('video')
+})
+
+it('rejects a first contact later than the first reviewed rest frame', () => {
+  const trial = fittedTrial()
+  const firstRest = trial.video.frames[0].frame
+  for (const delta of [-1, 0, 1, 40]) {
+    trial.video.speed.firstContactFrame = firstRest + delta
+    expect(api.readTrial(trial)).toStrictEqual(delta <= 0 ? trial : undefined)
+  }
+})
+
+it('rejects inconsistent speed evidence and any overlap with the rest checks', () => {
+  const trial = fittedTrial()
+  const { video, setup } = trial
+  for (const speed of [
+    null,
+    { ...video.speed, method: 'unknown' },
+    { ...video.speed, average: 4 },
+    { ...video.speed, firstContactFrame: 18 },
+  ]) {
+    expect(api.readTrial({ ...trial, video: { ...video, speed } })).toBeUndefined()
+  }
+  expect(api.readTrial({ ...trial, setup: { ...setup, speed: 3 } })).toBeUndefined()
+  for (const frame of [17, 18]) {
+    video.frames[0].frame = frame
+    expect(api.readTrial(trial)).toBeUndefined()
+  }
+  video.frames[0].frame = 19
+  delete video.speed.firstContactFrame
+  expect(api.readTrial(trial)).toStrictEqual(trial)
 })
 
 it('counts one trial per clip across reload, id, changed strike frame and dataset', () => {

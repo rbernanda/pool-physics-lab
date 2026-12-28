@@ -10,6 +10,21 @@ const frames = [frame(21), frame(24), frame(27)]
 const review = (rows: Mark[]) => checkRest(rows, 15, 30, 1)
 const failure = (reason: string) => ({ ok: false, reason })
 
+it('allows first contact up to the first rest frame in live and stored reviews', () => {
+  for (const contact of [20, 21, 22, 28]) {
+    const expected = contact <= 21 ? { ok: true, frames, spreadCm: 0 } : failure('lateContact')
+    expect(checkRest(marks, 18, 30, 1, contact)).toEqual(expected)
+    expect(checkWindow(frames, 18, 30, 1, contact)).toEqual(expected)
+  }
+})
+
+it('rejects invalid first contact frames before reviewing the marked centers', () => {
+  for (const contact of [14, 20.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(checkRest([], 15, 30, 1, contact)).toEqual(failure('invalid'))
+    expect(checkWindow(frames, 15, 30, 1, contact)).toEqual(failure('invalid'))
+  }
+})
+
 it('requires three distinct observations strictly after launch and only uses the last three', () => {
   expect(review([])).toEqual(failure('needMarks'))
   expect(review([mark(10), mark(15), mark(21), mark(27)])).toEqual(failure('needMarks'))

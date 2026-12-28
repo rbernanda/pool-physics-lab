@@ -5,6 +5,7 @@ import { predictions } from '../src/validation/analysis'
 import { trialsCsv } from '../src/validation/csv'
 import { protocolSetup } from '../src/validation/protocols'
 import type { Trial } from '../src/validation/types'
+import { fittedTrial } from './fixtures/fittedSpeed'
 
 const base: Trial = {
   id: 'run-1',
@@ -237,6 +238,42 @@ it('exports the source and three checks in a single finish row without the local
     finish_time_s: '1.2',
     distance_cm: '',
   })
+})
+
+it('exports a fitted launch with its single finish row and keeps manual evidence cells blank', () => {
+  const fitted = fittedTrial()
+  const {
+    video: { speed },
+    setup,
+  } = fitted
+  const data = rows(fitted, { ...fitted, id: 'manual', video: undefined })
+  expect(data).toHaveLength(2)
+  expect(data[0]).toMatchObject({
+    marker: 'cueRest',
+    source: 'user_clip',
+    speed_method: 'cloth-1',
+    start_speed_m_s: String(setup.speed),
+    original_speed_m_s: String(speed.originalSpeed),
+    average_speed_m_s: String(speed.average),
+    strike_frame: '15',
+    speed_end_frame: '18',
+    speed_start_x_m: String(speed.start.x),
+    speed_start_y_m: String(speed.start.y),
+    speed_end_x_m: String(speed.end.x),
+    speed_end_y_m: String(speed.end.y),
+    first_contact_frame: '20',
+    supporting_frames: '3',
+    finish_frame: '66',
+  })
+  expect(data[1]).toMatchObject({
+    speed_method: 'manual',
+    start_speed_m_s: String(setup.speed),
+    original_speed_m_s: '',
+    average_speed_m_s: '',
+    speed_end_frame: '',
+    first_contact_frame: '',
+  })
+  expect(trialsCsv([fitted])).not.toContain(fitted.video.clipId)
 })
 
 it('quotes delimiters and neutralizes formula-like text without converting negative numbers', () => {

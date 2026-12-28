@@ -7,7 +7,7 @@ const id = {
     'Untuk jurnal Validasi meja, pilih Kalibrasi atau Uji independen sebelum menandai pukulan.',
   real: 'Saya merekam satu pukulan nyata di meja ini.',
   privacy:
-    'Jurnal menyimpan tiga posisi pendukung dan ID lokal untuk mendeteksi file yang sama. Video dan nama file tetap di luar jurnal.',
+    'Jurnal menyimpan tiga titik saat diam, dua titik tambahan jika memakai estimasi laju, dan ID lokal untuk mendeteksi duplikat. Video dan nama file tetap di luar jurnal.',
   checking: 'Memeriksa rekaman di perangkat ini…',
   example: 'Video contoh hanya untuk latihan. Pilih Analisis saja atau ganti video.',
   duplicate: 'Rekaman ini sudah tercatat di jurnal. Pilih Analisis saja atau gunakan pukulan lain.',
@@ -17,6 +17,8 @@ const id = {
   needMarks: 'Setelah pukulan, tandai pusat bola putih yang sudah diam pada tiga frame.',
   gap: 'Gunakan tiga tanda tanpa jeda setelah bola terlihat lagi dan sebelum kamera berganti.',
   short: 'Rentang tiga tanda terakhir terlalu singkat. Tambahkan tanda lebih akhir.',
+  lateContact:
+    'Kamu menandai bola putih sudah diam sebelum kontak pertama. Periksa frame kontak atau pilih tiga frame setelah kontak saat bola sudah diam.',
   moving:
     'Jarak antartanda melebihi ketidakpastian posisi. Periksa apakah bola masih bergerak atau tanda perlu dikoreksi.',
   invalid: 'Periksa kembali posisi dan waktu tanda.',
@@ -42,7 +44,7 @@ const en: typeof id = {
   intro: 'For the Table validation journal, choose Calibration or Holdout before marking the shot.',
   real: 'I recorded one real shot on this table.',
   privacy:
-    'The journal keeps three supporting positions and a local ID to detect duplicate files. The video and filename stay out of the journal.',
+    'The journal keeps three rest marks, two more if you apply a speed estimate, and a local ID to detect duplicates. The video and filename stay out of the journal.',
   checking: 'Checking this file on your device…',
   example: 'Sample clips are for practice only. Choose Analysis only or change the video.',
   duplicate: 'This clip is already in the journal. Choose Analysis only or use another shot.',
@@ -51,6 +53,8 @@ const en: typeof id = {
   needMarks: 'After the strike, mark the stationary cue ball center on three frames.',
   gap: 'Use three uninterrupted marks after the ball becomes visible and before a camera cut.',
   short: 'The last three marks are too close in time. Add a later mark.',
+  lateContact:
+    'You marked the cue ball at rest before its first contact. Check the contact frame or pick three later frames where the ball is still.',
   moving: 'The spread exceeds your position uncertainty. Check for motion or misplaced marks.',
   invalid: 'Check the marked positions and times.',
   span: 'Minimum span across three marks',

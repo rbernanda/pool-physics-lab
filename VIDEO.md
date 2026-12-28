@@ -20,6 +20,8 @@ The expected centers in cm are approximately (42.00, 169.00), (56.17, 183.17) an
 4. **Predict.** On the frozen frame, drag or tap at least two distinct points along your expected path. Choose **Lock prediction** or **Continue without prediction**.
 5. **Mark.** Pause and tap the cue ball center. Tap again on the same frame to correct it. Use **Occluded** or **Missing frame** to break the trace. **Camera cut** ends comparisons from that frame onward. Start a new session for another camera angle.
 
+To [estimate launch speed](SPEED.md), mark the strike and a later center before first contact. Review **Launch speed** before comparing. Applying the estimate excludes that entire interval from model statistics. The video CSV labels these rows with `speed_fit_interval=1` and retains the individual errors. The prediction was already locked and keeps its original sample.
+
 ## Interpret the errors
 
 **Model** compares each center at the same elapsed time. **Prediction** measures the shortest distance to your drawn line segments, ignoring timing. A low drawing error can coexist with a large speed error.

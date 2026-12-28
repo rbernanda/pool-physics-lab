@@ -12,6 +12,7 @@ import {
   withinUncertainty,
 } from '../src/validation/analysis'
 import type { Observations, Trial } from '../src/validation/types'
+import { fittedTrial } from './fixtures/fittedSpeed'
 
 const trial = (id: string, changes: Partial<Trial> = {}): Trial => ({
   id,
@@ -158,6 +159,27 @@ it('uses the complete experimental setup and split as the series identity', () =
   const rows = others.map((patch, i) => trial(String(i), patch))
   for (const row of rows) expect(sameSeries(a, row)).toBe(false)
   expect(summarizeTrials(rows, a, model, 1)).toMatchObject({ n: 0, total: 0, matched: 0 })
+})
+
+it('separates video fits from manually entered speeds even with identical setup values', () => {
+  const fitted = fittedTrial()
+  const another = fittedTrial()
+  another.id = 'fitted-2'
+  another.video.clipId = 'd'.repeat(64)
+  another.video.speed.originalSpeed = 1.8
+  const manual = { ...fitted, id: 'manual', video: undefined }
+  const legacy = {
+    ...fitted,
+    id: 'legacy',
+    video: { ...fitted.video, clipId: 'e'.repeat(64), speed: undefined },
+  }
+  expect(sameSeries(fitted, another)).toBe(true)
+  expect(sameSeries(legacy, manual)).toBe(true)
+  expect(sameSeries(fitted, legacy)).toBe(false)
+  expect(sameSeries(fitted, manual)).toBe(false)
+  const all = [manual, legacy, fitted, another]
+  const expected = predictions(practice(fitted.setup))
+  expect(summarizeTrials(all, fitted, expected, 'cueRest')).toMatchObject({ total: 2, n: 2 })
 })
 
 it('reports observed minus modeled values with a separate n for each measurement', () => {

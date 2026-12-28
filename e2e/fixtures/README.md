@@ -39,3 +39,16 @@ For each encoding, check that all 68 presentation timestamps are within 0.51 ms 
 ## Journal UI fixture
 
 `review-test.webm` is an independent synthetic 480 × 800 VP8 clip with 60 frames at 30 fps. The test table uses the same corner coordinates. A white dot moves from (180, 280) at frame 15 to (252, 208) at frame 24 and stays there. The browser tests exercise user confirmation, storage, deduplication and export only in isolated Playwright contexts. The clip is a UI test input and stays out of the production build. Never use its readings as real-table observations.
+
+## Launch speed check
+
+To check [launch speed](../../SPEED.md) on the encoded sample, take the centroid of the white region above at frames 15 through 21. Use the sample corners and `straight('stop')`, a 1 cm marking radius, 30 fps and strike frame 15. Pass the measured centers through each end frame to `measureSpeed` without supplying a contact cutoff. Rounded results in m/s from the two encodings are below.
+
+| End frame | MP4 average | MP4 launch | WebM average | WebM launch |
+| ---: | ---: | ---: | ---: | ---: |
+| 17 | 2.0397 | 2.1031 | 2.0412 | 2.1045 |
+| 18 | 2.0060 | 2.1020 | 2.0034 | 2.0995 |
+| 19 | 1.9712 | 2.1000 | 1.9732 | 2.1020 |
+| 20 | 1.9368 | 2.0982 | 1.9383 | 2.0998 |
+
+The sample launched at 2.1 m/s. Both encodings trigger the contact guard at frame 21. With whole-pixel taps at (179, 281) and (219, 241), the interval to frame 18 instead gives 1.9956 m/s average and 2.0917 m/s estimated launch. Small differences in center marking matter. These eight measurements all use the same synthetic shot.

@@ -104,6 +104,14 @@ The journal starts empty. Measurements and inputs stay in this browser and origi
 
 For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indonesia](VIDEO.id.md). Use a fixed camera, a single shot and a known constant frame rate. The lab copies your starting layout. Free practice and scores stay unchanged. **Analysis only** keeps the clip outside the measurement journal.
 
+### Estimate launch speed
+
+[English guide](SPEED.md) · [Panduan Bahasa Indonesia](SPEED.id.md)
+
+1. In the sample, mark frames 15 and 18. Before comparing, expand **Laju awal** / **Launch speed** and select frame 18. About 20 cm in 0.10 s gives an average near 2 m/s. The estimated launch is near 2.1 m/s because the cue ball slows on the cloth.
+2. Check the two ranges for average speed. One varies marking position, the other timing. Inspect the intervening frames for obscured motion or contact. Optionally set **Kontak pertama** / **First contact** on frame 21 to exclude it and all later frames from the estimate.
+3. Confirm the interval and choose **Pakai estimasi** / **Apply estimate**. Mark frame 24 and compare. Only that later mark contributes to the model summary. Edit marks and choose **Pulihkan laju** / **Restore speed** to return to the original input.
+
 ### Validate a real shot from video
 
 [English guide](VIDEO-VALIDATION.md) · [Panduan Bahasa Indonesia](VIDEO-VALIDATION.id.md)
@@ -131,6 +139,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/physics/deflection.ts` solves the isolated `deflection-1` path using the shared cloth law. `src/deflection/` renders its measurement plane, controls, reference and bilingual coaching.
 - `src/validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. See [measurement conventions](PHYSICS.md#real-table-comparisons).
 - `src/video/` separates browser playback and SVG annotations from the [table projection and comparisons](PHYSICS.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking. `src/validation/videoRest.ts` checks the three supporting observations both on review and when the journal reopens. See [how a measured finish is selected](PHYSICS.md#video-assisted-validation).
+- `src/video/speedMath.ts` estimates a launch using the existing cloth impulses. `src/video/speed.ts` checks the selected frames and rechecks saved evidence. See [assumptions and limits](PHYSICS.md#launch-speed-from-video).
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
@@ -147,4 +156,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, launch speed estimation and evaluation of cue effects on the full table.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, rail angle measurements and evaluation of cue effects on the full table.

@@ -1,5 +1,6 @@
 import { modelVersion, type Result } from '../physics/model'
 import { practice } from '../practice'
+import { speedFields } from '../video/speed'
 import {
   compareReadings,
   predictions,
@@ -107,7 +108,8 @@ function encode(value: Cell): string {
  * inputs, once per distinct setup. Historical measurements remain exportable. */
 export function trialsCsv(trials: Trial[]): string {
   const cache = new Map<string, Forecast>()
-  const lines = [Object.keys(columns).join(',')]
+  const speedKeys = Object.keys(speedFields())
+  const lines = [[...Object.keys(columns), ...speedKeys].join(',')]
   const getters = Object.values(columns)
   for (const trial of trials) {
     let forecast: Forecast = { predicted: { contacts: [] } }
@@ -121,6 +123,8 @@ export function trialsCsv(trials: Trial[]): string {
         cache.set(key, forecast)
       }
     }
+    const speed = speedFields(trial.video?.speed)
+    const speedCells = speedKeys.map((key) => encode(speed[key]))
     for (const error of compareReadings(trial, forecast.predicted)) {
       const row = {
         trial,
@@ -129,7 +133,7 @@ export function trialsCsv(trials: Trial[]): string {
         predicted: reading(forecast.predicted, error.marker),
         error,
       }
-      lines.push(getters.map((get) => encode(get(row))).join(','))
+      lines.push([...getters.map((get) => encode(get(row))), ...speedCells].join(','))
     }
   }
   return lines.join('\r\n') + '\r\n'

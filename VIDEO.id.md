@@ -29,6 +29,8 @@ Untuk menyimpan posisi akhir dari rekaman sendiri ke jurnal, ikuti [panduan vali
 5. **Prediksi.** Pada gambar yang dibekukan, seret jari atau ketuk sedikitnya dua titik berbeda di sepanjang perkiraan lintasan. Pilih **Kunci prediksi** atau **Lanjut tanpa prediksi**.
 6. **Tandai.** Jeda video dan ketuk pusat bola putih. Ketuk lagi pada frame yang sama untuk mengoreksi posisi. Pilih **Tertutup** atau **Frame hilang** untuk memutus garis saat posisi tidak diketahui. **Ganti sudut kamera** menghentikan perbandingan mulai frame itu. Mulai sesi baru untuk sudut kamera berikutnya.
 
+Untuk [memperkirakan laju awal](SPEED.id.md), tandai pusat bola putih saat pukulan dan sekali lagi sebelum kontak pertama. Buka **Laju awal** sebelum membandingkan. Jika estimasi dipakai, statistik model melewati seluruh rentang tersebut. CSV video memberi tanda `speed_fit_interval=1` pada baris yang dilewati dan tetap memuat galat tiap titik. Statistik prediksi tetap memakai semua tanda yang bisa dibandingkan karena garis sudah dikunci sebelumnya.
+
 ## Baca hasil
 
 Pilih **Bandingkan**. **Model** membandingkan posisi pada waktu yang sama sejak pukulan. **Prediksi** menghitung jarak terpendek ke garis yang kamu gambar tanpa memperhitungkan waktu. Galat prediksi bisa kecil meski laju bola berbeda jauh.

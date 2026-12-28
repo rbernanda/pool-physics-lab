@@ -1,5 +1,6 @@
 import type { Id, Point, Rail } from '../physics/model'
 import type { Setup } from '../practice'
+import type { SpeedEvidence } from '../video/speed'
 import type { RestWindow } from './videoRest'
 
 export const protocols = ['stop', 'draw', 'follow', 'cut', 'left', 'right'] as const
@@ -27,6 +28,7 @@ export type VideoEvidence = {
   clipId: string // local duplicate detection only
   fps: number
   strikeFrame: number
+  speed?: SpeedEvidence
   frames: RestWindow
 }
 export type Trial = Observations & {

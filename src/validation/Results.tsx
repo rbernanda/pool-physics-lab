@@ -279,6 +279,23 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
             {format(video.fps, Number.isInteger(video.fps) ? 0 : 3, locale)} FPS
             <br />
             {t.videoRest} · {video.frames.map(({ frame }) => 'F ' + frame).join(' → ')}
+            {video.speed && (
+              <>
+                <br />
+                {t.originalSpeed} · {format(video.speed.originalSpeed, 3, locale)} m/s
+                <br />
+                {t.intervalSpeed} (F {video.strikeFrame} → F {video.speed.endFrame}) ·{' '}
+                {format(video.speed.average, 3, locale)} m/s
+                <br />
+                <b>{t.fittedSpeed}</b> · {format(trial.setup.speed, 3, locale)} m/s
+                {video.speed.firstContactFrame !== undefined && (
+                  <>
+                    <br />
+                    {t.firstContactFrame} · F {video.speed.firstContactFrame}
+                  </>
+                )}
+              </>
+            )}
           </p>
         )}
         <TablePlan

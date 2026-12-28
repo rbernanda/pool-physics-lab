@@ -8,6 +8,7 @@ import { norm, sub, modelVersion, type Point } from '../physics/model'
 import { compareVideo, type Mark } from './analysis'
 import { calibrate, onTable } from './projection'
 import { exampleCorners, putMark, cutTime } from './frames'
+import { SpeedInfo, SpeedPanel, type AppliedSpeed, type Interval } from './SpeedPanel'
 import { videoCsv } from './csv'
 import { useVideoCopy } from './copy'
 import { useTransport, Player, FrameRate } from './Transport'
@@ -49,6 +50,15 @@ export function Workspace({ file, initial, dirty, top }: Props) {
   const [origin, setOrigin] = useState(0)
   const [prediction, setPrediction] = useState<Point[]>([])
   const [marks, setMarks] = useState<Mark[]>([])
+  const [interval, setIntervalSelection] = useState<Interval>({})
+  const [applied, setApplied] = useState<AppliedSpeed>()
+  const effective = useMemo(
+    () => (applied ? { ...setup, speed: applied.speed } : setup),
+    [setup, applied],
+  )
+  const restAfter = applied?.evidence.endFrame ?? origin
+  const firstContact = applied?.evidence.firstContactFrame
+  const fitEnd = applied && applied.evidence.endFrame / p.fps
   const [radius, setRadius] = useState(1)
   const [outside, setOutside] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -57,13 +67,16 @@ export function Workspace({ file, initial, dirty, top }: Props) {
   const time = p.frame / p.fps
   const end = cutTime(marks)
   const rest = useMemo(
-    () => (measuring ? checkRest(marks, origin, p.fps, radius) : undefined),
-    [measuring, marks, origin, p.fps, radius],
+    () => (measuring ? checkRest(marks, restAfter, p.fps, radius, firstContact) : undefined),
+    [measuring, marks, restAfter, p.fps, radius, firstContact],
   )
-  const shot = useMemo(() => (phase === 'results' ? practice(setup) : undefined), [phase, setup])
+  const shot = useMemo(
+    () => (phase === 'results' ? practice(effective) : undefined),
+    [phase, effective],
+  )
   const result = useMemo(
-    () => shot && compareVideo(shot, start, marks, prediction, radius),
-    [shot, start, marks, prediction, radius],
+    () => shot && compareVideo(shot, start, marks, prediction, radius, fitEnd),
+    [shot, start, marks, prediction, radius, fitEnd],
   )
   const paused = !p.playing && !p.seeking && p.ready
   const canMark = paused && time >= start && time < end
@@ -80,7 +93,13 @@ export function Workspace({ file, initial, dirty, top }: Props) {
     setPhase(next)
     top()
   }
-  function updateMarks(rows: Mark[]) {
+  function changeSpeed(next?: AppliedSpeed) {
+    setApplied(next)
+    setSaved(false)
+    dirty(true)
+  }
+  function updateMarks(rows: Mark[], changedTime = time) {
+    if (fitEnd !== undefined && changedTime <= fitEnd) setApplied(undefined)
     dirty(!!rows.length || !!prediction.length)
     setSaved(false)
     setMarks(rows)
@@ -126,7 +145,8 @@ export function Workspace({ file, initial, dirty, top }: Props) {
     downloadCsv(
       videoCsv({
         source: file ? 'user_clip' : 'synthetic_sample',
-        setup,
+        setup: effective,
+        speed: applied?.evidence,
         fps: p.fps,
         start,
         corners,
@@ -343,7 +363,8 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                   clipId={clip.id}
                   origin={origin}
                   radius={radius}
-                  setup={setup}
+                  setup={effective}
+                  speed={applied?.evidence}
                   player={p}
                   check={rest}
                   top={top}
@@ -354,7 +375,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                   done={(data) => {
                     setReceipt(data)
                     setReviewing(false)
-                    dirty(drawing || marks.length > 3)
+                    dirty(drawing || marks.length > (applied ? 5 : 3))
                     changePhase('results')
                   }}
                 />
@@ -390,6 +411,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                       step=".1"
                       value={radius}
                       onChange={(e) => {
+                        setApplied(undefined)
                         setRadius(e.target.valueAsNumber)
                         setSaved(false)
                         dirty(true)
@@ -397,6 +419,19 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                     />
                   </label>
                   <p>{t.uncertaintyHint}</p>
+                  <SpeedPanel
+                    setup={setup}
+                    marks={marks}
+                    strikeFrame={origin}
+                    uncertaintyCm={radius}
+                    player={p}
+                    top={top}
+                    canMark={canMark}
+                    interval={interval}
+                    select={setIntervalSelection}
+                    applied={applied}
+                    change={changeSpeed}
+                  />
                   {rest && (
                     <>
                       <RestStatus check={rest} fps={p.fps} />
@@ -444,6 +479,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                       }}
                     />
                   )}
+                  {applied && <SpeedInfo {...applied} origin={origin} />}
                   <Summary result={result} radius={radius} />
                   <div className="clip-row">
                     {!receipt && (
@@ -471,7 +507,12 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                   fps={p.fps}
                   seek={p.seek}
                   result={result}
-                  remove={(time) => updateMarks(marks.filter((m) => m.time !== time))}
+                  remove={(time) =>
+                    updateMarks(
+                      marks.filter((m) => m.time !== time),
+                      time,
+                    )
+                  }
                 />
               )}
             </>

@@ -10,6 +10,8 @@ Buka **Latihan bebas → Analisis video → Pilih video**. Saat kalibrasi, pilih
 
 Konfirmasikan bahwa rekaman berisi pukulan nyata. Catat peralatan dan kondisi kain. Ikuti [panduan video](VIDEO.id.md) untuk memeriksa skala, FPS dan pengaturan pukulan. Saat tip menyentuh bola putih, pilih **Tetapkan awal pukulan** untuk mengunci pengaturan. Gambar dan kunci prediksi atau lewati langkah ini.
 
+Utamakan laju dari alat ukur terpisah bila tersedia. Kamu juga bisa [memperkirakan laju awal](SPEED.id.md) sebelum memeriksa posisi akhir. Jika dipakai, jurnal menyimpan dua posisi tambahan, laju rata-rata, laju semula, frame akhir pengukuran dan batas kontak pertama jika ada. Ketiga tanda saat diam harus berada setelah rentang estimasi. Batas kontak pertama paling lambat pada tanda diam pertama. Tujuan rekaman tetap sama. Kedua CSV mencatat asal laju dengan `speed_method=manual` atau `speed_method=cloth-1`.
+
 ## Periksa posisi akhir
 
 Perkirakan **Ketidakpastian posisi** dengan menandai bola diam beberapa kali. Setelah bola putih berhenti, jeda video dan ketuk pusat bola pada tiga frame. Misalnya, pada 30 FPS, rentang frame 90, 93 dan 96 adalah 0,20 detik.
@@ -20,7 +22,7 @@ Perkirakan **Ketidakpastian posisi** dengan menandai bola diam beberapa kali. Se
 
 ## Simpan dan baca hasil
 
-**Simpan & bandingkan** mencatat satu percobaan di browser sebelum menampilkan galat model. Jurnal menyimpan posisi akhir bola putih dan data frame pendukung. Kontak dan posisi akhir bola 1 tetap kosong. Penandaan dan penyetelan parameter dilakukan manual.
+**Simpan & bandingkan** mencatat satu percobaan di browser sebelum menampilkan galat model. Jurnal menyimpan posisi akhir bola putih dan data frame pendukung. Kontak dan posisi akhir bola 1 tetap kosong. Kamu menandai pusat bola sendiri. Koefisien fisika tetap sama.
 
 **Bandingkan tanpa menyimpan** menampilkan galat dan menutup opsi pencatatan untuk sesi ini. Jangan gunakan pukulan yang hasilnya sudah kamu lihat untuk uji independen.
 

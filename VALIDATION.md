@@ -46,7 +46,7 @@ Under **Contact motion**, estimate velocities using short tracks immediately bef
 
 For a measured center with a prediction, the detail view places the measured cross at its center and the predicted green ring at the model offset. The cyan circle shows the uncertainty radius. The view scales to fit both the radius and offset. Use the cm values when comparing different shots.
 
-Use **Repeat trial** for each fresh strike. The series summary groups identical setups, protocol, model version, equipment, conditions and dataset. Each measurement point has its own counts. Report mismatches and unpaired readings alongside the sample size for each quantity.
+Use **Repeat trial** for each fresh strike. The series summary groups identical setups, speed methods, protocol, model version, equipment, conditions and dataset. A manual repeat of a [video estimate](SPEED.md) keeps the effective launch as an editable input and starts a separate manual series. Each measurement point has its own counts. Report mismatches and unpaired readings alongside the sample size for each quantity.
 
 - Position error is the distance from measured to predicted center. Compare mean distance, root mean square distance (RMSE), signed X/Y bias and the count within each trial's uncertainty radius, including the boundary.
 - For motion readings, bias is the mean signed error. Mean absolute error (MAE) ignores sign. Missing values contribute to neither metric.

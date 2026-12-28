@@ -85,6 +85,11 @@ function metrics(rows: VideoRow[], side: 'model' | 'drawing', uncertaintyCm: num
   return { n, within, meanCm: sum / n, rmseCm: Math.sqrt(squared / n) }
 }
 
+/** The fitted interval includes both reviewed endpoints in absolute clip time. */
+export function inSpeedFit(time: number, start: number, end?: number) {
+  return end !== undefined && Number.isFinite(end) && start <= time && time <= end
+}
+
 /** Preserve input order and gap annotations. A cut ends this shot even if
  * observations are entered out of order. Other gaps suppress only that mark.
  * Neither comparison interpolates the observed path across missing frames. */
@@ -94,6 +99,7 @@ export function compareVideo(
   marks: readonly Mark[],
   prediction: readonly Point[],
   uncertaintyCm: number,
+  fitEndTime?: number,
 ): VideoComparison {
   let end = Infinity
   for (const mark of marks) {
@@ -114,9 +120,15 @@ export function compareVideo(
     if (drawing) row.drawing = delta(mark.position, drawing)
     return row
   })
+  // Keep residuals for inspection. Only the model used these frames to fit
+  // its launch speed. The drawing was locked before the measurements.
+  const modelRows =
+    fitEndTime === undefined
+      ? rows
+      : rows.filter(({ mark }) => !inSpeedFit(mark.time, start, fitEndTime))
   return {
     rows,
-    model: metrics(rows, 'model', uncertaintyCm),
+    model: metrics(modelRows, 'model', uncertaintyCm),
     drawing: metrics(rows, 'drawing', uncertaintyCm),
   }
 }

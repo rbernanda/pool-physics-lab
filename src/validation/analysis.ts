@@ -110,7 +110,8 @@ export function sameSetup(x: Setup, y: Setup): boolean {
   )
 }
 
-/** Pool only trials with the same version, controlled inputs, conditions and split. */
+/** A speed fitted from video depends on the cloth model, even when a manual
+ * input happens to have exactly the same numeric value. */
 export function sameSeries(a: Trial, b: Trial): boolean {
   return (
     a.modelVersion === b.modelVersion &&
@@ -118,6 +119,7 @@ export function sameSeries(a: Trial, b: Trial): boolean {
     a.equipment === b.equipment &&
     a.surface === b.surface &&
     a.sample === b.sample &&
+    a.video?.speed?.method === b.video?.speed?.method &&
     sameSetup(a.setup, b.setup)
   )
 }

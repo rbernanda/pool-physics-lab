@@ -2,6 +2,7 @@ import { readInputs, record } from '../inputs'
 import { L, W, type Point } from '../physics/model'
 import { isClipId } from '../video/clipId'
 import { isVideoFps } from '../video/frames'
+import { readSpeedEvidence } from '../video/speed'
 import { checkWindow } from './videoRest'
 import {
   protocols,
@@ -98,11 +99,24 @@ function readVideo(raw: unknown, trial: Trial): VideoEvidence | undefined {
     typeof strikeFrame !== 'number'
   )
     return
-  const result = checkWindow(raw.frames, strikeFrame, fps, uncertaintyCm)
+  const speed =
+    raw.speed === undefined
+      ? undefined
+      : readSpeedEvidence(raw.speed, trial.setup, strikeFrame, fps, uncertaintyCm)
+  if (raw.speed !== undefined && !speed) return
+  const result = checkWindow(
+    raw.frames,
+    speed?.endFrame ?? strikeFrame,
+    fps,
+    uncertaintyCm,
+    speed?.firstContactFrame,
+  )
   if (!result.ok) return
   const end = result.frames[2].position
   if (end.x !== cueRest.x || end.y !== cueRest.y) return
-  return { source, clipId, fps, strikeFrame, frames: result.frames }
+  const video: VideoEvidence = { source, clipId, fps, strikeFrame, frames: result.frames }
+  if (speed) video.speed = speed
+  return video
 }
 
 /** Rebuild from known inputs. A malformed measurement invalidates the entire

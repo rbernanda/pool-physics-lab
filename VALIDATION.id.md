@@ -26,7 +26,7 @@ Koordinat di bawah dalam cm. Aplikasi menampilkan susunan awal setiap protokol. 
 | Rail · Spin kiri | 80 · 145 | 32 · 40 | 60° | 1 m/s | −0,20 · 0 |
 | Rail · Spin kanan | 80 · 145 | 32 · 40 | 60° | 1 m/s | +0,20 · 0 |
 
-Pilih **Setup saat ini** untuk menggunakan susunan dari latihan bebas. Sesuaikan laju awal pusat bola putih dan titik pukul dengan pukulan nyata. Beri catatan terpisah jika nilainya hanya perkiraan. Perbedaan laju atau tip membuat kelompok pengukuran baru.
+Pilih **Setup saat ini** untuk menggunakan susunan dari latihan bebas. Sesuaikan laju awal pusat bola putih dan titik pukul dengan pukulan nyata. Beri catatan terpisah jika nilainya hanya perkiraan. Perbedaan laju, cara mengukur laju atau titik pukul membuat kelompok pengukuran baru. Jika kamu mengulangi pukulan dengan [estimasi laju dari video](SPEED.id.md) secara manual, nilai estimasi menjadi masukan yang bisa diedit dan percobaan baru masuk kelompok manual.
 
 ## Catat satu pukulan
 

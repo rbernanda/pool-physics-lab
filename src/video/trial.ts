@@ -5,6 +5,7 @@ import { readTrial } from '../validation/journal'
 import { protocolSetup } from '../validation/protocols'
 import { protocols, type Sample, type Trial } from '../validation/types'
 import type { RestWindow } from '../validation/videoRest'
+import type { SpeedEvidence } from './speed'
 import { isClipId } from './clipId'
 
 export type Plan = {
@@ -38,6 +39,7 @@ export function videoTrial(
   frames: RestWindow,
   id: string,
   dateMs: number,
+  speed?: SpeedEvidence,
 ): Trial | undefined {
   if (plan.purpose === 'analysis' || !readyToMeasure(plan, clipId)) return
   return readTrial({
@@ -52,6 +54,6 @@ export function videoTrial(
     uncertaintyCm,
     cueRest: frames[2].position,
     contacts: [],
-    video: { source: 'user_clip', clipId, fps, strikeFrame, frames },
+    video: { source: 'user_clip', clipId, fps, strikeFrame, frames, speed },
   })
 }

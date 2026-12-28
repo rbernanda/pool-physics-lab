@@ -11,6 +11,8 @@ import { addTrial, loadJournal } from '../validation/journal'
 import type { Trial } from '../validation/types'
 import { ValidationDialog } from '../validation/Validation'
 import { restSpanSeconds, type RestCheck } from '../validation/videoRest'
+import type { SpeedEvidence } from './speed'
+import { SpeedInfo } from './SpeedPanel'
 import type { Transport } from './Transport'
 import { matchingProtocol, videoTrial, type Plan } from './trial'
 import { useTrialCopy } from './trialCopy'
@@ -50,6 +52,7 @@ type ReviewProps = {
   origin: number
   radius: number
   setup: Setup
+  speed?: SpeedEvidence
   player: Transport
   check: Extract<RestCheck, { ok: true }>
   back: () => void
@@ -62,6 +65,7 @@ export function TrialReview({
   origin,
   radius,
   setup,
+  speed,
   player: p,
   check,
   back,
@@ -87,6 +91,7 @@ export function TrialReview({
       frames,
       crypto.randomUUID?.() ?? Date.now() + '-' + Math.random(),
       Date.now(),
+      speed,
     )
     if (!trial) return setError('invalid')
     const before = loadJournal()
@@ -143,6 +148,7 @@ export function TrialReview({
         </div>
         <p>{t.last}</p>
       </div>
+      {speed && <SpeedInfo speed={setup.speed} evidence={speed} origin={origin} review />}
       <label className="clip-consent">
         <input
           type="checkbox"

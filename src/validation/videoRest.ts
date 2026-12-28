@@ -9,14 +9,21 @@ export type RestWindow = [RestFrame, RestFrame, RestFrame]
 export const restSpanSeconds = 0.2
 export type RestCheck =
   | { ok: true; frames: RestWindow; spreadCm: number }
-  | { ok: false; reason: 'needMarks' | 'gap' | 'short' | 'moving' | 'invalid' }
+  | { ok: false; reason: 'needMarks' | 'gap' | 'short' | 'moving' | 'lateContact' | 'invalid' }
 
 const invalid = { ok: false, reason: 'invalid' } as const
 
-function validInputs(strikeFrame: number, fps: number, uncertaintyCm: number) {
+function validInputs(
+  strikeFrame: number,
+  fps: number,
+  uncertaintyCm: number,
+  firstContactFrame?: number,
+) {
   return (
     Number.isSafeInteger(strikeFrame) &&
     strikeFrame >= 0 &&
+    (firstContactFrame === undefined ||
+      (Number.isSafeInteger(firstContactFrame) && firstContactFrame >= strikeFrame)) &&
     Number.isFinite(fps) &&
     fps > 0 &&
     Number.isFinite(uncertaintyCm) &&
@@ -46,9 +53,10 @@ export function checkWindow(
   strikeFrame: number,
   fps: number,
   uncertaintyCm: number,
+  firstContactFrame?: number,
 ): RestCheck {
   if (
-    !validInputs(strikeFrame, fps, uncertaintyCm) ||
+    !validInputs(strikeFrame, fps, uncertaintyCm, firstContactFrame) ||
     !Array.isArray(frames) ||
     frames.length !== 3
   )
@@ -59,6 +67,9 @@ export function checkWindow(
   if (!a || !b || !c || a.frame <= strikeFrame || b.frame <= a.frame || c.frame <= b.frame)
     return invalid
   if (!Number.isFinite(c.frame / fps)) return invalid
+  // A stop shot can show the impact and the first stationary center in one frame.
+  if (firstContactFrame !== undefined && firstContactFrame > a.frame)
+    return { ok: false, reason: 'lateContact' }
   if ((c.frame - a.frame) / fps < restSpanSeconds) return { ok: false, reason: 'short' }
   const spreadCm =
     100 *
@@ -79,8 +90,10 @@ export function checkRest(
   strikeFrame: number,
   fps: number,
   uncertaintyCm: number,
+  firstContactFrame?: number,
 ): RestCheck {
-  if (!validInputs(strikeFrame, fps, uncertaintyCm) || !Array.isArray(marks)) return invalid
+  if (!validInputs(strikeFrame, fps, uncertaintyCm, firstContactFrame) || !Array.isArray(marks))
+    return invalid
   const tail: RestFrame[] = []
   let previous = -1
   let gap = false
@@ -110,5 +123,5 @@ export function checkRest(
     }
   }
   if (tail.length < 3) return { ok: false, reason: gap ? 'gap' : 'needMarks' }
-  return checkWindow(tail, strikeFrame, fps, uncertaintyCm)
+  return checkWindow(tail, strikeFrame, fps, uncertaintyCm, firstContactFrame)
 }

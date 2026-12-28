@@ -51,6 +51,27 @@ it('compares time against model and closest path segment against drawing in cm',
   expect(out.model.within).toBe(0)
 })
 
+it('excludes the full speed fit from model statistics while preserving residuals and drawing scores', () => {
+  const marks = [
+    { time: 2, position: vec(0.2, 1) },
+    { time: 2.05, position: vec(0.24, 1.02) },
+    { time: 2.1, position: vec(0.28, 1) },
+    { time: 2.5, position: vec(0.63, 0.96) },
+  ]
+  const manual = compareVideo(shot, 2, marks, path, 1)
+  const fitted = compareVideo(shot, 2, marks, path, 1, 2.1)
+  expect(fitted.rows).toStrictEqual(manual.rows)
+  expect(fitted.drawing).toStrictEqual(manual.drawing)
+  expect(fitted.drawing.n).toBe(4)
+  expect(manual.model.n).toBe(4)
+  expect(fitted.model).toMatchObject({ n: 1, within: 0 })
+  expect(fitted.model.meanCm).toBeCloseTo(5, 12)
+  expect(fitted.model.rmseCm).toBeCloseTo(5, 12)
+  const onlyFit = compareVideo(shot, 2, marks.slice(0, 3), path, 1, 2.1)
+  expect(onlyFit.model).toEqual({ n: 0, within: 0 })
+  expect(onlyFit.drawing.n).toBe(3)
+})
+
 it('uses the nearest finite segment, skips repeated vertices and clamps to endpoints', () => {
   const marks = [vec(0.83, 1.6), vec(0.8, 2.1), vec(0.1, 1.02)].map((position, time) => ({
     position,

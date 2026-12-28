@@ -216,3 +216,69 @@ test('keeps a temporary trial accessible with unknown storage, then returns safe
   await expect(button('Tinjau percobaan')).toHaveCount(0)
   expect(await journal(page)).toBe(before)
 })
+
+test('keeps the reviewed launch speed through later rest marks, holdout reload and CSV', async ({
+  page,
+  isMobile,
+}) => {
+  const button = press(page),
+    dialog = lab(page)
+  await prepare(page, isMobile, 'holdout')
+  await mark(page, 180, 280, isMobile)
+  await jump(page, 18)
+  await mark(page, 204, 256, isMobile)
+  const speed = dialog.locator('details.clip-speed')
+  await speed.locator('summary').click()
+  await speed.getByLabel('Frame akhir').selectOption('18')
+  await expect(button('Pakai estimasi')).toBeDisabled()
+  await speed.getByRole('checkbox').check()
+  await button('Pakai estimasi').click()
+  for (const at of [30, 33, 36]) await point(page, isMobile, at)
+  await button('Tinjau percobaan').click()
+  await expect(overlay(page).locator('.video-model')).toHaveCount(0)
+  await expect(dialog).toContainText(/1,[1234]\d m\/s · 30 FPS/)
+  await dialog.getByRole('checkbox').check()
+  await button('Simpan & bandingkan').click()
+  await expect(dialog).toContainText('Satu percobaan masuk jurnal')
+  const [trial] = JSON.parse((await journal(page))!).entries
+  expect(trial).toMatchObject({
+    protocol: 'custom',
+    sample: 'holdout',
+    video: {
+      strikeFrame: 15,
+      speed: { method: 'cloth-1', originalSpeed: 2.1, endFrame: 18 },
+      frames: [{ frame: 30 }, { frame: 33 }, { frame: 36 }],
+    },
+  })
+  const { start, end, average } = trial.video.speed
+  expect(average).toBeCloseTo(Math.hypot(end.x - start.x, end.y - start.y) / 0.1, 8)
+  expect(trial.setup.speed).toBeGreaterThan(average)
+  expect(Math.abs(trial.setup.speed - 1.3)).toBeLessThan(0.15)
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await page.getByRole('button', { name: 'Validasi meja', exact: true }).click()
+  await button('Hasil (1)').click()
+  const evidence = dialog.locator('.trial-video')
+  await expect(evidence).toContainText('F 15 → F 18')
+  await expect(evidence).toContainText('2,100 m/s')
+  await expect(evidence).toContainText(trial.setup.speed.toFixed(3).replace('.', ',') + ' m/s')
+  const pending = page.waitForEvent('download')
+  await button('Ekspor CSV').click()
+  const csv = await readFile(await (await pending).path(), 'utf8')
+  const [header, ...rows] = csv.trim().split('\r\n')
+  expect(rows).toHaveLength(1)
+  const row = rows[0].split(',')
+  const col = (name: string) => row[header.split(',').indexOf(name)]
+  expect(
+    [
+      'sample',
+      'speed_method',
+      'original_speed_m_s',
+      'speed_end_frame',
+      'average_speed_m_s',
+      'start_speed_m_s',
+      'supporting_frames',
+    ].map(col),
+  ).toEqual(['holdout', 'cloth-1', '2.1', '18', String(average), String(trial.setup.speed), '3'])
+})
