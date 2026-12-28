@@ -1,4 +1,3 @@
-import { record } from '@/domain/inputs'
 import {
   R,
   W,
@@ -13,9 +12,9 @@ import {
   type Point,
   type Rail,
 } from '@/physics/model'
-import { incidence } from '@/physics/kinematics'
-import type { Mark } from './analysis'
-import { isVideoFps } from './frames'
+import { closestOnSegment, incidence } from '@/physics/kinematics'
+import { record } from './inputs'
+import { isVideoFps, onCloth, type Mark } from './measurement'
 import type { SpeedEvidence } from './speed'
 
 export type AngleReading = {
@@ -70,14 +69,6 @@ export type RailCheck = { ok: true; reading: RailReading } | { ok: false; reason
 const isFrame = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
 const isRail = (v: unknown): v is Rail => sides.some((r) => r === v)
-const isPoint = (v: unknown): v is Point =>
-  record(v) &&
-  typeof v.x === 'number' &&
-  v.x >= 0 &&
-  v.x <= W &&
-  typeof v.y === 'number' &&
-  v.y >= 0 &&
-  v.y <= L
 const isVertical = (rail: Rail) => rail === 'left' || rail === 'right'
 const tangent = (p: Point, rail: Rail) => (isVertical(rail) ? p.y : p.x)
 const clearance = (p: Point, rail: Rail) =>
@@ -91,8 +82,7 @@ function pocket(p: Point, rail: Rail, r: number) {
   )
 }
 
-/** Two independent radial marking bounds give a disk of radius 2r around
- * the displacement. The two tangents to the disk bound its direction. */
+/** Two independent radial marking bounds give a 2r disk whose tangents bound direction. */
 function angle(v: Point, rail: Rail, r: number): AngleReading {
   const central = incidence(v, normals[rail])!
   const swing = (Math.asin((2 * r) / norm(v)) * 180) / Math.PI
@@ -105,9 +95,7 @@ function angle(v: Point, rail: Rail, r: number): AngleReading {
   }
 }
 
-/** Continue a local chord toward the selected frame. Include endpoint
- * uncertainty, half a frame of timing, and bounded cloth acceleration.
- * This is a plausibility check, never a measured contact position. */
+/** Extrapolate local chord toward the bounce frame for plausibility checks only. */
 function approach(
   outer: Point,
   inner: Point,
@@ -125,14 +113,12 @@ function approach(
     (maxAcceleration * duration * (duration + span / fps)) / 2
   return { center: add(inner, drift, ratio), bound }
 }
+
 function crossesObject(a: Point, b: Point, object: Point, r: number) {
-  const v = sub(b, a)
-  const k = Math.min(1, Math.max(0, dot(sub(object, a), v) / (dot(v, v) || 1)))
-  return norm(sub(object, add(a, v, k))) <= 2 * R + r
+  return closestOnSegment(object, a, b).distance <= 2 * R + r
 }
 
-/** Require a single uninterrupted cue rebound with an observed contact
- * sequence. The caller separately confirms visibility between sparse marks. */
+/** Validate a single uninterrupted cue rebound and its preceding contact sequence. */
 export function measureRail({
   marks,
   rail,
@@ -151,7 +137,7 @@ export function measureRail({
     !isVideoFps(fps) ||
     !isFrame(frame) ||
     !isFrame(strikeFrame) ||
-    !isPoint(object) ||
+    !onCloth(object) ||
     !(uncertaintyCm > 0 && uncertaintyCm <= 100) ||
     frames.length !== 4 ||
     !frames.every(isFrame)
@@ -201,7 +187,7 @@ export function measureRail({
     }
     if (f < a) continue
     const p = mark.position
-    if (!isPoint(p)) return fail('invalid')
+    if (!onCloth(p)) return fail('invalid')
     if (sides.some((s) => s !== rail && clearance(p, s) <= r)) return fail('contact')
     if (clearance(p, rail) < -r) return fail('invalid')
     if (clearance(p, rail) <= r && pocket(p, rail, r)) return fail('pocket')
@@ -240,14 +226,10 @@ export function measureRail({
   )
     return fail('contact')
 
-  // Extra observations must approach the same plane then recede. Reject
-  // reversals even when the four chosen endpoints would look plausible.
+  // Extra observations must approach then recede monotonically within bounded cloth curvature.
   let nearest = Infinity,
     farthest = -Infinity
   for (const [f, p] of trace) {
-    // For a smooth path with |a| bounded, deviation from its secant is
-    // at most |a| |t-t1| |t-t2| / 2. Outside the two marks, grow the
-    // position error by the absolute interpolation weights as well.
     if (f !== frame) {
       const [i, j, P, v] =
         f < frame ? ([a, b, A, incoming] as const) : ([c, d, C, outgoing] as const)
@@ -282,8 +264,7 @@ export function measureRail({
   }
 }
 
-/** Rebuild the observation from four saved centers. Discard cached angles
- * and any extraneous fields, including any purported model results. */
+/** Rebuild the observation from four saved centers, discarding any cached angles. */
 export function readRail(value: unknown, context: RailContext): RailReading | undefined {
   if (
     !record(value) ||
@@ -294,7 +275,7 @@ export function readRail(value: unknown, context: RailContext): RailReading | un
     !value.frames.every(isFrame) ||
     !Array.isArray(value.points) ||
     value.points.length !== 4 ||
-    !value.points.every(isPoint) ||
+    !value.points.every(onCloth) ||
     !Array.isArray(value.previous)
   )
     return

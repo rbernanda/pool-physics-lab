@@ -1,10 +1,11 @@
 import { modelVersion, type Point, type Result } from '@/physics/model'
 import type { Setup } from '@/domain/practice'
-import { withinUncertainty } from '@/features/validation/analysis'
-import { inSpeedFit, type VideoRow } from './analysis'
-import type { RailReading } from './rail'
-import { railFields, type RailComparison } from './rail-comparison'
-import { speedFields, type SpeedEvidence } from './speed'
+import { inSpeedFit, withinUncertainty } from '@/domain/measurement'
+import type { RailReading } from '@/domain/rail'
+import { railFields, type RailComparison } from '@/domain/rail-comparison'
+import { speedFields, type SpeedEvidence } from '@/domain/speed'
+import { formatCsv, type CsvCell } from '@/shared/csv'
+import type { VideoRow } from './analysis'
 
 export type VideoData = {
   source: 'synthetic_sample' | 'user_clip'
@@ -21,7 +22,7 @@ export type VideoData = {
   rows: readonly VideoRow[]
 }
 
-type Columns = Record<string, (row: VideoRow) => string | number | undefined>
+type Columns = Record<string, (row: VideoRow) => CsvCell>
 
 function comparison(side: 'model' | 'drawing', radius: number): Columns {
   return {
@@ -38,14 +39,7 @@ function comparison(side: 'model' | 'drawing', radius: number): Columns {
   }
 }
 
-function encode(value: string | number | undefined) {
-  if (typeof value === 'number' && !Number.isFinite(value)) return ''
-  return value ?? ''
-}
-
-/** One row per observed center or gap. Preserve the ordered polyline once in
- * the first row to bound file size. Fields contain only numbers, fixed codes
- * and "x y|x y" point pairs, independent of the active UI language. */
+/** One row per observed center or gap, preserving the drawn polyline once on row 0. */
 export function videoCsv({
   source,
   setup,
@@ -99,17 +93,20 @@ export function videoCsv({
     ...comparison('drawing', uncertaintyCm),
   }
   const rebound = railFields(rail, rail && railComparison)
-  const header = [
+  const headers = [
     ...Object.keys(inputs),
     'prediction_xy_m',
     ...Object.keys(columns),
     ...Object.keys(rebound),
-  ].join(',')
+  ]
   const fields = Object.values(columns)
-  const prefix = Object.values(inputs).map(encode)
-  const suffix = Object.values(rebound).map(encode)
-  const lines = rows.map((row, i) =>
-    [...prefix, i === 0 ? path : '', ...fields.map((get) => encode(get(row))), ...suffix].join(','),
-  )
-  return [header, ...lines].join('\r\n') + '\r\n'
+  const prefix = Object.values(inputs) as CsvCell[]
+  const suffix = Object.values(rebound) as CsvCell[]
+  const dataRows = rows.map((row, i): CsvCell[] => [
+    ...prefix,
+    i === 0 ? path : '',
+    ...fields.map((get) => get(row)),
+    ...suffix,
+  ])
+  return formatCsv(headers, dataRows)
 }

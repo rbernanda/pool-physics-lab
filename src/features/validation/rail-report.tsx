@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { format, railName, signed } from '@/shared/format'
-import type { RailReading } from './rail'
-import type { RailComparison } from './rail-comparison'
-import './rail.css'
+import type { RailReading } from '@/domain/rail'
+import type { RailComparison } from '@/domain/rail-comparison'
+import './rail-report.css'
 
-/** Orient the schematic with the local rail across the top. Increasing
- * table coordinate along the rail always appears to the right here. */
+/** Orient the schematic with the local rail across the top; increasing table coordinate goes right. */
 function Diagram({ reading: r }: { reading: RailReading }) {
   const { t } = useTranslation('video', { keyPrefix: 'rail' })
   const axis = r.rail === 'left' || r.rail === 'right' ? 'y' : 'x'
@@ -19,8 +18,6 @@ function Diagram({ reading: r }: { reading: RailReading }) {
       y = Math.cos(a)
     const color = entry ? '#7feefa' : '#ffd375'
     const point = (scale: number) => 132 + x * scale + ',' + (14 + y * scale)
-    // Draw the full signed direction cone, including both sides of the
-    // normal when the tangent sign is unresolved.
     const extent = ((v.high - v.angle) * Math.PI) / 180
     const edge = (offset: number) => {
       const theta = sign * a + offset
@@ -77,7 +74,7 @@ export function RailReport({
   const { t: v } = useTranslation('video')
   const locale = useLocale()
   const angle = (x: number) => format(x, 1, locale) + '°'
-  const diff = (x: number | undefined) => (x === undefined ? '—' : signed(x, 1, locale) + '°')
+  const diff = (x: number | undefined) => (x === undefined ? '–' : signed(x, 1, locale) + '°')
   const long = r.rail === 'left' || r.rail === 'right'
   function direction(d: number) {
     if (!d) return t('unresolved')
@@ -89,7 +86,7 @@ export function RailReport({
   const actual = m?.actual
   const message =
     m?.status === 'mismatch'
-      ? t('mismatch') + ' ' + (actual ? contact(actual) : '—')
+      ? t('mismatch') + ' ' + (actual ? contact(actual) : '–')
       : m?.status === 'missing'
         ? t('missing')
         : m?.status === 'direction'
@@ -154,7 +151,7 @@ export function RailReport({
             {m.instantEntry !== undefined && m.instantExit !== undefined && (
               <b>
                 {t('instant')} · {angle(m.instantEntry)} → {angle(m.instantExit)} ·{' '}
-                {m.effect === 'netral' ? t('neutral') : m.effect}
+                {m.effect === 'neutral' ? t('neutral') : m.effect}
               </b>
             )}
             <p>{t('explain')}</p>

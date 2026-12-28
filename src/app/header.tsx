@@ -1,13 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Globe,
-  Target,
-  SlidersHorizontal,
-  ChartNoAxesColumn,
-  CircleHelp,
-  X,
-} from 'lucide-react'
+import { Globe, Target, SlidersHorizontal, ChartNoAxesColumn, CircleHelp, X } from 'lucide-react'
 import { initial } from '@/domain/scenarios'
 import { useLab, changeLayout, closeDebug, selectDrill } from '@/state/lab-store'
 import { useLocale, setLocale } from '@/shared/i18n'
@@ -49,43 +42,49 @@ export function Header() {
   const locale = useLocale()
   const drill = useLab((s) => s.drill)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [progress, setProgress] = useState(false)
+  const [modal, setModal] = useState<'progress' | 'help'>()
   const [session, setSession] = useState(0)
-  function open(stats: boolean) {
+
+  function open(kind: 'progress' | 'help') {
     setSession((s) => s + 1)
-    setProgress(stats)
+    setModal(kind)
     dialog.current?.showModal()
   }
+
   return (
     <header>
       <div className="bar">
         <Logo />
-        <nav>
+        <nav aria-label={t('nav')}>
           <button
+            type="button"
             className={!drill ? 'active' : ''}
+            aria-current={!drill ? 'page' : undefined}
             onClick={() => {
               if (drill) changeLayout(initial)
               else closeDebug()
             }}
           >
-            <Target />
+            <Target aria-hidden="true" />
             {t('predict')}
           </button>
           <button
+            type="button"
             className={drill ? 'active' : ''}
+            aria-current={drill ? 'page' : undefined}
             onClick={() => {
               if (!drill) selectDrill('cut')
               else closeDebug()
             }}
           >
-            <SlidersHorizontal />
+            <SlidersHorizontal aria-hidden="true" />
             {t('practice')}
           </button>
           <ShareShot />
         </nav>
         <div className="actions">
-          <button aria-label={t('progress')} onClick={() => open(true)}>
-            <ChartNoAxesColumn />
+          <button type="button" aria-label={t('progress')} onClick={() => open('progress')}>
+            <ChartNoAxesColumn aria-hidden="true" />
             <span>{t('progress')}</span>
           </button>
           <label className="language">
@@ -104,22 +103,32 @@ export function Header() {
               </option>
             </select>
           </label>
-          <button aria-label={t('help')} onClick={() => open(false)}>
-            <CircleHelp />
+          <button type="button" aria-label={t('help')} onClick={() => open('help')}>
+            <CircleHelp aria-hidden="true" />
           </button>
         </div>
       </div>
       <dialog
         ref={dialog}
+        onClose={() => setModal(undefined)}
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close()
         }}
       >
         <article>
-          <button aria-label={t('close')} className="close" onClick={() => dialog.current?.close()}>
-            <X />
+          <button
+            type="button"
+            aria-label={t('close')}
+            className="close"
+            onClick={() => dialog.current?.close()}
+          >
+            <X aria-hidden="true" />
           </button>
-          {progress ? <ProgressDialog key={session} /> : <HelpDialog />}
+          {modal === 'progress' ? (
+            <ProgressDialog key={session} />
+          ) : modal === 'help' ? (
+            <HelpDialog />
+          ) : null}
         </article>
       </dialog>
     </header>

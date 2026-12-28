@@ -12,7 +12,8 @@ const outgoing = '#bdf75d'
 
 function explain(event: Contact, guided: boolean, locale: Locale) {
   const { kind, id, normal, before, after } = event
-  if (kind === 'pocket') return i18n.t(id === 'cue' ? 'playback:scratch' : 'playback:pot', { lng: locale })
+  if (kind === 'pocket')
+    return i18n.t(id === 'cue' ? 'playback:scratch' : 'playback:pot', { lng: locale })
   if (kind === 'rail') {
     const effect = railEffect(before[id], normal)
     const v = after[id].v
@@ -80,7 +81,7 @@ export function Inspector({ event, guided }: { event: Contact; guided: boolean }
   const rows = [
     [
       t('heading'),
-      (v: typeof a) => (norm(v.v) < 0.0001 ? '—' : format(heading(v.v), 1, locale) + '°'),
+      (v: typeof a) => (norm(v.v) < 0.0001 ? '–' : format(heading(v.v), 1, locale) + '°'),
     ],
     [t('speed'), (v: typeof a) => format(norm(v.v), 2, locale)],
     [t('roll'), (v: typeof a) => signed(forwardSpin(v.w, norm(v.v) ? v.v : a.v), 1, locale)],
@@ -110,7 +111,7 @@ export function Inspector({ event, guided }: { event: Contact; guided: boolean }
             <tr key={label}>
               <td>{label}</td>
               <td>{value(a)}</td>
-              <td>{b.gone ? '—' : value(b)}</td>
+              <td>{b.gone ? '–' : value(b)}</td>
             </tr>
           ))}
         </tbody>

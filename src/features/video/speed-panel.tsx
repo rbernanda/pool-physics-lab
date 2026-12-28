@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Gauge, Undo2 } from 'lucide-react'
 import { useLocale } from '@/shared/i18n'
 import { format } from '@/shared/format'
-import { measureSpeed, speedEvidence, type SpeedEvidence, type SpeedInput } from './speed'
+import { measureSpeed, speedEvidence, type SpeedEvidence, type SpeedInput } from '@/domain/speed'
 import type { Transport } from './transport'
 
 export type AppliedSpeed = { speed: number; evidence: SpeedEvidence }
@@ -71,6 +71,7 @@ export function SpeedPanel({
   const evidence = speedEvidence(input, check)
   const jump = (f: number) => (
     <button
+      type="button"
       aria-label={t('jump') + ' ' + f}
       onClick={() => {
         player.seek(f)
@@ -84,7 +85,7 @@ export function SpeedPanel({
   return (
     <details className="clip-speed">
       <summary>
-        <Gauge size={18} />
+        <Gauge size={18} aria-hidden="true" />
         {v('speed')}
         <b>
           {applied ? t('source') : t('manual')} · {n(applied?.speed ?? setup.speed)} m/s
@@ -153,8 +154,8 @@ export function SpeedPanel({
             <p>
               {v('originalSpeed')} · {n(setup.speed)} m/s. {t('applied')}
             </p>
-            <button className="clip-alt" onClick={() => change()}>
-              <Undo2 />
+            <button type="button" className="clip-alt" onClick={() => change()}>
+              <Undo2 aria-hidden="true" />
               {t('restore')}
             </button>
           </>
@@ -164,6 +165,7 @@ export function SpeedPanel({
               {firstContactFrame === undefined ? (
                 <>
                   <button
+                    type="button"
                     disabled={!canMark}
                     onClick={() => select({ ...interval, firstContactFrame: frame })}
                   >
@@ -176,7 +178,9 @@ export function SpeedPanel({
                   <span>
                     {v('firstContactFrame')} · F {firstContactFrame}
                   </span>
-                  <button onClick={() => select({ endFrame })}>{t('clear')}</button>
+                  <button type="button" onClick={() => select({ endFrame })}>
+                    {t('clear')}
+                  </button>
                 </>
               )}
             </div>
@@ -192,6 +196,7 @@ export function SpeedPanel({
                   {t('confirm')}
                 </label>
                 <button
+                  type="button"
                   className="primary"
                   disabled={confirmed !== input || player.playing || player.seeking}
                   onClick={() => {

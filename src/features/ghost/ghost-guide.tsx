@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { CircleDashed } from 'lucide-react'
 import { useLab, toggleGuide } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
@@ -8,8 +9,8 @@ import './guide.css'
 export function GhostToggle() {
   const enabled = useLab((s) => !!s.guide)
   return (
-    <button className="ghost-toggle" aria-pressed={enabled} onClick={toggleGuide}>
-      <CircleDashed />
+    <button type="button" className="ghost-toggle" aria-pressed={enabled} onClick={toggleGuide}>
+      <CircleDashed aria-hidden="true" />
       Ghost Ball
     </button>
   )
@@ -18,7 +19,7 @@ export function GhostToggle() {
 export function GhostGuide() {
   const { t } = useTranslation('ghost')
   const locale = useLocale()
-  const { guide, revealed } = useLab()
+  const { guide, revealed } = useLab(useShallow((s) => ({ guide: s.guide, revealed: s.revealed })))
   if (!guide) return null
   const hit = guide.contact
   if (!hit)

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { RailCount } from '@/domain/scenarios'
+import './prediction.css'
 
 export function RailPicker({
   value,
@@ -13,6 +14,7 @@ export function RailPicker({
     <div className="rail-picker" role="group" aria-label={t('mode')}>
       {([2, 3] as const).map((n) => (
         <button
+          type="button"
           key={n}
           aria-pressed={n === value}
           onClick={() => {

@@ -26,7 +26,7 @@
   "follow": "Friction with the cloth lets the remaining topspin carry the cue ball forward.",
   "railRebound": "{{effect}} spin. The ball rebounds at {{rebound}}° from the rail normal.",
   "railEffects": {
-    "netral": "Neutral",
+    "neutral": "Neutral",
     "running": "Running",
     "reverse": "Reverse"
   },

@@ -1,8 +1,7 @@
 import { cloth } from '@/physics/forces'
 import { defaults, launch, maxTip, norm, vec } from '@/physics/model'
-import type { Setup } from '@/domain/practice'
-import { withinUncertainty } from '@/features/validation/analysis'
-import { isVideoFps } from './frames'
+import type { Setup } from './practice'
+import { isVideoFps, withinUncertainty } from './measurement'
 
 export const maxSpeedSeconds = 0.25
 export type SpeedMath = {
@@ -13,10 +12,7 @@ export type SpeedMath = {
   launch?: number
 }
 
-/** Before contact, planar-1 is rotationally symmetric. Solve along +Y with the
- * same drift then cloth impulse as simulate(), including any partial last step.
- * At fixed tip the slip at launch scales with speed, so distance is monotone
- * through both the sliding and rolling regimes within the practice limits. */
+/** Invert cloth drag along +Y with the same drift-kick integration as simulate(). */
 function invert(distanceM: number, duration: number, { slide, tip }: Setup) {
   const model = { ...defaults, slide }
   function travel(speed: number) {
@@ -40,7 +36,7 @@ function invert(distanceM: number, duration: number, { slide, tip }: Setup) {
   if (Math.abs(distanceM - maxDistance) <= roundoff) return high
   if (distanceM < minDistance || distanceM > maxDistance) return
 
-  // Fixed work, with a final bracket narrower than 3e-13 m/s.
+  // 44 bisections narrow the speed bracket below 3e-13 m/s.
   for (let i = 0; i < 44; i++) {
     const mid = (low + high) / 2
     if (travel(mid) < distanceM) low = mid
@@ -49,9 +45,7 @@ function invert(distanceM: number, duration: number, { slide, tip }: Setup) {
   return (low + high) / 2
 }
 
-/** Each range varies just one uncertainty source for average speed in m/s.
- * Two centers contribute two radii, two frame picks contribute half a frame
- * each. The optional launch is a conditional model estimate, in m/s. */
+/** Position and timing uncertainty bounds for average speed, plus optional model launch fit. */
 export function speedMath(
   distanceM: number,
   frameCount: number,

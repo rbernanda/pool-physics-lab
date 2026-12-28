@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
 import { W, sub, vec, type Result } from '@/physics/model'
 import { freeStart, practice } from '@/domain/practice'
-import { protocolSetup } from '@/features/validation/protocols'
+import { protocolSetup } from '@/domain/protocols'
 import { videoCenter } from '@/features/video/analysis'
-import { measureRail, type RailReading } from '@/features/video/rail'
-import { compareRail, railFields } from '@/features/video/rail-comparison'
+import { measureRail, type RailReading } from '@/domain/rail'
+import { compareRail, railFields } from '@/domain/rail-comparison'
 
 const fps = 60
 const left = protocolSetup('left')
@@ -63,7 +63,7 @@ it('compares like-duration chords and reports the separate instantaneous angles 
     expect(result.exit! - result.instantExit!).toBeGreaterThan(1)
     return result
   })
-  expect(results.map((result) => result.effect)).toEqual(['running', 'netral', 'reverse'])
+  expect(results.map((result) => result.effect)).toEqual(['running', 'neutral', 'reverse'])
   expect(results[0].exit!).toBeGreaterThan(results[1].exit!)
   expect(results[1].exit!).toBeGreaterThan(results[2].exit!)
 })

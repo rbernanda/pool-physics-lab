@@ -9,7 +9,7 @@ import {
   speedEvidence,
   speedFields,
   type SpeedInput,
-} from '@/features/video/speed'
+} from '@/domain/speed'
 const setup = straight('stop')
 const strikeFrame = 15,
   fps = 30

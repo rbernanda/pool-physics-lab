@@ -3,7 +3,7 @@ import { vec } from '@/physics/model'
 import { clock } from '@/domain/playback'
 import { freeStart, practice, straight } from '@/domain/practice'
 import { initial } from '@/domain/scenarios'
-import { shotLink } from '@/features/sharing/sharing'
+import { shotLink } from '@/domain/sharing'
 import {
   adjustZone,
   changeLayout,

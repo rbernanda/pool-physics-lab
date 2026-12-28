@@ -4,7 +4,7 @@ import { railEffect } from '@/physics/forces'
 import { incidence } from '@/physics/kinematics'
 import { R, W, dot, norm, sub, unit, vec } from '@/physics/model'
 import { legal, opposite, practice } from '@/domain/practice'
-import { protocolSetup } from '@/features/validation/protocols'
+import { protocolSetup } from '@/domain/protocols'
 import { protocols } from '@/features/validation/types'
 
 it.each(protocols)('provides a legal repeatable %s validation shot through rest', (id) => {
@@ -67,7 +67,7 @@ it('compares a single right-rail rebound with identical linear entry and opposit
   expect(a.before.cue.w.z).toBe(-b.before.cue.w.z)
   expect(rebounds.map((e) => railEffect(e.before.cue, e.normal))).toEqual([
     'running',
-    'netral',
+    'neutral',
     'reverse',
   ])
   const [running, neutral, reverse] = rebounds.map((e) => incidence(e.after.cue.v, e.normal)!)

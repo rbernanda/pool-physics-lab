@@ -1,7 +1,7 @@
 import { it, expect, vi, afterEach } from 'vitest'
 import { sample, clock, lessonEnd } from '@/domain/playback'
 import { guided, initial, contacts } from '@/domain/scenarios'
-import { grade } from '@/features/prediction/scoring'
+import { grade } from '@/domain/scoring'
 import {
   useLab,
   changeLayout,

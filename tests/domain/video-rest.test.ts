@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { L, W, vec } from '@/physics/model'
-import { checkRest, checkWindow, type RestFrame } from '@/features/validation/video-rest'
+import { checkRest, checkWindow, type RestFrame } from '@/domain/video-rest'
 import type { Mark } from '@/features/video/analysis'
 
 const frame = (frame: number, x = 0.5, y = 1): RestFrame => ({ frame, position: vec(x, y) })

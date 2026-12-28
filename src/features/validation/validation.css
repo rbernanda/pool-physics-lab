@@ -149,10 +149,10 @@
   min-width: 0;
   min-height: 44px;
   padding: 0 10px;
-  border: 1px solid #3b424a;
-  border-radius: 9px;
-  background: #101215;
-  color: #f7f7f8;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
   font-size: 15px;
   margin-top: 5px;
   text-overflow: ellipsis;
@@ -211,8 +211,8 @@
 }
 .trial-actions button:not(.primary),
 .contact-id button {
-  background: #25292f;
-  border: 1px solid #3b4047;
+  background: var(--surface-control);
+  border: 1px solid var(--border-control);
   padding: 0 12px;
 }
 .trial-actions .primary {
@@ -227,7 +227,7 @@
 }
 .trial-contact {
   min-width: 0;
-  border: 1px solid #3b4047;
+  border: 1px solid var(--border-control);
   border-radius: 14px;
   padding: 12px;
   margin: 0;

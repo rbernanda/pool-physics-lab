@@ -1,6 +1,6 @@
 import { L, W, type Result } from '@/physics/model'
 import { railEffect } from '@/physics/forces'
-import { contacts, validate, targetSide, type Layout, type ValidationError } from '@/domain/scenarios'
+import { contacts, validate, targetSide, type Layout, type ValidationError } from './scenarios'
 import { i18n, type Locale } from '@/shared/i18n'
 import { diamondUnit, format, railName, spinName } from '@/shared/format'
 
@@ -66,7 +66,7 @@ export function grade(r: Result, l: Layout, guess: number, locale: Locale = 'id'
   const distance = format(Math.abs(delta), 2, locale)
   const exact = Math.abs(delta) < 0.005
   const reason =
-    effect === 'netral'
+    effect === 'neutral'
       ? i18n.t('prediction:reason2Neutral', { lng: locale })
       : i18n.t(effect === 'running' ? 'prediction:reason2Running' : 'prediction:reason2Reverse', {
           lng: locale,

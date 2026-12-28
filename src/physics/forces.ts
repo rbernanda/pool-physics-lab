@@ -49,7 +49,7 @@ export function hitRail(b: Ball, n: Point, m: Model) {
 }
 export function railEffect(b: Ball, n: Point) {
   const along = dot(b.v, perp(n))
-  if (Math.abs(along) < neutralSpeed || Math.abs(R * b.w.z) < neutralSpeed) return 'netral'
+  if (Math.abs(along) < neutralSpeed || Math.abs(R * b.w.z) < neutralSpeed) return 'neutral'
   return along * b.w.z > 0 ? 'running' : 'reverse'
 }
 /** Normal points from cue to object. Both tangential torques have the same sign. */

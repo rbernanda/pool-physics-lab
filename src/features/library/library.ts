@@ -2,6 +2,8 @@ import { modelVersion } from '@/physics/model'
 import type { Setup } from '@/domain/practice'
 import type { Zone } from '@/domain/zone'
 import { readInputs, record, type FreeInputs } from '@/domain/inputs'
+import { createId } from '@/shared/id'
+import { createVersionedStore, type VersionedCollection } from '@/shared/storage'
 
 export type SavedShot = FreeInputs & {
   id: string
@@ -9,18 +11,10 @@ export type SavedShot = FreeInputs & {
   modelVersion: string
 }
 
-export type Library = {
-  entries: SavedShot[]
-  temporary: boolean
-  skipped: number
-  unsupported: boolean
-}
+export type Library = VersionedCollection<SavedShot>
 
 export const nameLimit = 60
 const storageKey = 'pool-physics-lab:library:v1'
-
-// Survive dialog remounts even if reads work but writes fail (e.g. storage quota).
-let session: Library | undefined
 
 function readShot(value: unknown): SavedShot | undefined {
   if (!record(value)) return
@@ -32,59 +26,20 @@ function readShot(value: unknown): SavedShot | undefined {
   if (inputs) return { id, name: name.trim(), modelVersion, ...inputs }
 }
 
-function readStorage(): Library {
-  const empty: Library = { entries: [], skipped: 0, temporary: false, unsupported: false }
-  let raw: string | null
-  try {
-    raw = localStorage.getItem(storageKey)
-  } catch {
-    return { ...empty, temporary: true }
-  }
-  if (raw === null) return empty
-  const unsupported = { ...empty, temporary: true, unsupported: true }
-  let data: unknown
-  try {
-    data = JSON.parse(raw)
-  } catch {
-    return unsupported
-  }
-  if (!record(data) || data.schemaVersion !== 1 || !Array.isArray(data.entries)) return unsupported
-  const seen = new Set<string>()
-  const entries: SavedShot[] = []
-  for (const row of data.entries) {
-    const shot = readShot(row)
-    if (!shot || seen.has(shot.id)) continue
-    seen.add(shot.id)
-    entries.push(shot)
-  }
-  return { ...empty, entries, skipped: data.entries.length - entries.length }
-}
+const store = createVersionedStore<SavedShot>({
+  storageKey,
+  schemaVersion: 1,
+  parseEntry: readShot,
+  entryId: (shot) => shot.id,
+})
 
 export function loadLibrary(): Library {
-  return session ?? readStorage()
-}
-
-function update(lib: Library, entries: SavedShot[]): Library {
-  // Check again in case another tab upgraded the schema while the dialog was open.
-  const current = lib.temporary ? lib : readStorage()
-  // A valid list may also have been edited in another tab. Keep both versions
-  // available rather than silently overwriting those newer edits.
-  if (!current.temporary && JSON.stringify(current.entries) === JSON.stringify(lib.entries)) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: 1, entries }))
-      return { ...lib, entries, skipped: 0 }
-    } catch {
-      // Keep the full edited list in memory, including deletions.
-    }
-  }
-  session = { ...lib, entries, temporary: true, unsupported: current.unsupported }
-  return session
+  return store.load()
 }
 
 function insert(lib: Library, draft: Omit<SavedShot, 'id'>): Library {
-  const id = globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
-  const shot = readShot({ ...draft, id })
-  return shot ? update(lib, [shot, ...lib.entries]) : lib
+  const shot = readShot({ ...draft, id: createId() })
+  return shot ? store.commit(lib, [shot, ...lib.entries]) : lib
 }
 
 export function saveShot(
@@ -102,7 +57,7 @@ export function renameShot(lib: Library, id: string, name: string): Library {
   if (!shot) return lib
   const updated = readShot({ ...shot, name })
   if (!updated || updated.name === shot.name) return lib
-  return update(
+  return store.commit(
     lib,
     lib.entries.map((entry) => (entry === shot ? updated : entry)),
   )
@@ -115,5 +70,5 @@ export function duplicateShot(lib: Library, id: string, localizedName: string): 
 
 export function deleteShot(lib: Library, id: string): Library {
   const entries = lib.entries.filter((shot) => shot.id !== id)
-  return entries.length === lib.entries.length ? lib : update(lib, entries)
+  return entries.length === lib.entries.length ? lib : store.commit(lib, entries)
 }

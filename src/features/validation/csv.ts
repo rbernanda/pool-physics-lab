@@ -1,7 +1,8 @@
 import { modelVersion, type Result } from '@/physics/model'
 import { practice } from '@/domain/practice'
-import { compareRail, railFields, type RailComparison } from '@/features/video/rail-comparison'
-import { speedFields } from '@/features/video/speed'
+import { compareRail, railFields, type RailComparison } from '@/domain/rail-comparison'
+import { speedFields } from '@/domain/speed'
+import { formatCsv, type CsvCell } from '@/shared/csv'
 import {
   compareReadings,
   predictions,
@@ -12,7 +13,7 @@ import {
 } from './analysis'
 import type { Observations, Trial } from './types'
 
-type Cell = string | number | undefined
+type Cell = CsvCell
 type Forecast = { status?: Result['status']; predicted: Observations; rail?: RailComparison }
 type Row = {
   trial: Trial
@@ -95,18 +96,7 @@ const columns: Columns = {
   ...restFrame(2),
 }
 
-function encode(value: Cell): string {
-  if (value === undefined) return ''
-  if (typeof value === 'number') return String(value)
-  // Quotes alone do not prevent spreadsheet programs from evaluating a cell.
-  // Escape formula-like text without altering signed numeric measurements.
-  const unsafe = /^[\t\r\n]|^[\s\p{C}]*[=+@\-＝＋＠－]/u.test(value)
-  const text = unsafe ? "'" + value : value
-  return /[",;\t\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text
-}
-
-/** Simulate each current setup once. Compute each rail comparison while
- * its shot is available, retaining only the readings and no frame history. */
+/** Simulate each current setup once, retaining only predicted readings and rail comparisons. */
 function forecasts(trials: Trial[]) {
   const groups = new Map<string, Trial[]>()
   for (const trial of trials) {
@@ -133,15 +123,16 @@ function forecasts(trials: Trial[]) {
 export function trialsCsv(trials: Trial[]): string {
   const cache = forecasts(trials)
   const evidenceKeys = [...Object.keys(speedFields()), ...Object.keys(railFields())]
-  const lines = [[...Object.keys(columns), ...evidenceKeys].join(',')]
+  const headers = [...Object.keys(columns), ...evidenceKeys]
   const getters = Object.values(columns)
+  const rows: Cell[][] = []
   for (const trial of trials) {
     const forecast: Forecast = cache.get(trial) ?? { predicted: { contacts: [] } }
     const evidence = {
       ...speedFields(trial.video?.speed),
       ...railFields(trial.video?.rail, forecast.rail),
     }
-    const evidenceCells = evidenceKeys.map((key) => encode(evidence[key]))
+    const evidenceCells = evidenceKeys.map((key) => evidence[key])
     for (const error of compareReadings(trial, forecast.predicted)) {
       const row = {
         trial,
@@ -150,8 +141,8 @@ export function trialsCsv(trials: Trial[]): string {
         predicted: reading(forecast.predicted, error.marker),
         error,
       }
-      lines.push([...getters.map((get) => encode(get(row))), ...evidenceCells].join(','))
+      rows.push([...getters.map((get) => get(row)), ...evidenceCells])
     }
   }
-  return lines.join('\r\n') + '\r\n'
+  return formatCsv(headers, rows)
 }

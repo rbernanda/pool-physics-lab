@@ -3,7 +3,7 @@ import { R, W, L, vec, ball, norm, sub, energy, launch } from '@/physics/model'
 import { simulate } from '@/physics/simulate'
 import { contacts, initial, positions, guidedModel, guided, validate } from '@/domain/scenarios'
 import { format, signed } from '@/shared/format'
-import { grade, question } from '@/features/prediction/scoring'
+import { grade, question } from '@/domain/scoring'
 it('reproduces the ideal no-loss regression, independent of gameplay tuning', () => {
   const p = positions(initial)
   const ideal = simulate(ball(p.cue, vec(0, 3)), ball(p.object), {

@@ -4,7 +4,7 @@ import type { RailCount } from '@/domain/scenarios'
 import { useLab } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
 import { format, signed } from '@/shared/format'
-import { summarize, attemptsFor } from './progress'
+import { summarize, attemptsFor } from '@/domain/progress'
 import { RailPicker } from './rail-picker'
 
 export function ProgressDialog() {
@@ -38,8 +38,8 @@ export function ProgressDialog() {
               <tr key={type}>
                 <td>{t(type)}</td>
                 <td>{count}</td>
-                <td>{count ? format(mae, 2, locale) : '—'}</td>
-                <td>{count ? signed(bias, 2, locale) : '—'}</td>
+                <td>{count ? format(mae, 2, locale) : '–'}</td>
+                <td>{count ? signed(bias, 2, locale) : '–'}</td>
               </tr>
             )
           })}

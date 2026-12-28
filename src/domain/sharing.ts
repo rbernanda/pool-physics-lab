@@ -1,6 +1,6 @@
-import { readInputs, type FreeInputs } from '@/domain/inputs'
 import { modelVersion } from '@/physics/model'
-import { pairs, threeRailPairs, type Layout } from '@/domain/scenarios'
+import { readInputs, type FreeInputs } from './inputs'
+import { pairs, threeRailPairs, type Layout } from './scenarios'
 
 export type SharedShot = ({ kind: 'free' } & FreeInputs) | { kind: 'guided'; layout: Layout }
 type LinkResult =

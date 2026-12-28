@@ -1,5 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { attemptsFor, loadAttempts, recordAttempt, summarize, type Attempt } from '@/features/prediction/progress'
+import {
+  attemptsFor,
+  loadAttempts,
+  recordAttempt,
+  summarize,
+  type Attempt,
+} from '@/domain/progress'
 
 const shot: Attempt = {
   id: 'challenge-1',

@@ -1,45 +1,42 @@
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { CheckCircle2, Crosshair, Move, Target } from 'lucide-react'
-import { W, add, vec, type Point, type Result } from '@/physics/model'
+import { W, add, type Result } from '@/physics/model'
 import { i18n, useLocale, type Locale } from '@/shared/i18n'
 import { diamondUnit, format } from '@/shared/format'
+import { arrowSteps } from '@/shared/keyboard'
 import { useLab, toggleZone, placeZone, adjustZone } from '@/state/lab-store'
 import { evaluateZone, type Zone } from '@/domain/zone'
-
-const steps: Record<string, Point> = {
-  ArrowRight: vec(1, 0),
-  ArrowLeft: vec(-1, 0),
-  ArrowUp: vec(0, 1),
-  ArrowDown: vec(0, -1),
-}
+import './zone.css'
 
 export function ZoneControls() {
   const { t } = useTranslation('zone')
   const locale = useLocale()
-  const { zone, placing } = useLab()
+  const { zone, placing } = useLab(useShallow((s) => ({ zone: s.zone, placing: s.placing })))
   return (
     <div className="zone-picker">
       <div className="spread">
-        <button role="switch" aria-checked={!!zone} onClick={toggleZone}>
-          <Target />
+        <button type="button" role="switch" aria-checked={!!zone} onClick={toggleZone}>
+          <Target aria-hidden="true" />
           {t('title')}
           <i aria-hidden="true" />
         </button>
         {zone && (
           <button
+            type="button"
             className="move-target"
             aria-pressed={placing}
             aria-describedby="zone-key"
             onClick={() => placeZone(!placing)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') placeZone(false)
-              if (steps[e.key]) {
+              if (arrowSteps[e.key]) {
                 e.preventDefault()
-                adjustZone(add(zone.center, steps[e.key], e.shiftKey ? 0.001 : 0.01))
+                adjustZone(add(zone.center, arrowSteps[e.key], e.shiftKey ? 0.001 : 0.01))
               }
             }}
           >
-            <Move />
+            <Move aria-hidden="true" />
             {placing ? t('cancel') : t('move')}
           </button>
         )}
@@ -50,6 +47,7 @@ export function ZoneControls() {
             <span>{t('radius')}</span>
             {[8, 16, 24].map((cm) => (
               <button
+                type="button"
                 key={cm}
                 aria-pressed={zone.radius === cm / 100}
                 onClick={() => adjustZone(zone.center, cm / 100)}
@@ -97,7 +95,7 @@ export function ZoneFeedback({
     <section className={'zone-result ' + (success ? 'hit' : '')}>
       <div className="spread">
         <b>
-          {success ? <CheckCircle2 /> : <Crosshair />}
+          {success ? <CheckCircle2 aria-hidden="true" /> : <Crosshair aria-hidden="true" />}
           {t(status)}
         </b>
         <span>

@@ -1,8 +1,15 @@
 import { it, expect, vi, afterEach } from 'vitest'
-import { threeRailPairs, contacts, guided, initial, validate, type Layout } from '@/domain/scenarios'
+import {
+  threeRailPairs,
+  contacts,
+  guided,
+  initial,
+  validate,
+  type Layout,
+} from '@/domain/scenarios'
 import { L, W } from '@/physics/model'
 import { flip } from '@/shared/format'
-import { grade, question } from '@/features/prediction/scoring'
+import { grade, question } from '@/domain/scoring'
 import { lessonEnd } from '@/domain/playback'
 import {
   useLab,
@@ -14,7 +21,7 @@ import {
   compare,
   setGuess,
 } from '@/state/lab-store'
-import { attemptsFor } from '@/features/prediction/progress'
+import { attemptsFor } from '@/domain/progress'
 const multi: Layout = { ...initial, railCount: 3 }
 it.each(threeRailPairs.map((_, index) => index))(
   'validates the full third-rail route and both mirrored spins for layout %i',

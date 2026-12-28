@@ -3,7 +3,7 @@ import { ball, defaults, launch, norm, sub, vec } from '@/physics/model'
 import { simulate } from '@/physics/simulate'
 import { straight } from '@/domain/practice'
 import { frameRates, nominal } from '@/features/video/frames'
-import { maxSpeedSeconds, speedMath } from '@/features/video/speed-math'
+import { maxSpeedSeconds, speedMath } from '@/domain/speed-math'
 
 const setup = straight('stop')
 const { gravity: g, step: h, rolling } = defaults

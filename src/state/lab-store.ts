@@ -23,9 +23,9 @@ import {
 } from '@/domain/practice'
 import { moveZone, zoneFor, type Zone } from '@/domain/zone'
 import { flip } from '@/shared/format'
-import { grade } from '@/features/prediction/scoring'
-import { loadAttempts, recordAttempt, type Attempt } from '@/features/prediction/progress'
-import { readShotLink } from '@/features/sharing/sharing'
+import { grade } from '@/domain/scoring'
+import { loadAttempts, recordAttempt, type Attempt } from '@/domain/progress'
+import { readShotLink } from '@/domain/sharing'
 
 export type { Drill }
 type Phase = 'ready' | 'playing' | 'paused' | 'done'
@@ -220,7 +220,7 @@ function start(shot: Result, fresh: boolean) {
     linkNotice: undefined,
     guide: guide && guide.shot !== shot ? guideFor(shot) : guide,
   })
-  if (fresh && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish()
+  if (fresh && globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) finish()
 }
 export function play() {
   const { shot, setup, phase, error, debug } = get()

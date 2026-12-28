@@ -1,13 +1,12 @@
 import { modelVersion } from '@/physics/model'
 import type { Setup } from '@/domain/practice'
-import { sameSetup } from '@/features/validation/analysis'
+import { isClipId, sameSetup } from '@/domain/measurement'
+import { protocols, protocolSetup, type Sample } from '@/domain/protocols'
+import type { RailReading } from '@/domain/rail'
+import type { SpeedEvidence } from '@/domain/speed'
+import type { RestWindow } from '@/domain/video-rest'
 import { readTrial } from '@/features/validation/journal'
-import { protocolSetup } from '@/features/validation/protocols'
-import { protocols, type Sample, type Trial } from '@/features/validation/types'
-import type { RestWindow } from '@/features/validation/video-rest'
-import type { RailReading } from './rail'
-import type { SpeedEvidence } from './speed'
-import { isClipId } from './clip-id'
+import type { Trial } from '@/features/validation/types'
 
 export type Plan = {
   purpose: 'analysis' | Sample

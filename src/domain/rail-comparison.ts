@@ -1,7 +1,7 @@
 import { railEffect } from '@/physics/forces'
 import { defaults, dot, sub, type Point, type Rail, type Result } from '@/physics/model'
 import { incidence } from '@/physics/kinematics'
-import { videoCenter } from './analysis'
+import { videoCenter } from './measurement'
 import type { AngleReading, RailReading } from './rail'
 
 export type RailComparison = {
@@ -23,8 +23,7 @@ function opposite(reading: AngleReading, chord: Point, normal: Point) {
   return reading.direction * along < -defaults.epsilon
 }
 
-/** Match the complete cue sequence up to this contact. Never search ahead
- * for a more convenient rail after an earlier disagreement. */
+/** Match the complete cue sequence up to this contact without skipping disagreements. */
 export function compareRail(reading: RailReading, shot: Result, fps: number): RailComparison {
   const cue = shot.events.filter((e) => e.kind === 'ball' || e.id === 'cue')
   const index = reading.previous.length
@@ -45,8 +44,7 @@ export function compareRail(reading: RailReading, shot: Result, fps: number): Ra
     instantEntry: incidence(before.cue.v, normal) ?? undefined,
     instantExit: incidence(after.cue.v, normal) ?? undefined,
   } as const
-  // Compare finite displacements at the same offsets from the exact solver
-  // contact. Cloth friction can turn the outgoing path during this interval.
+  // Sample finite displacements at matching offsets around the exact solver contact.
   const times = reading.frames.map((frame) => time + (frame - reading.frame) / fps)
   const [a, b, c, d] = times
   const unavailable = { ...event, status: 'window' } as const
@@ -85,8 +83,7 @@ export function compareRail(reading: RailReading, shot: Result, fps: number): Ra
   }
 }
 
-/** Keep all four observed centers, including the sign of travel along the
- * cushion. Only a comparable pair supplies model chords and signed errors. */
+/** Export all four observed centers and, when comparable, matched model chords and deltas. */
 export function railFields(
   reading?: RailReading,
   comparison?: RailComparison,

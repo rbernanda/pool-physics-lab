@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { modelVersion, vec } from '@/physics/model'
 import { freeStart, practice, straight } from '@/domain/practice'
 import { initial, guided } from '@/domain/scenarios'
-import { readShotLink, shotLink, type SharedShot } from '@/features/sharing/sharing'
+import { readShotLink, shotLink, type SharedShot } from '@/domain/sharing'
 import { zoneFor } from '@/domain/zone'
 
 const base = 'https://example.com/pool/'

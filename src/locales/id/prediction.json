@@ -34,7 +34,7 @@
   "errors": {
     "unfinished": "Simulasi belum tuntas.",
     "miss": "Bola putih tidak mengenai bola sasaran.",
-    "scratch": "Scratch — bola putih masuk lubang.",
+    "scratch": "Scratch: bola putih masuk lubang.",
     "wrongPocket": "Bola sasaran tidak masuk lubang tujuan.",
     "shortOfThird": "Bola berhenti sebelum rail ketiga.",
     "stopped": "Bola berhenti sebelum rail kedua.",
@@ -49,7 +49,7 @@
   "closer": "lebih dekat ke",
   "farther": "lebih jauh dari",
   "effects": {
-    "netral": "netral",
+    "neutral": "netral",
     "running": "running",
     "reverse": "reverse"
   },

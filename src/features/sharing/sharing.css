@@ -6,7 +6,7 @@ nav .share-trigger {
   position: relative;
   border-radius: 10px;
   height: 44px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-control);
   color: #dce0e6;
 }
 .share-dialog {
@@ -21,7 +21,7 @@ nav .share-trigger {
   line-height: 1.55;
 }
 .share-dialog .link-scope {
-  color: #ffcf77;
+  color: var(--status-warn);
   margin-bottom: 0;
 }
 .share-dialog label {
@@ -30,12 +30,12 @@ nav .share-trigger {
   font-weight: 700;
 }
 .share-dialog textarea {
-  font: 13px/1.55 monospace;
+  font: 13px / 1.55 monospace;
   width: 100%;
   padding: 10px 12px;
-  background: #101215;
+  background: var(--bg);
   border-radius: 10px;
-  border: 1px solid #454c55;
+  border: 1px solid var(--border-control);
   resize: vertical;
   field-sizing: content;
   min-height: 76px;
@@ -43,9 +43,6 @@ nav .share-trigger {
   word-break: break-all;
   color: #e0e6ed;
   margin-bottom: 10px;
-}
-.share-dialog textarea:focus-visible {
-  outline: 2px solid var(--green);
 }
 .share-dialog .primary {
   min-height: 48px;
@@ -62,10 +59,10 @@ nav .share-trigger {
   width: min(92%, 640px);
   margin: 12px auto;
   gap: 10px;
-  border: 1px solid #bdf75d40;
+  border: 1px solid #7ea844;
   background: #1b231a;
   color: var(--green);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-size: 14px;
   padding: 0 4px 0 14px;
 }
@@ -77,11 +74,11 @@ nav .share-trigger {
   min-width: 44px;
 }
 .link-notice[role='alert'] {
-  border-color: #ffc85266;
-  color: #ffcf77;
+  border-color: var(--warn-border);
+  color: var(--status-warn);
   background: #2f281b;
 }
-@media (max-width: 800px) {
+@media (max-width: 700px) {
   nav .share-trigger {
     width: 44px;
     border: none;

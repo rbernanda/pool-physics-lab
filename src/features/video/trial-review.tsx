@@ -6,14 +6,15 @@ import { useLocale } from '@/shared/i18n'
 import type { Result } from '@/physics/model'
 import type { Setup } from '@/domain/practice'
 import { format } from '@/shared/format'
+import { createId } from '@/shared/id'
+import { restSpanSeconds, type RestCheck } from '@/domain/video-rest'
+import type { RailReading } from '@/domain/rail'
+import type { SpeedEvidence } from '@/domain/speed'
 import { predictions, compareReadings } from '@/features/validation/analysis'
 import { addTrial, loadJournal } from '@/features/validation/journal'
+import { RailReport } from '@/features/validation/rail-report'
 import type { Trial } from '@/features/validation/types'
-import { ValidationDialog } from '@/features/validation/validation'
-import { restSpanSeconds, type RestCheck } from '@/features/validation/video-rest'
-import type { RailReading } from './rail'
-import { RailReport } from './rail-report'
-import type { SpeedEvidence } from './speed'
+import { ValidationDialog } from '@/features/validation/validation-dialog'
 import { SpeedInfo } from './speed-panel'
 import type { Transport } from './transport'
 import { matchingProtocol, videoTrial, type Plan } from './trial'
@@ -28,7 +29,7 @@ export function RestStatus({ check, fps }: { check: RestCheck; fps: number }) {
   return (
     <div className="clip-trial">
       <h3>
-        {check.ok && <Check />}
+        {check.ok && <Check aria-hidden="true" />}
         {t('rest')}
       </h3>
       {check.ok ? (
@@ -93,7 +94,7 @@ export function TrialReview({
       origin,
       radius,
       frames,
-      crypto.randomUUID?.() ?? Date.now() + '-' + Math.random(),
+      createId(),
       Date.now(),
       speed,
       rail,
@@ -127,6 +128,7 @@ export function TrialReview({
               <tr key={frame} aria-current={p.frame === frame}>
                 <td>
                   <button
+                    type="button"
                     className="clip-alt"
                     aria-label={t('reviewFrame') + ' ' + frame}
                     onClick={() => {
@@ -165,14 +167,15 @@ export function TrialReview({
       </label>
       {error && <p role="alert">{t(error)}</p>}
       <button
+        type="button"
         className="primary"
         disabled={!confirmed || p.playing || p.seeking || !!error}
         onClick={save}
       >
-        <Save />
+        <Save aria-hidden="true" />
         {v('save')}
       </button>
-      <button className="clip-alt" onClick={back}>
+      <button type="button" className="clip-alt" onClick={back}>
         {t('release')}
       </button>
     </>
@@ -200,7 +203,7 @@ export function TrialReceipt({
   return (
     <section className="clip-trial">
       <h3>
-        <Check />
+        <Check aria-hidden="true" />
         {temporary ? t('temporary') : t('saved')}
       </h3>
       {temporary && (
@@ -218,6 +221,7 @@ export function TrialReceipt({
       </div>
       <p>{t('hint')}</p>
       <button
+        type="button"
         className="clip-alt"
         onClick={() => {
           if (player.playing) player.toggle()
@@ -225,7 +229,7 @@ export function TrialReceipt({
         }}
       >
         {t('open')}
-        <ArrowRight />
+        <ArrowRight aria-hidden="true" />
       </button>
       {open &&
         createPortal(

@@ -1,17 +1,3 @@
-.open-library {
-  width: 100%;
-  padding: 0 12px;
-  margin-top: 8px;
-  border: 1px solid var(--line);
-  font-size: 14px;
-}
-.open-library svg:first-child {
-  color: var(--green);
-}
-.open-library svg:last-child {
-  margin-left: auto;
-  color: var(--muted);
-}
 .shot-library {
   width: min(460px, 94vw);
   max-width: 94vw;
@@ -66,8 +52,8 @@
   min-width: 0;
   width: 100%;
   min-height: 44px;
-  background: #101215;
-  border: 1px solid #454c55;
+  background: var(--bg);
+  border: 1px solid var(--border-control);
   border-radius: 10px;
   cursor: text;
   padding: 0 12px;
@@ -82,8 +68,8 @@
   text-align: center;
   color: var(--muted);
   padding: 20px 12px;
-  border: 1px dashed #454c55;
-  border-radius: 12px;
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-md);
 }
 .shot-library ul {
   list-style: none;
@@ -112,14 +98,14 @@
   display: block;
 }
 .library-summary bdi {
-  font: 700 17px/1.3 var(--display);
-  color: white;
+  font: 700 17px / 1.3 var(--display);
+  color: var(--viz-cue);
   margin-bottom: 4px;
 }
 .shot-preview {
   background: #095948;
   border-radius: 5px;
-  border: 2px solid #454c55;
+  border: 2px solid var(--border-control);
   width: 46px;
   height: 88px;
 }
@@ -130,12 +116,12 @@
   margin-top: 10px;
 }
 .library-actions button:not(.primary) {
-  background: #25292f;
-  border: 1px solid #3b4047;
+  background: var(--surface-control);
+  border: 1px solid var(--border-control);
   padding: 0 10px;
 }
 .library-actions button:not(.primary):hover {
-  background: #343941;
+  background: var(--surface-control-hover);
 }
 .library-actions .load-shot {
   flex: 1;
@@ -143,10 +129,11 @@
 }
 .library-warning,
 .shot-library .library-warning {
-  color: #ffc852;
+  color: var(--viz-object);
 }
 .library-actions .danger {
-  color: #ffacac;
+  color: var(--status-danger);
+  border-color: var(--danger-border);
 }
 @media (max-width: 370px) {
   .library-body {

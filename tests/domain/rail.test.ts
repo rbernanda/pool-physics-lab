@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { L, R, W, vec, type Point, type Rail } from '@/physics/model'
 import { calibrate } from '@/features/video/projection'
 import { exampleCorners } from '@/features/video/frames'
-import { measureRail, readRail, type RailFrames } from '@/features/video/rail'
+import { measureRail, readRail, type RailFrames } from '@/domain/rail'
 import type { Mark } from '@/features/video/analysis'
-import type { SpeedEvidence } from '@/features/video/speed'
+import type { SpeedEvidence } from '@/domain/speed'
 
 type Input = Parameters<typeof measureRail>[0]
 const context = { fps: 30, strikeFrame: 15, uncertaintyCm: 1, object: vec(0.32, 0.4) }

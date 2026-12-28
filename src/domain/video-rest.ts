@@ -1,7 +1,6 @@
-import { record } from '@/domain/inputs'
-import { L, W, norm, sub, type Point } from '@/physics/model'
-import type { Mark } from '@/features/video/analysis'
-import { withinUncertainty } from './analysis'
+import { norm, sub, type Point } from '@/physics/model'
+import { record } from './inputs'
+import { onCloth, withinUncertainty, type Mark } from './measurement'
 
 /** Zero-based clip frames and observed cue centers in table meters. */
 export type RestFrame = { frame: number; position: Point }
@@ -32,12 +31,6 @@ function validInputs(
   )
 }
 
-function onCloth(p: unknown): p is Point {
-  if (!record(p)) return false
-  const { x, y } = p
-  return typeof x === 'number' && x >= 0 && x <= W && typeof y === 'number' && y >= 0 && y <= L
-}
-
 function readFrame(value: unknown): RestFrame | undefined {
   if (!record(value) || 'gap' in value) return
   const { frame, position } = value
@@ -45,9 +38,7 @@ function readFrame(value: unknown): RestFrame | undefined {
   return { frame, position: { x: position.x, y: position.y } }
 }
 
-/** Recheck stored evidence without trusting a cached endpoint or spread.
- * The observed endpoint is the last center, with the other two as checks.
- * The spread is the largest of all three pairwise distances. */
+/** Recompute the three-frame rest spread without trusting cached endpoints. */
 export function checkWindow(
   frames: unknown,
   strikeFrame: number,
@@ -82,9 +73,7 @@ export function checkWindow(
   return { ok: true, frames: [a, b, c], spreadCm }
 }
 
-/** Use only the last three marked centers in the original camera view.
- * A gap resets the count, so an earlier pause cannot stand in for a finish.
- * This tests consistency of marks. The player still has to confirm rest. */
+/** Check the last three unbroken marks after strike; gaps reset the window. */
 export function checkRest(
   marks: readonly Mark[],
   strikeFrame: number,

@@ -1,8 +1,8 @@
-import { record } from '@/domain/inputs'
 import { L, R, W, add, defaults, dot, norm, perp, sub, vec, type Point } from '@/physics/model'
-import { legal, type Setup } from '@/domain/practice'
-import type { Mark } from './analysis'
-import { isVideoFps } from './frames'
+import { closestOnSegment } from '@/physics/kinematics'
+import { record } from './inputs'
+import { isVideoFps, readClothPoint, type Mark } from './measurement'
+import { legal, type Setup } from './practice'
 import { maxSpeedSeconds, speedMath, type SpeedMath } from './speed-math'
 
 export type SpeedEvidence = {
@@ -32,25 +32,14 @@ export type SpeedCheck =
     }
   | { ok: true; value: SpeedMath; distanceM: number; start: Point; end: Point }
 
-function point(value: unknown): Point | undefined {
-  if (!record(value)) return
-  const { x, y } = value
-  if (typeof x === 'number' && x >= 0 && x <= W && typeof y === 'number' && y >= 0 && y <= L)
-    return vec(x, y)
-}
-
-/** Reject a possible cushion/pocket or object contact along the swept segment,
- * allowing one marking radius around the observed center line. */
+/** Reject cushion/pocket or object contact along the swept segment within one marking radius. */
 function clear(a: Point, b: Point, object: Point, radius: number) {
   for (const p of [a, b])
     if (Math.min(p.x, W - p.x, p.y, L - p.y) <= R + radius + defaults.epsilon) return false
-  const v = sub(b, a)
-  const t = Math.max(0, Math.min(1, dot(sub(object, a), v) / (dot(v, v) || 1)))
-  return norm(sub(object, add(a, v, t))) > 2 * R + radius + defaults.epsilon
+  return closestOnSegment(object, a, b).distance > 2 * R + radius + defaults.epsilon
 }
 
-/** Endpoints are observed, never filled in from the setup. The player
- * must still verify continuous visibility and no unmarked contacts. */
+/** Validate observed endpoints and intermediate marks before fitting launch speed. */
 export function measureSpeed({
   setup,
   marks,
@@ -90,7 +79,7 @@ export function measureSpeed({
     previous = frame
     if (frame < strikeFrame || frame > endFrame) continue
     if ('gap' in mark) return { ok: false, reason: 'gap' }
-    const p = point(mark.position)
+    const p = readClothPoint(mark.position)
     if (!p) return invalid
     if (frame === strikeFrame) start = p
     if (frame === endFrame) end = p
@@ -148,8 +137,7 @@ export function speedEvidence(input: SpeedInput, result: SpeedCheck): SpeedEvide
   }
 }
 
-/** Recompute from sanitized observations and versioned law. Neither cached
- * averages nor user-supplied velocities can authorize an invalid fit. */
+/** Recompute from sanitized observations so cached averages never authorize an invalid fit. */
 export function readSpeedEvidence(
   value: unknown,
   setup: Setup,
@@ -168,8 +156,8 @@ export function readSpeedEvidence(
     (firstContactFrame !== undefined && typeof firstContactFrame !== 'number')
   )
     return
-  const start = point(value.start),
-    end = point(value.end)
+  const start = readClothPoint(value.start),
+    end = readClothPoint(value.end)
   if (!start || !end) return
   const input: SpeedInput = {
     setup: { ...setup, speed: originalSpeed },

@@ -4,9 +4,9 @@ import { ChartNoAxesCombined, Check, Trash2 } from 'lucide-react'
 import { useLocale } from '@/shared/i18n'
 import { railName } from '@/shared/format'
 import type { Rail } from '@/physics/model'
-import type { Mark } from './analysis'
+import type { Mark } from '@/domain/measurement'
 import type { Transport } from './transport'
-import { RailReport } from './rail-report'
+import { RailReport } from '@/features/validation/rail-report'
 import {
   measureRail,
   sides,
@@ -14,7 +14,8 @@ import {
   type RailContext,
   type RailFrames,
   type RailReading,
-} from './rail'
+} from '@/domain/rail'
+import './rail.css'
 
 export type RailDraft = {
   rail: Rail
@@ -114,7 +115,7 @@ export function RailPanel({
   return (
     <details className="clip-rail">
       <summary>
-        <ChartNoAxesCombined size={18} />
+        <ChartNoAxesCombined size={18} aria-hidden="true" />
         {t('title')}
         <b>{locked ? t('locked') : frame !== undefined ? 'F ' + frame : ''}</b>
       </summary>
@@ -122,7 +123,7 @@ export function RailPanel({
         {locked ? (
           <>
             <RailReport reading={locked} diagram={false} />
-            <button className="clip-alt" onClick={() => lock()}>
+            <button type="button" className="clip-alt" onClick={() => lock()}>
               {t('unlock')}
             </button>
           </>
@@ -140,6 +141,7 @@ export function RailPanel({
               </select>
               {frame === undefined ? (
                 <button
+                  type="button"
                   disabled={!canMark || current <= strikeFrame}
                   onClick={() => select({ ...draft, frame: current })}
                 >
@@ -147,14 +149,19 @@ export function RailPanel({
                 </button>
               ) : (
                 <>
-                  <button aria-label={t('seek') + ' ' + frame} onClick={() => seek(frame)}>
+                  <button
+                    type="button"
+                    aria-label={t('seek') + ' ' + frame}
+                    onClick={() => seek(frame)}
+                  >
                     F {frame}
                   </button>
                   <button
+                    type="button"
                     aria-label={t('clear')}
                     onClick={() => select({ ...draft, frame: undefined, frames: undefined })}
                   >
-                    <Trash2 />
+                    <Trash2 aria-hidden="true" />
                   </button>
                 </>
               )}
@@ -170,6 +177,7 @@ export function RailPanel({
                       return (
                         <div key={i}>
                           <button
+                            type="button"
                             aria-label={t('seek') + ' ' + letter + ' ' + f}
                             className="clip-alt"
                             onClick={() => seek(f)}
@@ -216,6 +224,7 @@ export function RailPanel({
                       {options}
                     </select>
                     <button
+                      type="button"
                       disabled={!canMark || currentUsed || current === frame}
                       onClick={() => {
                         const updated = [...contacts, { frame: current, kind }].sort(
@@ -229,16 +238,17 @@ export function RailPanel({
                   </div>
                   {contacts.map((c) => (
                     <div key={c.frame} className="clip-row">
-                      <button onClick={() => seek(c.frame)}>
+                      <button type="button" onClick={() => seek(c.frame)}>
                         {c.kind === 'ball' ? t('ball') : railName(c.kind, locale)} · F {c.frame}
                       </button>
                       <button
+                        type="button"
                         aria-label={t('remove') + ' ' + c.frame}
                         onClick={() =>
                           select({ ...draft, contacts: contacts.filter((v) => v !== c) })
                         }
                       >
-                        <Trash2 />
+                        <Trash2 aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -256,6 +266,7 @@ export function RailPanel({
                       {t('confirm')}
                     </label>
                     <button
+                      type="button"
                       className="primary"
                       disabled={reviewed !== ready || player.seeking || player.playing}
                       onClick={() => {
@@ -264,7 +275,7 @@ export function RailPanel({
                         review(undefined)
                       }}
                     >
-                      <Check />
+                      <Check aria-hidden="true" />
                       {t('lock')}
                     </button>
                     <p>{t('pending')}</p>
@@ -297,6 +308,7 @@ export function RailShortcuts({
           f === 36 ? frame === f : marks.some((m) => 'position' in m && m.time === f / player.fps)
         return (
           <button
+            type="button"
             key={f}
             aria-label={t('exampleFrame') + ' ' + f}
             data-marked={marked}

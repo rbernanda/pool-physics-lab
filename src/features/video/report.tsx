@@ -8,7 +8,7 @@ import { cutTime } from './frames'
 export function Summary({ result, radius }: { result: VideoComparison; radius: number }) {
   const { t } = useTranslation('video')
   const locale = useLocale()
-  const number = (v?: number) => (v === undefined ? '—' : format(v, 2, locale))
+  const number = (v?: number) => (v === undefined ? '–' : format(v, 2, locale))
   return (
     <>
       <h3>
@@ -33,7 +33,7 @@ export function Summary({ result, radius }: { result: VideoComparison; radius: n
                 <td>{s.n}</td>
                 <td>{number(s.meanCm)}</td>
                 <td>{number(s.rmseCm)}</td>
-                <td>{s.n ? s.within + ' / ' + s.n : '—'}</td>
+                <td>{s.n ? s.within + ' / ' + s.n : '–'}</td>
               </tr>
             )
           })}
@@ -102,18 +102,22 @@ export function FrameLog({ marks, result, fps, frame, seek, remove }: LogProps) 
                 return (
                   <tr key={f} aria-current={f === frame}>
                     <td>
-                      <button aria-label={t('seek') + ' ' + f} onClick={() => seek(f)}>
+                      <button
+                        type="button"
+                        aria-label={t('seek') + ' ' + f}
+                        onClick={() => seek(f)}
+                      >
                         F {f}
                       </button>
                     </td>
                     {'gap' in mark ? (
                       <td colSpan={2}>{t(mark.gap)}</td>
                     ) : mark.time >= end ? (
-                      <td colSpan={2}>{t('cut')} · —</td>
+                      <td colSpan={2}>{t('cut')} · –</td>
                     ) : row ? (
                       <>
-                        <td>{row.model ? number(row.model.distanceCm) + ' cm' : '—'}</td>
-                        <td>{row.drawing ? number(row.drawing.distanceCm) + ' cm' : '—'}</td>
+                        <td>{row.model ? number(row.model.distanceCm) + ' cm' : '–'}</td>
+                        <td>{row.drawing ? number(row.drawing.distanceCm) + ' cm' : '–'}</td>
                       </>
                     ) : (
                       <>
@@ -124,10 +128,11 @@ export function FrameLog({ marks, result, fps, frame, seek, remove }: LogProps) 
                     {!result && (
                       <td>
                         <button
+                          type="button"
                           aria-label={t('remove') + ' ' + f}
                           onClick={() => remove(mark.time)}
                         >
-                          <Trash2 />
+                          <Trash2 aria-hidden="true" />
                         </button>
                       </td>
                     )}

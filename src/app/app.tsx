@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { useLab } from '@/state/lab-store'
 import { Table } from '@/features/table/table'
 import { DebugView } from '@/features/debug/debug-view'
@@ -10,15 +11,22 @@ import { Legend } from './legend'
 
 export function App() {
   const { t } = useTranslation('app')
-  const { drill, setup, layout, debug } = useLab()
+  const { drill, hasSetup, railCount, hasDebug } = useLab(
+    useShallow((s) => ({
+      drill: s.drill,
+      hasSetup: !!s.setup,
+      railCount: s.layout.railCount,
+      hasDebug: !!s.debug,
+    })),
+  )
   return (
     <>
       <Header />
       <LinkNotice />
-      {debug ? (
+      {hasDebug ? (
         <DebugView />
       ) : (
-        <main className={setup ? 'free' : !drill && layout.railCount === 3 ? 'multi' : ''}>
+        <main className={hasSetup ? 'free' : !drill && railCount === 3 ? 'multi' : ''}>
           <div className="board">
             <Table />
             <Legend />
@@ -27,7 +35,7 @@ export function App() {
         </main>
       )}
       <footer>
-        {t('table')} <b>·</b> {setup ? t('launch') : t('guided')} <b>·</b> {t('estimate')}
+        {t('table')} <b>·</b> {hasSetup ? t('launch') : t('guided')} <b>·</b> {t('estimate')}
       </footer>
     </>
   )
