@@ -112,6 +112,15 @@ For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indones
 2. Check the two ranges for average speed. One varies marking position, the other timing. Inspect the intervening frames for obscured motion or contact. Optionally set **Kontak pertama** / **First contact** on frame 21 to exclude it and all later frames from the estimate.
 3. Confirm the interval and choose **Pakai estimasi** / **Apply estimate**. Mark frame 24 and compare. Only that later mark contributes to the model summary. Edit marks and choose **Pulihkan laju** / **Restore speed** to return to the original input.
 
+### Measure a rail rebound
+
+[English guide](RAIL.md) · [Panduan Bahasa Indonesia](RAIL.id.md)
+
+1. Open **Analisis video → Coba pantulan rail** / **Video analysis → Try rail bounce**. Set the strike at frame 15, then lock or skip your prediction.
+2. Use the frame shortcuts below the video. Pause at frame **36**. Under **Sudut rail** / **Rail angles**, select the right rail and choose **Tandai pantulan** / **Mark bounce**. Mark the cue center at **30, 35, 38 and 43**. The shortcuts only move the playhead.
+3. Review the two pairs and confirm the complete cue ball contact sequence. Choose **Kunci sudut** / **Lock angles**, then **Bandingkan** / **Compare**. The arrows show the measured directions relative to the normal. Shading shows sensitivity to position uncertainty.
+4. In this example the rebound angle changes from 36° at impact to about 56° over the measured interval. The model samples matching offsets from the exact bounce. Each CSV preserves the four centers, the measured and comparable angles and any mismatched contact.
+
 ### Validate a real shot from video
 
 [English guide](VIDEO-VALIDATION.md) · [Panduan Bahasa Indonesia](VIDEO-VALIDATION.id.md)
@@ -121,7 +130,7 @@ For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indones
 3. Choose **Tinjau percobaan** / **Review trial**. Seek to the marks, verify the finish and confirm the ball stopped. **Simpan & bandingkan** / **Save & compare** records the last center as one trial. The other two marks support the visual check.
 4. Use **Buka jurnal** / **Open journal** for the final position comparison and the journal CSV. The video CSV still contains the full frame log. Choosing **Compare without saving** ends journal collection for this session.
 
-Only use the bundled synthetic clip for practice. No recorded video or filename goes into the journal. Reopening the same file in this browser detects a saved duplicate, even if renamed. Count edited copies of one strike only once.
+Use the bundled synthetic clips only for practice. No recorded video or filename goes into the journal. Reopening the same file in this browser detects a saved duplicate, even if renamed. Count edited copies of one strike only once.
 
 ### Controls and storage
 
@@ -140,6 +149,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. See [measurement conventions](PHYSICS.md#real-table-comparisons).
 - `src/video/` separates browser playback and SVG annotations from the [table projection and comparisons](PHYSICS.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking. `src/validation/videoRest.ts` checks the three supporting observations both on review and when the journal reopens. See [how a measured finish is selected](PHYSICS.md#video-assisted-validation).
 - `src/video/speedMath.ts` estimates a launch using the existing cloth impulses. `src/video/speed.ts` checks the selected frames and rechecks saved evidence. See [assumptions and limits](PHYSICS.md#launch-speed-from-video).
+- `src/video/rail.ts` checks measured chords against table geometry, occlusions, other contacts and any fitted speed interval. `src/video/railComparison.ts` matches the reviewed cue sequence to an existing shot. See [angle conventions and uncertainty](PHYSICS.md#rail-angles-from-video).
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
@@ -156,4 +166,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, rail angle measurements and evaluation of cue effects on the full table.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, contact timing sensitivity and evaluation of cue effects on the full table.

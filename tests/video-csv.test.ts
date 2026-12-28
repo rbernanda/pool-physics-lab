@@ -3,7 +3,9 @@ import { modelVersion, vec } from '../src/physics/model'
 import { practice, straight } from '../src/practice'
 import { compareVideo, type Mark } from '../src/video/analysis'
 import { videoCsv, type VideoData } from '../src/video/csv'
+import { compareRail } from '../src/video/railComparison'
 import { fittedTrial } from './fixtures/fittedSpeed'
+import { railTrial } from './fixtures/railTrial'
 
 const setup = straight('stop')
 type Clip = Omit<VideoData, 'rows' | 'solverStatus'> & { marks: Mark[] }
@@ -202,4 +204,55 @@ it('keeps unavailable distance and uncertainty cells blank even when the other s
   })
   expect(+a.model_distance_cm).toBeCloseTo(3, 12)
   expect(exportClip(invalid)).not.toMatch(/NaN|undefined|Infinity/)
+})
+
+it('repeats a locked rail measurement on every mark and leaves unpaired model angles blank', () => {
+  const { setup, video } = railTrial()
+  const { rail, fps, strikeFrame } = video
+  const shot = practice(setup)
+  const input = {
+    ...clip,
+    setup,
+    fps,
+    start: strikeFrame / fps,
+    rail,
+    marks: rail.frames.map((frame, i) => ({ time: frame / fps, position: rail.points[i] })),
+  }
+  const railComparison = compareRail(rail, shot, fps)
+  const data = records({ ...input, railComparison })
+  expect(data).toHaveLength(4)
+  for (const [i, row] of data.entries()) {
+    expect(row).toMatchObject({
+      rail_side: 'right',
+      rail_frame: '36',
+      rail_status: 'match',
+      rail_entry_deg: String(rail.entry.angle),
+      rail_model_entry_deg: String(railComparison.entry),
+      rail_delta_entry_deg: String(railComparison.deltaEntry),
+      rail_exit_low_deg: String(rail.exit.low),
+      rail_exit_high_deg: String(rail.exit.high),
+      rail_4_frame: '43',
+      observed_x_m: String(rail.points[i].x),
+      observed_y_m: String(rail.points[i].y),
+    })
+  }
+  const [mismatch] = records({ ...input, railComparison: { status: 'mismatch', actual: 'left' } })
+  expect(mismatch).toMatchObject({
+    rail_side: 'right',
+    rail_status: 'mismatch',
+    rail_model_actual: 'left',
+    rail_entry_deg: String(rail.entry.angle),
+    rail_model_entry_deg: '',
+    rail_delta_entry_deg: '',
+    rail_model_exit_deg: '',
+    rail_delta_exit_deg: '',
+  })
+  const [unlocked] = records({ ...input, rail: undefined, railComparison })
+  expect(unlocked).toMatchObject({
+    rail_side: '',
+    rail_status: '',
+    rail_1_frame: '',
+    rail_entry_deg: '',
+    rail_model_exit_deg: '',
+  })
 })

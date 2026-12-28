@@ -2,12 +2,16 @@ import { modelVersion, type Point, type Result } from '../physics/model'
 import type { Setup } from '../practice'
 import { withinUncertainty } from '../validation/analysis'
 import { inSpeedFit, type VideoRow } from './analysis'
+import type { RailReading } from './rail'
+import { railFields, type RailComparison } from './railComparison'
 import { speedFields, type SpeedEvidence } from './speed'
 
 export type VideoData = {
   source: 'synthetic_sample' | 'user_clip'
   setup: Setup
   speed?: SpeedEvidence
+  rail?: RailReading
+  railComparison?: RailComparison
   fps: number
   start: number
   corners: readonly Point[]
@@ -46,6 +50,8 @@ export function videoCsv({
   source,
   setup,
   speed,
+  rail,
+  railComparison,
   fps,
   start,
   corners,
@@ -92,11 +98,18 @@ export function videoCsv({
     ...comparison('model', uncertaintyCm),
     ...comparison('drawing', uncertaintyCm),
   }
-  const header = [...Object.keys(inputs), 'prediction_xy_m', ...Object.keys(columns)].join(',')
+  const rebound = railFields(rail, rail && railComparison)
+  const header = [
+    ...Object.keys(inputs),
+    'prediction_xy_m',
+    ...Object.keys(columns),
+    ...Object.keys(rebound),
+  ].join(',')
   const fields = Object.values(columns)
   const prefix = Object.values(inputs).map(encode)
+  const suffix = Object.values(rebound).map(encode)
   const lines = rows.map((row, i) =>
-    [...prefix, i === 0 ? path : '', ...fields.map((get) => encode(get(row)))].join(','),
+    [...prefix, i === 0 ? path : '', ...fields.map((get) => encode(get(row))), ...suffix].join(','),
   )
   return [header, ...lines].join('\r\n') + '\r\n'
 }

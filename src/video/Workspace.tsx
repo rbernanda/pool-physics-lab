@@ -9,6 +9,11 @@ import { compareVideo, type Mark } from './analysis'
 import { calibrate, onTable } from './projection'
 import { exampleCorners, putMark, cutTime } from './frames'
 import { SpeedInfo, SpeedPanel, type AppliedSpeed, type Interval } from './SpeedPanel'
+import { protocolSetup } from '../validation/protocols'
+import { initialRail, RailPanel, RailShortcuts, type RailDraft } from './RailPanel'
+import { RailReport } from './RailReport'
+import { compareRail } from './railComparison'
+import type { RailReading } from './rail'
 import { videoCsv } from './csv'
 import { useVideoCopy } from './copy'
 import { useTransport, Player, FrameRate } from './Transport'
@@ -25,15 +30,16 @@ import { analysisOnly, readyToMeasure } from './trial'
 
 type Props = {
   file: File | null
+  railExample?: boolean
   initial: Setup
   dirty: (value: boolean) => void
   top: () => void
 }
 
-export function Workspace({ file, initial, dirty, top }: Props) {
+export function Workspace({ file, initial, dirty, top, railExample = false }: Props) {
   const t = useVideoCopy(),
     locale = useLocale()
-  const p = useTransport(file)
+  const p = useTransport(file, railExample)
   const j = useTrialCopy(),
     v = useLabels()
   const [plan, setPlan] = useState(analysisOnly)
@@ -42,7 +48,9 @@ export function Workspace({ file, initial, dirty, top }: Props) {
   const [reviewing, setReviewing] = useState(false)
   const [receipt, setReceipt] = useState<Receipt>()
   const [phase, setPhase] = useState<Step>('calibrate')
-  const [baseline] = useState(() => (file ? initial : straight('stop')))
+  const [baseline] = useState(() =>
+    file ? initial : railExample ? protocolSetup('left') : straight('stop'),
+  )
   const [setup, setSetup] = useState(baseline)
   const [corners, setCorners] = useState<Point[]>(() => (file ? [] : exampleCorners))
   const [tool, setTool] = useState<Tool>()
@@ -51,13 +59,15 @@ export function Workspace({ file, initial, dirty, top }: Props) {
   const [prediction, setPrediction] = useState<Point[]>([])
   const [marks, setMarks] = useState<Mark[]>([])
   const [interval, setIntervalSelection] = useState<Interval>({})
+  const [railDraft, setRailDraft] = useState<RailDraft>(initialRail)
+  const [rail, setRail] = useState<RailReading>()
   const [applied, setApplied] = useState<AppliedSpeed>()
   const effective = useMemo(
     () => (applied ? { ...setup, speed: applied.speed } : setup),
     [setup, applied],
   )
-  const restAfter = applied?.evidence.endFrame ?? origin
-  const firstContact = applied?.evidence.firstContactFrame
+  const restAfter = rail?.frames[3] ?? applied?.evidence.endFrame ?? origin
+  const firstContact = rail ? undefined : applied?.evidence.firstContactFrame
   const fitEnd = applied && applied.evidence.endFrame / p.fps
   const [radius, setRadius] = useState(1)
   const [outside, setOutside] = useState(false)
@@ -73,6 +83,10 @@ export function Workspace({ file, initial, dirty, top }: Props) {
   const shot = useMemo(
     () => (phase === 'results' ? practice(effective) : undefined),
     [phase, effective],
+  )
+  const railComparison = useMemo(
+    () => (rail && shot ? compareRail(rail, shot, p.fps) : undefined),
+    [rail, shot, p.fps],
   )
   const result = useMemo(
     () => shot && compareVideo(shot, start, marks, prediction, radius, fitEnd),
@@ -93,12 +107,19 @@ export function Workspace({ file, initial, dirty, top }: Props) {
     setPhase(next)
     top()
   }
+  function lockRail(next?: RailReading) {
+    setRail(next)
+    setSaved(false)
+    dirty(true)
+  }
   function changeSpeed(next?: AppliedSpeed) {
+    setRail(undefined)
     setApplied(next)
     setSaved(false)
     dirty(true)
   }
   function updateMarks(rows: Mark[], changedTime = time) {
+    if (rail && changedTime <= rail.frames[3] / p.fps) setRail(undefined)
     if (fitEnd !== undefined && changedTime <= fitEnd) setApplied(undefined)
     dirty(!!rows.length || !!prediction.length)
     setSaved(false)
@@ -147,6 +168,8 @@ export function Workspace({ file, initial, dirty, top }: Props) {
         source: file ? 'user_clip' : 'synthetic_sample',
         setup: effective,
         speed: applied?.evidence,
+        rail,
+        railComparison,
         fps: p.fps,
         start,
         corners,
@@ -200,6 +223,9 @@ export function Workspace({ file, initial, dirty, top }: Props) {
               start={phase === 'calibrate' ? undefined : origin}
             />
           )}
+          {railExample && phase === 'track' && !reviewing && (
+            <RailShortcuts player={p} marks={marks} frame={railDraft.frame} />
+          )}
           {phase === 'results' && (
             <div className="clip-legend">
               <span>{t.observed}</span>
@@ -211,10 +237,12 @@ export function Workspace({ file, initial, dirty, top }: Props) {
           {interactive && <p className="clip-keyhint">{t.keyHint}</p>}
         </section>
         <section className="clip-work">
-          <div className="clip-id">{file ? file.name : t.sample}</div>
+          <div className="clip-id">{file ? file.name : railExample ? t.railSample : t.sample}</div>
           {phase === 'calibrate' && (
             <>
-              {!file && corners === exampleCorners && <p>{t.exampleNote}</p>}
+              {!file && corners === exampleCorners && (
+                <p>{railExample ? t.railNote : t.exampleNote}</p>
+              )}
               <h3>
                 {projection ? (
                   <>
@@ -365,6 +393,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                   radius={radius}
                   setup={effective}
                   speed={applied?.evidence}
+                  rail={rail}
                   player={p}
                   check={rest}
                   top={top}
@@ -375,7 +404,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                   done={(data) => {
                     setReceipt(data)
                     setReviewing(false)
-                    dirty(drawing || marks.length > (applied ? 5 : 3))
+                    dirty(drawing || marks.length > 3 + (applied ? 2 : 0) + (rail ? 4 : 0))
                     changePhase('results')
                   }}
                 />
@@ -412,6 +441,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                       value={radius}
                       onChange={(e) => {
                         setApplied(undefined)
+                        setRail(undefined)
                         setRadius(e.target.valueAsNumber)
                         setSaved(false)
                         dirty(true)
@@ -428,9 +458,29 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                     top={top}
                     canMark={canMark}
                     interval={interval}
-                    select={setIntervalSelection}
+                    select={(next) => {
+                      if (rail && next.firstContactFrame !== interval.firstContactFrame) lockRail()
+                      setIntervalSelection(next)
+                    }}
                     applied={applied}
                     change={changeSpeed}
+                  />
+                  <RailPanel
+                    player={p}
+                    top={top}
+                    canMark={canMark}
+                    example={railExample}
+                    fps={p.fps}
+                    strikeFrame={origin}
+                    uncertaintyCm={radius}
+                    object={setup.object}
+                    marks={marks}
+                    draft={railDraft}
+                    select={setRailDraft}
+                    locked={rail}
+                    lock={lockRail}
+                    firstContact={interval.firstContactFrame}
+                    speed={applied?.evidence}
                   />
                   {rest && (
                     <>
@@ -480,6 +530,7 @@ export function Workspace({ file, initial, dirty, top }: Props) {
                     />
                   )}
                   {applied && <SpeedInfo {...applied} origin={origin} />}
+                  {rail && <RailReport reading={rail} comparison={railComparison} />}
                   <Summary result={result} radius={radius} />
                   <div className="clip-row">
                     {!receipt && (

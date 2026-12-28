@@ -52,3 +52,20 @@ To check [launch speed](../../SPEED.md) on the encoded sample, take the centroid
 | 20 | 1.9368 | 2.0982 | 1.9383 | 2.0998 |
 
 The sample launched at 2.1 m/s. Both encodings trigger the contact guard at frame 21. With whole-pixel taps at (179, 281) and (219, 241), the interval to frame 18 instead gives 1.9956 m/s average and 2.0917 m/s estimated launch. Small differences in center marking matter. These eight measurements all use the same synthetic shot.
+
+## Right cushion with left sidespin
+
+[Rail bounce in H.264](../../public/rail-bounce.mp4) and [the VP8 fallback](rail-bounce.webm) show the same synthetic shot. Each silent clip contains 151 frames at 480 × 800 and 30 fps. Use the four calibration crosshairs above. Set the strike at frame 15 and mark the **right** cushion at frame **36**, the nearest frame to contact. Use the following four cue ball centers, in pixels from the top left.
+
+| Phase | Frame | Projected center | Decoded MP4 | Decoded WebM |
+| --- | ---: | --- | --- | --- |
+| Approach | 30 | 377.52, 296.58 | 377.50, 296.66 | 377.46, 296.67 |
+| Approach | 35 | 404.29, 281.13 | 404.33, 281.22 | 404.33, 281.23 |
+| Rebound | 38 | 406.01, 271.93 | 406.04, 271.92 | 406.08, 271.92 |
+| Rebound | 43 | 395.71, 256.59 | 395.68, 256.58 | 395.60, 256.62 |
+
+The generator sampled `practice(protocolSetup('left'))` in `planar-1` with the same projection, timing and fourfold rendering scale as the straight stop clip. The cue ball starts at (80, 145) cm with a speed of 1 m/s. The 1 ball stays at (32, 40) cm. The only impact occurs at 1.215124 s in the clip, between frames 36 and 37, with the cue center at (411.90, 276.73) px. The cue ball is at rest from frame 121 onward.
+
+Angles are measured from the cushion normal. The approach is 30.00°. The immediate rebound is 36.08°, then friction turns the path. The line between the exact projected centers at frames 38 and 43 gives 56.11°. The model uses the same offsets of two and seven frames from the exact impact and gives 58.02°. Rounding the impact to frame 36 accounts for the −1.91° difference before marking and encoding errors. This example checks the measurement workflow with a known simulation. Independent footage is needed to assess real cushion physics.
+
+FFmpeg decoded both YUV420P streams to RGB24. For each frame, select pixels with all channels above 195 in the 150 × 250 rectangle starting at (270, 120), excluding the 5 × 10 region at (415, 215) containing the check ring. Average the selected pixel centers. The maximum error over all frames was 0.223 px for MP4 and 0.229 px for WebM. All presentation timestamps were within 0.34 ms of the frame index divided by 30.

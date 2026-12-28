@@ -31,6 +31,8 @@ Untuk menyimpan posisi akhir dari rekaman sendiri ke jurnal, ikuti [panduan vali
 
 Untuk [memperkirakan laju awal](SPEED.id.md), tandai pusat bola putih saat pukulan dan sekali lagi sebelum kontak pertama. Buka **Laju awal** sebelum membandingkan. Jika estimasi dipakai, statistik model melewati seluruh rentang tersebut. CSV video memberi tanda `speed_fit_interval=1` pada baris yang dilewati dan tetap memuat galat tiap titik. Statistik prediksi tetap memakai semua tanda yang bisa dibandingkan karena garis sudah dikunci sebelumnya.
 
+Untuk mengukur satu [pantulan rail](RAIL.id.md), pilih frame kontak dan rail, lalu kunci dua tanda sebelum dan dua tanda setelah pantulan. **Coba pantulan rail** membuka video sintetis dengan pintasan ke lima frame. Jika kamu mengubah tanda sampai frame pengukuran terakhir, laju awal atau ketidakpastian posisi, periksa dan kunci ulang sudutnya.
+
 ## Baca hasil
 
 Pilih **Bandingkan**. **Model** membandingkan posisi pada waktu yang sama sejak pukulan. **Prediksi** menghitung jarak terpendek ke garis yang kamu gambar tanpa memperhitungkan waktu. Galat prediksi bisa kecil meski laju bola berbeda jauh.

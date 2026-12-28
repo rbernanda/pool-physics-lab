@@ -1,5 +1,6 @@
 import type { Id, Point, Rail } from '../physics/model'
 import type { Setup } from '../practice'
+import type { RailReading } from '../video/rail'
 import type { SpeedEvidence } from '../video/speed'
 import type { RestWindow } from './videoRest'
 
@@ -29,6 +30,9 @@ export type VideoEvidence = {
   fps: number
   strikeFrame: number
   speed?: SpeedEvidence
+  // Video angles use finite displacements around a bounce. ContactReading
+  // describes instantaneous events and uses a different measurement window.
+  rail?: RailReading
   frames: RestWindow
 }
 export type Trial = Observations & {

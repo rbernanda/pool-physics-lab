@@ -1,5 +1,6 @@
 import { modelVersion, type Result } from '../physics/model'
 import { practice } from '../practice'
+import { compareRail, railFields, type RailComparison } from '../video/railComparison'
 import { speedFields } from '../video/speed'
 import {
   compareReadings,
@@ -12,7 +13,7 @@ import {
 import type { Observations, Trial } from './types'
 
 type Cell = string | number | undefined
-type Forecast = { status?: Result['status']; predicted: Observations }
+type Forecast = { status?: Result['status']; predicted: Observations; rail?: RailComparison }
 type Row = {
   trial: Trial
   status?: Result['status']
@@ -104,27 +105,43 @@ function encode(value: Cell): string {
   return /[",;\t\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text
 }
 
-/** One row per observed marker. Only run the current engine against its own
- * inputs, once per distinct setup. Historical measurements remain exportable. */
+/** Simulate each current setup once. Compute each rail comparison while
+ * its shot is available, retaining only the readings and no frame history. */
+function forecasts(trials: Trial[]) {
+  const groups = new Map<string, Trial[]>()
+  for (const trial of trials) {
+    if (trial.modelVersion !== modelVersion) continue
+    const key = JSON.stringify(trial.setup)
+    const group = groups.get(key)
+    if (group) group.push(trial)
+    else groups.set(key, [trial])
+  }
+  const results = new Map<Trial, Forecast>()
+  for (const group of groups.values()) {
+    const shot = practice(group[0].setup)
+    const predicted = predictions(shot)
+    for (const trial of group) {
+      const video = trial.video
+      const rail = video?.rail && compareRail(video.rail, shot, video.fps)
+      results.set(trial, { status: shot.status, predicted, rail })
+    }
+  }
+  return results
+}
+
+/** One row per observed marker, preserving journal order and historical measurements. */
 export function trialsCsv(trials: Trial[]): string {
-  const cache = new Map<string, Forecast>()
-  const speedKeys = Object.keys(speedFields())
-  const lines = [[...Object.keys(columns), ...speedKeys].join(',')]
+  const cache = forecasts(trials)
+  const evidenceKeys = [...Object.keys(speedFields()), ...Object.keys(railFields())]
+  const lines = [[...Object.keys(columns), ...evidenceKeys].join(',')]
   const getters = Object.values(columns)
   for (const trial of trials) {
-    let forecast: Forecast = { predicted: { contacts: [] } }
-    if (trial.modelVersion === modelVersion) {
-      const key = JSON.stringify(trial.setup)
-      const cached = cache.get(key)
-      if (cached) forecast = cached
-      else {
-        const shot = practice(trial.setup)
-        forecast = { status: shot.status, predicted: predictions(shot) }
-        cache.set(key, forecast)
-      }
+    const forecast: Forecast = cache.get(trial) ?? { predicted: { contacts: [] } }
+    const evidence = {
+      ...speedFields(trial.video?.speed),
+      ...railFields(trial.video?.rail, forecast.rail),
     }
-    const speed = speedFields(trial.video?.speed)
-    const speedCells = speedKeys.map((key) => encode(speed[key]))
+    const evidenceCells = evidenceKeys.map((key) => encode(evidence[key]))
     for (const error of compareReadings(trial, forecast.predicted)) {
       const row = {
         trial,
@@ -133,7 +150,7 @@ export function trialsCsv(trials: Trial[]): string {
         predicted: reading(forecast.predicted, error.marker),
         error,
       }
-      lines.push([...getters.map((get) => encode(get(row))), ...speedCells].join(','))
+      lines.push([...getters.map((get) => encode(get(row))), ...evidenceCells].join(','))
     }
   }
   return lines.join('\r\n') + '\r\n'

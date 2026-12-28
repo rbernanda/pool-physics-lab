@@ -1,6 +1,8 @@
-// Recognize both distributed copies even when they are picked as local files.
+// Recognize all distributed examples even when they are picked as local files.
 // The clip identity is strictly local. Only a separate, random trial ID is exported.
 const examples = new Set([
+  '397d00418bfa08ed03fc06d173a9a741d78281a4e0cb91c4de2f6de66c94a32b',
+  'd046408660471cde5271e6b12375a7359799d77841eec16a115cf64317a59876',
   '02f9fcc43c3cf2277af4455b2ea6aa73b65df45986d6c37393cea4a15fbe501c',
   '92eeca89094fac95a89216b0ec4fd37c678c8575e26ed3dc7a3beec175ea733f',
 ])

@@ -12,6 +12,8 @@ Konfirmasikan bahwa rekaman berisi pukulan nyata. Catat peralatan dan kondisi ka
 
 Utamakan laju dari alat ukur terpisah bila tersedia. Kamu juga bisa [memperkirakan laju awal](SPEED.id.md) sebelum memeriksa posisi akhir. Jika dipakai, jurnal menyimpan dua posisi tambahan, laju rata-rata, laju semula, frame akhir pengukuran dan batas kontak pertama jika ada. Ketiga tanda saat diam harus berada setelah rentang estimasi. Batas kontak pertama paling lambat pada tanda diam pertama. Tujuan rekaman tetap sama. Kedua CSV mencatat asal laju dengan `speed_method=manual` atau `speed_method=cloth-1`.
 
+Untuk menambahkan [pengukuran sudut rail](RAIL.id.md), kunci sudut setelah menerapkan estimasi laju jika dipakai. Ketiga tanda saat diam harus sesudah empat tanda sudut. Jurnal menyimpan empat posisi dan urutan kontak bola putih sebelumnya dalam percobaan yang sama. Kolom `rail_` dalam CSV memuat data sudut dan status perbandingan. Kedua video contoh tidak bisa masuk jurnal.
+
 ## Periksa posisi akhir
 
 Perkirakan **Ketidakpastian posisi** dengan menandai bola diam beberapa kali. Setelah bola putih berhenti, jeda video dan ketuk pusat bola pada tiga frame. Misalnya, pada 30 FPS, rentang frame 90, 93 dan 96 adalah 0,20 detik.
@@ -22,7 +24,7 @@ Perkirakan **Ketidakpastian posisi** dengan menandai bola diam beberapa kali. Se
 
 ## Simpan dan baca hasil
 
-**Simpan & bandingkan** mencatat satu percobaan di browser sebelum menampilkan galat model. Jurnal menyimpan posisi akhir bola putih dan data frame pendukung. Kontak dan posisi akhir bola 1 tetap kosong. Kamu menandai pusat bola sendiri. Koefisien fisika tetap sama.
+**Simpan & bandingkan** mencatat satu percobaan di browser sebelum menampilkan galat model. Jurnal menyimpan posisi akhir bola putih dan data frame pendukung. Data kontak sesaat dan posisi akhir bola 1 tetap kosong. Kamu menandai pusat bola sendiri. Koefisien fisika tetap sama.
 
 **Bandingkan tanpa menyimpan** menampilkan galat dan menutup opsi pencatatan untuk sesi ini. Jangan gunakan pukulan yang hasilnya sudah kamu lihat untuk uji independen.
 

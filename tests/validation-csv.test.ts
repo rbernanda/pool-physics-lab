@@ -6,6 +6,7 @@ import { trialsCsv } from '../src/validation/csv'
 import { protocolSetup } from '../src/validation/protocols'
 import type { Trial } from '../src/validation/types'
 import { fittedTrial } from './fixtures/fittedSpeed'
+import { railTrial } from './fixtures/railTrial'
 
 const base: Trial = {
   id: 'run-1',
@@ -291,4 +292,75 @@ it('quotes delimiters and neutralizes formula-like text without converting negat
   }
   expect(trialsCsv([{ ...trial, surface: '\t=4' }])).toContain(`,"'\t=4",`)
   expect(rows()).toEqual([])
+})
+
+it('exports one finish per strike with independent rail comparisons for repeated setups and old models', () => {
+  const first = railTrial()
+  const changed = railTrial()
+  changed.id = 'changed'
+  changed.video.clipId = 'e'.repeat(64)
+  changed.video.rail.previous.push({ frame: 25, kind: 'ball' })
+  const old = { ...first, id: 'archive', modelVersion: 'old' }
+  const manual = { ...first, id: 'manual', video: undefined }
+  const data = rows(first, old, changed, manual)
+  expect(data.map((row) => row.trial_id)).toEqual([first.id, old.id, changed.id, manual.id])
+  for (const row of data)
+    expect(row).toMatchObject({
+      marker: 'cueRest',
+      event_order: '',
+      observed_rebound_deg: '',
+      observed_entry_angle_deg: '',
+    })
+  const [matched, archived, mismatch, plain] = data
+  const { rail } = first.video
+  for (const row of [matched, archived, mismatch]) {
+    expect(row).toMatchObject({
+      rail_side: 'right',
+      rail_frame: '36',
+      rail_entry_deg: String(rail.entry.angle),
+      rail_exit_deg: String(rail.exit.angle),
+      rail_entry_low_deg: String(rail.entry.low),
+      rail_exit_high_deg: String(rail.exit.high),
+      rail_exit_direction: '1',
+    })
+    for (const [i, frame] of rail.frames.entries()) {
+      const prefix = 'rail_' + (i + 1)
+      expect(row[prefix + '_frame']).toBe(String(frame))
+      expect(row[prefix + '_x_m']).toBe(String(rail.points[i].x))
+      expect(row[prefix + '_y_m']).toBe(String(rail.points[i].y))
+    }
+  }
+  expect(matched).toMatchObject({
+    rail_status: 'match',
+    rail_model_actual: 'right',
+    rail_model_effect: 'running',
+  })
+  expect(+matched.rail_model_instant_exit_deg).toBeCloseTo(36.081, 2)
+  expect(+matched.rail_model_exit_deg).toBeCloseTo(58.02, 1)
+  expect(+matched.rail_delta_exit_deg).toBe(rail.exit.angle - Number(matched.rail_model_exit_deg))
+  expect(mismatch).toMatchObject({
+    rail_status: 'mismatch',
+    rail_model_actual: 'right',
+    rail_previous: '25 ball',
+    rail_previous_count: '1',
+  })
+  expect(archived).toMatchObject({
+    rail_status: '',
+    rail_model_actual: '',
+    comparison: 'unavailable',
+  })
+  expect(plain).toMatchObject({
+    rail_side: '',
+    rail_status: '',
+    rail_1_frame: '',
+    rail_frame: '',
+    rail_previous_count: '',
+  })
+  for (const row of [archived, mismatch, plain])
+    expect(row).toMatchObject({
+      rail_model_entry_deg: '',
+      rail_model_instant_exit_deg: '',
+      rail_delta_exit_deg: '',
+    })
+  expect(trialsCsv([first])).not.toContain(first.video.clipId)
 })

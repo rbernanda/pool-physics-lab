@@ -7,7 +7,7 @@ import { frameRates, nominal, indexAt, lastFrame, seekTime } from './frames'
 
 /** The player owns its media URL. React only receives changes of controls,
  * coarse playback updates and the paused frame, never a frame buffer. */
-export function useTransport(file: File | null) {
+export function useTransport(file: File | null, railExample = false) {
   const ref = useRef<HTMLVideoElement>(null)
   const [duration, setDuration] = useState(0)
   const [ratio, setRatio] = useState(0.6)
@@ -33,8 +33,10 @@ export function useTransport(file: File | null) {
       // A static host may ignore Range. Buffer the small bundled example so
       // frame seeks work even on a server that only sends the whole file.
       const sample = video.canPlayType('video/mp4; codecs="avc1.42E01E"')
-        ? import.meta.env.BASE_URL + 'straight-stop.mp4'
-        : new URL('../../e2e/fixtures/straight-stop.webm', import.meta.url)
+        ? import.meta.env.BASE_URL + (railExample ? 'rail-bounce.mp4' : 'straight-stop.mp4')
+        : railExample
+          ? new URL('../../e2e/fixtures/rail-bounce.webm', import.meta.url)
+          : new URL('../../e2e/fixtures/straight-stop.webm', import.meta.url)
       fetch(sample, { signal: controller.signal })
         .then((response) => {
           if (!response.ok) throw new Error('Sample unavailable')
@@ -52,7 +54,7 @@ export function useTransport(file: File | null) {
       video.load()
       if (url) URL.revokeObjectURL(url)
     }
-  }, [file])
+  }, [file, railExample])
 
   function seek(target: number, frequency = fps, length = duration) {
     const video = ref.current!

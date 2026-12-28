@@ -22,6 +22,8 @@ The expected centers in cm are approximately (42.00, 169.00), (56.17, 183.17) an
 
 To [estimate launch speed](SPEED.md), mark the strike and a later center before first contact. Review **Launch speed** before comparing. Applying the estimate excludes that entire interval from model statistics. The video CSV labels these rows with `speed_fit_interval=1` and retains the individual errors. The prediction was already locked and keeps its original sample.
 
+For one [rail rebound](RAIL.md), choose the contact frame and rail, then lock two incoming and two outgoing centers before comparing. **Try rail bounce** opens a separate synthetic clip with shortcuts for all five frames. Changing the marks through the last selected frame, the speed input or position uncertainty releases the lock. Review the angles again after changes.
+
 ## Interpret the errors
 
 **Model** compares each center at the same elapsed time. **Prediction** measures the shortest distance to your drawn line segments, ignoring timing. A low drawing error can coexist with a large speed error.

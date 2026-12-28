@@ -8,6 +8,10 @@ const id = {
     'Video tetap di perangkat ini. Setelah ditutup, hanya data yang kamu simpan ke jurnal yang tersisa di aplikasi.',
   open: 'Pilih video',
   demo: 'Coba video contoh',
+  railDemo: 'Coba pantulan rail',
+  railSample: 'Contoh sintetis · Pantulan rail kanan',
+  railNote:
+    'Awal pukulan di frame 15. Setelah prediksi, buka Sudut rail, tandai pantulan kanan di frame 36 lalu tandai pusat putih pada frame 30, 35, 38 dan 43.',
   sample: 'Contoh sintetis · Stop lurus',
   exampleNote:
     'Kalibrasi dan awal pukulan sudah diisi. Coba tandai pusat bola putih pada frame 15, 18 dan 24 setelah mengunci prediksi.',
@@ -112,6 +116,10 @@ const en: typeof id = {
     'Video stays on this device. Only data you save to the journal remains in the app after closing.',
   open: 'Choose video',
   demo: 'Try sample video',
+  railDemo: 'Try rail bounce',
+  railSample: 'Synthetic example · Right rail rebound',
+  railNote:
+    'The strike is at frame 15. After prediction, open Rail angles, set the right rail bounce at frame 36, then mark the cue center on frames 30, 35, 38 and 43.',
   sample: 'Synthetic example · Straight stop',
   exampleNote:
     'Calibration and strike are preset. After locking your prediction, try marking the cue ball center at frames 15, 18 and 24.',

@@ -15,6 +15,8 @@ import {
   type Summary,
 } from './analysis'
 import { contactLabel, useLabels } from './copy'
+import { RailReport } from '../video/RailReport'
+import { compareRail } from '../video/railComparison'
 import { TablePlan } from './TablePlan'
 import type { Trial } from './types'
 
@@ -323,6 +325,12 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
           </select>
         </label>
         <Readings observed={observed} model={model} error={error} radius={trial.uncertaintyCm} />
+        {video?.rail && (
+          <RailReport
+            reading={video.rail}
+            comparison={shot ? compareRail(video.rail, shot, video.fps) : undefined}
+          />
+        )}
         <Series stats={stats} ball={model.key === 'ball'} />
         {confirm && <p role="alert">{t.erase}</p>}
         <div className="trial-actions">

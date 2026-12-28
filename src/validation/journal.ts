@@ -2,6 +2,7 @@ import { readInputs, record } from '../inputs'
 import { L, W, type Point } from '../physics/model'
 import { isClipId } from '../video/clipId'
 import { isVideoFps } from '../video/frames'
+import { readRail } from '../video/rail'
 import { readSpeedEvidence } from '../video/speed'
 import { checkWindow } from './videoRest'
 import {
@@ -86,8 +87,8 @@ export function hasPocketConflict({ contacts, cueRest, objectRest }: Observation
   )
 }
 
-/** Recheck the observations after loading. A video trial can only attest to
- * the measured white ball finish, never a simulated contact or object result. */
+/** Rebuild one measured cue finish and any supporting video measurements.
+ * Keep the finite rail chords separate from instantaneous contact readings. */
 function readVideo(raw: unknown, trial: Trial): VideoEvidence | undefined {
   const { contacts, cueRest, objectRest, uncertaintyCm } = trial
   if (!record(raw) || contacts.length || objectRest || !cueRest || cueRest === 'pocket') return
@@ -116,6 +117,17 @@ function readVideo(raw: unknown, trial: Trial): VideoEvidence | undefined {
   if (end.x !== cueRest.x || end.y !== cueRest.y) return
   const video: VideoEvidence = { source, clipId, fps, strikeFrame, frames: result.frames }
   if (speed) video.speed = speed
+  if (raw.rail !== undefined) {
+    const rail = readRail(raw.rail, {
+      strikeFrame,
+      fps,
+      uncertaintyCm,
+      object: trial.setup.object,
+      speed,
+    })
+    if (!rail || rail.frames[3] >= result.frames[0].frame) return
+    video.rail = rail
+  }
   return video
 }
 
@@ -221,6 +233,15 @@ export function loadJournal(): Journal {
   return session ?? readStorage()
 }
 
+/** Save the four measured centers and event order. The angles and their
+ * uncertainty bounds are derived from these observations on every load. */
+function storedTrial(trial: Trial) {
+  const video = trial.video
+  if (!video?.rail) return trial
+  const { rail, frame, frames, points, previous } = video.rail
+  return { ...trial, video: { ...video, rail: { rail, frame, frames, points, previous } } }
+}
+
 function update(log: Journal, entries: Trial[]): Journal {
   // Recheck the snapshot before writing in case another tab changed or upgraded it.
   const current = log.temporary ? log : readStorage()
@@ -230,7 +251,10 @@ function update(log: Journal, entries: Trial[]): Journal {
     JSON.stringify(current.entries) === JSON.stringify(log.entries)
   ) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: 1, entries }))
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ schemaVersion: 1, entries: entries.map(storedTrial) }),
+      )
       return { ...log, entries, skipped: 0 }
     } catch {
       // Quota and access failures leave the previous stored data intact.

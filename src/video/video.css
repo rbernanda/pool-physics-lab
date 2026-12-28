@@ -533,7 +533,7 @@
   font-weight: bold;
   color: #86f1ff;
 }
-.clip-speed summary {
+:is(.clip-speed, .clip-rail) > summary {
   padding: 8px 12px;
   flex-wrap: wrap;
   min-height: 48px;
@@ -541,25 +541,25 @@
   border: 1px solid #35545b;
   gap: 7px;
 }
-.clip-speed summary b {
+:is(.clip-speed, .clip-rail) > summary b {
   margin-left: auto;
   color: #86f1ff;
 }
-.clip-speed summary:after {
+:is(.clip-speed, .clip-rail) > summary:after {
   content: '+';
   font-size: 20px;
 }
-.clip-speed[open] summary {
+:is(.clip-speed, .clip-rail)[open] > summary {
   border-radius: 10px 10px 0 0;
 }
-.clip-speed[open] summary:after {
+:is(.clip-speed, .clip-rail)[open] > summary:after {
   content: '−';
 }
-.clip-speed .clip-trial {
+:is(.clip-speed, .clip-rail) > .clip-trial {
   border-top: none;
   border-radius: 0 0 10px 10px;
 }
-.clip-speed select {
+:is(.clip-speed, .clip-rail) select {
   flex: 2 1 auto;
   min-width: 0;
   padding: 0 5px;
@@ -584,9 +584,9 @@
 .clip-speed-info .spread b {
   color: var(--green);
 }
-.clip-speed .primary {
+:is(.clip-speed, .clip-rail) .primary {
   background: #86f1ff;
 }
-.clip-speed .primary:hover:not(:disabled) {
+:is(.clip-speed, .clip-rail) .primary:hover:not(:disabled) {
   background: #b7f6ff;
 }

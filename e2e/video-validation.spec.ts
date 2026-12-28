@@ -282,3 +282,76 @@ test('keeps the reviewed launch speed through later rest marks, holdout reload a
     ].map(col),
   ).toEqual(['holdout', 'cloth-1', '2.1', '18', String(average), String(trial.setup.speed), '3'])
 })
+
+test('preserves the observed rail across holdout review and reload when the model hits a ball first', async ({
+  page,
+  isMobile,
+}) => {
+  const button = press(page),
+    dialog = lab(page)
+  await prepare(page, isMobile, 'holdout')
+  const rail = dialog.locator('details.clip-rail')
+  await rail.locator('summary').click()
+  await rail.getByLabel('Rail terukur').selectOption('right')
+  await jump(page, 36)
+  await button('Tandai pantulan').click()
+  // Deliberately supply the rail-bounce centers to the isolated review fixture.
+  // Its straight-stop setup predicts ball contact first, so angles cannot be paired.
+  for (const [at, x, y] of [
+    [30, 377.5, 296.6],
+    [35, 404.3, 281.1],
+    [38, 406, 271.9],
+    [43, 395.7, 256.6],
+  ]) {
+    await jump(page, at)
+    await mark(page, x, y, isMobile)
+  }
+  await rail.getByRole('checkbox').check()
+  await button('Kunci sudut').click()
+  for (const at of [48, 52, 56]) await point(page, isMobile, at)
+  await button('Tinjau percobaan').click()
+  const comparison = dialog.locator('.rail-comparison')
+  await expect(dialog.locator('.rail-report')).toContainText('Rail kanan · F 36')
+  await expect(comparison).toHaveCount(0)
+  await expect(overlay(page).locator('.video-model')).toHaveCount(0)
+  expect(await journal(page)).toBeNull()
+  await dialog.getByRole('checkbox').check()
+  await button('Simpan & bandingkan').click()
+  await expect(comparison).toContainText('Urutan kontak berbeda')
+  const entries = JSON.parse((await journal(page))!).entries
+  expect(entries).toHaveLength(1)
+  expect(entries[0]).toMatchObject({
+    contacts: [],
+    sample: 'holdout',
+    protocol: 'stop',
+    video: {
+      rail: { rail: 'right', frame: 36, frames: [30, 35, 38, 43] },
+      frames: [{ frame: 48 }, { frame: 52 }, { frame: 56 }],
+    },
+  })
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await page.getByRole('button', { name: 'Validasi meja', exact: true }).click()
+  await button('Hasil (1)').click()
+  await expect(comparison).toContainText('Urutan kontak berbeda')
+  await expect(comparison).toContainText('Bola 1')
+  await expect(comparison.locator('table')).toHaveCount(0)
+  await checkSize(page)
+  const pending = page.waitForEvent('download')
+  await button('Ekspor CSV').click()
+  const csv = await readFile(await (await pending).path(), 'utf8')
+  const [header, ...rows] = csv.trim().split('\r\n')
+  expect(rows).toHaveLength(1)
+  const row = rows[0].split(',')
+  const col = (name: string) => row[header.split(',').indexOf(name)]
+  expect(
+    ['marker', 'rail_status', 'rail_side', 'rail_frame', 'rail_model_actual'].map(col),
+  ).toEqual(['cueRest', 'mismatch', 'right', '36', 'ball'])
+  for (const side of ['entry', 'exit']) {
+    expect(Number(col('rail_' + side + '_deg'))).toBeGreaterThan(0)
+    expect(col('rail_model_' + side + '_deg')).toBe('')
+    expect(col('rail_model_instant_' + side + '_deg')).toBe('')
+    expect(col('rail_delta_' + side + '_deg')).toBe('')
+  }
+})

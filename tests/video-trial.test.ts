@@ -11,6 +11,9 @@ import {
   type Plan,
 } from '../src/video/trial'
 import type { RestWindow } from '../src/validation/videoRest'
+import { measureSpeed, speedEvidence } from '../src/video/speed'
+import { railTrial } from './fixtures/railTrial'
+
 const clip = 'a'.repeat(64)
 const setup = straight('stop')
 const plan: Plan = { purpose: 'holdout', equipment: '  Table A ', surface: 'Cloth B', real: true }
@@ -56,4 +59,51 @@ it('permits analysis while keeping unverified clips and incomplete plans out of 
 it('uses a protocol only for an exact match of the launch and layout', () => {
   for (const protocol of protocols) expect(matchingProtocol(protocolSetup(protocol))).toBe(protocol)
   expect(matchingProtocol({ ...setup, speed: setup.speed + 1e-6 })).toBe('custom')
+})
+
+it('keeps a reviewed rebound separate from contact events and cross-checks the launch cutoff', () => {
+  const { setup, video, uncertaintyCm } = railTrial()
+  const { rail, fps, strikeFrame, frames } = video
+  const input = {
+    setup,
+    fps,
+    strikeFrame,
+    uncertaintyCm,
+    firstContactFrame: rail.frame,
+    endFrame: 18,
+    marks: [
+      { time: strikeFrame / fps, position: setup.cue },
+      { time: 18 / fps, position: vec(0.878, 1.495) },
+    ],
+  }
+  const measured = measureSpeed(input)
+  if (!measured.ok || measured.value.launch === undefined) throw new Error('Invalid launch fixture')
+  const speed = speedEvidence(input, measured)!
+  const effective = { ...setup, speed: measured.value.launch }
+  const save = (firstContactFrame: number) =>
+    videoTrial(
+      plan,
+      clip,
+      effective,
+      fps,
+      strikeFrame,
+      uncertaintyCm,
+      frames,
+      'bounce',
+      12345,
+      { ...speed, firstContactFrame },
+      rail,
+    )
+  const saved = save(36)
+  expect(saved).toMatchObject({
+    sample: 'holdout',
+    cueRest: frames[2].position,
+    contacts: [],
+    video: { speed, rail },
+  })
+  expect(saved!.video!.rail!.points[0]).not.toBe(rail.points[0])
+  expect(save(35)).toBeUndefined()
+  rail.previous.push({ frame: 25, kind: 'ball' })
+  expect(save(36)).toBeUndefined()
+  expect(save(25)?.video?.rail).toStrictEqual(rail)
 })

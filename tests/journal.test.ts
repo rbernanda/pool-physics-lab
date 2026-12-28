@@ -6,6 +6,7 @@ import { predictions, summarizeTrials } from '../src/validation/analysis'
 import type { Trial, VideoEvidence } from '../src/validation/types'
 import { protocols } from '../src/validation/types'
 import { fittedTrial } from './fixtures/fittedSpeed'
+import { railTrial } from './fixtures/railTrial'
 
 const key = 'pool-physics-lab:trials:v1'
 const storage = new Map<string, string>()
@@ -395,4 +396,68 @@ it.each([1, 2])('avoids overwriting another tab’s version %i update', (schemaV
   expect(deleted).toMatchObject({ temporary: true, unsupported: schemaVersion === 2, entries: [] })
   expect(storage.get(key)).toBe(raw)
   expect(api.loadJournal()).toEqual(deleted)
+})
+
+it('stores only raw rail evidence and remeasures on reload without adding a contact trial', async () => {
+  const trial = railTrial()
+  const { rail } = trial.video
+  Object.assign(rail, { model: { time: 0.71 }, entry: { angle: 82 }, exit: { angle: 83 } })
+  Object.assign(rail.points[0], { filename: 'private.mp4' })
+  const log = api.addTrial(api.loadJournal(), trial)
+  const stored = JSON.parse(storage.get(key)!).entries
+  expect(stored).toHaveLength(1)
+  const { frame, frames, points, previous } = railTrial().video.rail
+  expect(stored[0].video.rail).toStrictEqual({ rail: 'right', frame, frames, points, previous })
+  rail.points[0].x = 0
+  expect(log.entries).toStrictEqual([railTrial()])
+  vi.resetModules()
+  const reopened = await import('../src/validation/journal')
+  const saved = reopened.loadJournal()
+  expect(saved).toStrictEqual(log)
+  const [row] = saved.entries
+  expect(reopened.addTrial(saved, { ...row, id: 'duplicate' })).toBe(saved)
+  const expected = predictions(practice(row.setup))
+  expect(summarizeTrials(saved.entries, row, expected, 'cueRest')).toMatchObject({ total: 1, n: 1 })
+  expect(summarizeTrials(saved.entries, row, expected, 1)).toMatchObject({
+    matched: 0,
+    entryAngle: { n: 0 },
+    exitAngle: { n: 0 },
+  })
+  expect(reopened.addTrial(saved, sample()).temporary).toBe(false)
+  expect(reopened.loadJournal().entries).toStrictEqual([sample(), railTrial()])
+})
+
+it('skips malformed or overlapping rail evidence without downgrading to a finish-only trial', () => {
+  const trial = railTrial()
+  const { video } = trial
+  const r = video.rail
+  for (const rail of [
+    null,
+    { ...r, rail: 'top' },
+    { ...r, rail: 'left' },
+    { ...r, frame: 35 },
+    { ...r, frames: [30, 35, 38] },
+    { ...r, frames: [30, 35, 38, 38] },
+    { ...r, frames: [30, 35, 38, 44.5] },
+    { ...r, points: [...r.points.slice(0, 3), vec(-1, 2)] },
+    { ...r, points: r.points.slice(1) },
+    { ...r, previous: [{ frame: 29, kind: 'pocket' }] },
+    {
+      ...r,
+      previous: [
+        { frame: 29, kind: 'left' },
+        { frame: 28, kind: 'ball' },
+      ],
+    },
+    { ...r, previous: [{ frame: 33, kind: 'ball' }] },
+  ])
+    expect(api.readTrial({ ...trial, video: { ...video, rail } })).toBeUndefined()
+  expect(
+    api.readTrial({ ...trial, contacts: [{ order: 1, key: 'cue:rail:right' }] }),
+  ).toBeUndefined()
+  video.frames[0].frame = r.frames[3]
+  storage.set(key, JSON.stringify({ schemaVersion: 1, entries: [trial, sample()] }))
+  expect(api.loadJournal()).toMatchObject({ entries: [sample()], skipped: 1 })
+  video.frames[0].frame++
+  expect(api.readTrial(trial)).toStrictEqual(trial)
 })

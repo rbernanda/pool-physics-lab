@@ -13,7 +13,7 @@ function Lab({ setup, close }: { setup: Setup; close: () => void }) {
     locale = useLocale()
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const [loaded, setLoaded] = useState<{ file: File | null }>()
+  const [loaded, setLoaded] = useState<{ file: File | null; railExample?: boolean }>()
   const [dirty, setDirty] = useState(false)
   const discard = () => !dirty || window.confirm(t.discard)
   const top = () => dialog.current?.scrollTo(0, 0)
@@ -68,9 +68,13 @@ function Lab({ setup, close }: { setup: Setup; close: () => void }) {
             <Play />
             {t.demo}
           </button>
+          <button className="clip-alt" onClick={() => setLoaded({ file: null, railExample: true })}>
+            <Play />
+            {t.railDemo}
+          </button>
         </section>
       ) : (
-        <Workspace file={loaded.file} initial={setup} dirty={setDirty} top={top} />
+        <Workspace {...loaded} initial={setup} dirty={setDirty} top={top} />
       )}
       <div className="clip-footer">
         <p>{t.local}</p>

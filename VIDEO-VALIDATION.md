@@ -12,6 +12,8 @@ Confirm the shot is real. Enter the equipment and cloth conditions. Follow the [
 
 Use an independent speed reading when available. You can also [estimate launch speed](SPEED.md) before checking rest. If applied, the journal stores two extra positions, the average and original speeds, the selected end frame and any first contact limit. The three rest marks must come later. Keep a first contact limit at or before the first rest mark. The selected dataset stays unchanged. Both exports identify the speed source with `speed_method=manual` or `speed_method=cloth-1`.
 
+To include a [rail measurement](RAIL.md), lock it after any speed estimate. The three rest marks must follow all four angle marks. The journal stores these observed centers and the earlier cue contact sequence with the same trial. Its CSV uses the `rail_` columns for angle evidence and comparison status. Both bundled clips are excluded from the journal.
+
 ## Check the resting center
 
 Estimate **Position uncertainty** by marking a stationary ball repeatedly. Once the cue ball stops, pause and tap its center on three frames. At 30 fps, frames 90, 93 and 96 span 0.20 s.
@@ -22,7 +24,7 @@ Estimate **Position uncertainty** by marking a stationary ball repeatedly. Once 
 
 ## Save and interpret
 
-**Save & compare** records one local trial before revealing model errors. The app stores the cue finish and supporting frame data. Contacts and the 1 ball finish stay blank. The player marks the centers. The app leaves the physics coefficients unchanged.
+**Save & compare** records one local trial before revealing model errors. The app stores the cue finish and supporting frame data. Instantaneous contact readings and the 1 ball finish stay blank. The player marks the centers. The app leaves the physics coefficients unchanged.
 
 **Compare without saving** reveals the errors and ends the option to save this trial in this session. Exclude previously reviewed shots from independent tests.
 
