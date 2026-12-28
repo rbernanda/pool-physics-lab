@@ -33,6 +33,7 @@ import { summarize, attemptsFor } from './progress'
 import { question, grade, signed, format, spinName, validationMessage, flip } from './scoring'
 import { Timeline } from './Timeline'
 import { DebugView } from './DebugView'
+import { ShareShot, LinkNotice } from './ShotSharing'
 import { Practice } from './PracticePanel'
 import { useLocale, setLocale } from './i18n'
 import { copy, diamondUnit } from './copy'
@@ -141,6 +142,9 @@ function Help() {
       <p>{t.stun}</p>
       <p>{t.spinHelp}</p>
       <p>{t.limits}</p>
+      <h3>Ghost Ball</h3>
+      <p>{t.ghostHelp}</p>
+      <p>{t.shareHelp}</p>
       <h3>{t.debug}</h3>
       <p>{t.debugHelp}</p>
     </>
@@ -183,6 +187,7 @@ function Header() {
             <SlidersHorizontal />
             {t.practice}
           </button>
+          <ShareShot />
         </nav>
         <div className="actions">
           <button aria-label={t.progress} onClick={() => open(true)}>
@@ -431,6 +436,7 @@ export function App() {
   return (
     <>
       <Header />
+      <LinkNotice />
       {debug ? (
         <DebugView />
       ) : (

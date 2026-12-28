@@ -3,6 +3,10 @@ import type { Locale } from './i18n'
 const id = {
   debugCanvas: 'Lintasan lengkap di meja. Garis putus-putus menandai normal kontak.',
   debug: 'Debug fisika',
+  ghostHelp:
+    'Di latihan bebas, aktifkan Ghost Ball. Garis kuning menghubungkan pusat kedua bola saat kontak. Garis biru menunjukkan arah bola putih pada cut dengan stun ideal. Setelah memukul, bandingkan lintasan putih dengan garis biru.',
+  shareHelp:
+    'Gunakan ikon bagikan di samping pilihan mode untuk menyalin link posisi saat ini. Penerima bisa mencoba sendiri tanpa melihat tebakanmu.',
   debugHelp:
     'Setelah pukulan selesai, buka Debug fisika di bawah linimasa. Pilih kontak untuk melihat laju, spin dan sudut sebelum dan sesudah benturan. Unduh CSV untuk membandingkan hasil. Di Latihan bebas, buka Koleksi pukulan untuk menyimpan posisi dan pengaturan di browser ini.',
   progressTitle: 'Progres latihan',
@@ -73,6 +77,10 @@ const id = {
 const en: typeof id = {
   debugCanvas: 'Full table trajectory. The dashed line marks the contact normal.',
   debug: 'Physics debug',
+  ghostHelp:
+    'Turn on Ghost Ball in free practice. The gold line joins the centers at contact. The blue line shows the cue ball direction on an ideal stun cut. Shoot and compare the white trail with the blue line.',
+  shareHelp:
+    'Use the share icon next to the mode buttons to copy a link to this setup. The recipient can try the shot without seeing your guess.',
   debugHelp:
     'After the shot, open Physics debug below the timeline. Pick a contact to compare speed, spin and angles before and after impact. Download the CSV to compare runs. In Free practice, open Shot library to save layouts and settings in this browser.',
   progressTitle: 'Practice progress',

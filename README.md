@@ -1,6 +1,6 @@
 # Pool Physics Lab
 
-A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Save setups in the Shot Library and inspect or export a shot in Physics Debug Mode.
+A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Study the first contact with Ghost Ball, share a shot by link, save setups in the Shot Library and inspect or export a shot in Physics Debug Mode.
 
 ## Local setup
 
@@ -42,6 +42,25 @@ Open **Latihan bebas** / **Free practice**, select a cut or straight drill, and 
 - Pocket the 1 ball without scratching and leave the cue ball center inside or on the rim. Crossing the zone during the shot earns nothing. A dashed line connects the final center to the target. Distance uses the same diamond spacing as prediction (31.75 cm). No final distance is shown for a scratch or unfinished simulation.
 - The target is locked during playback. Each saved baseline is measured against the current target for a fair comparison. Editing a shot retains the target. Reset and changing free presets restore the preset target if enabled. Leaving full-table practice clears the zone. These exercises never count toward prediction statistics.
 
+### Ghost Ball and the tangent line
+
+In **Latihan bebas** / **Free practice**, leave the default cut selected and turn on **Ghost Ball** next to the library. The white ring shows where the cue ball center arrives at first contact with the 1 ball. The dashed gold line joins the two centers. The cyan line is perpendicular to it. On an ideal stun cut the cue ball would leave along this tangent.
+
+- Drag a ball or change the aim, power, tip or cloth. For a kick shot, the white approach follows the rebound up to the first ball contact. A miss or an early stop has no ghost. On a full hit the tangent has no preferred direction.
+- Shoot and compare the solid paths with the dashed references. The card reports the cut angle, surviving roll or draw, and any measurable throw of the 1 ball in the model. Try a different tip height to see how cloth friction changes the cue ball's path.
+- The guide stays active across editable presets and spin comparisons. Loading a saved or shared shot starts with it off. The guide is unavailable in scored predictions and the guided far-first example. See [the geometry note](PHYSICS.md#first-contact-geometry).
+
+### Share a shot
+
+Choose the share icon beside the mode buttons, then **Salin link** / **Copy link**. When clipboard access is unavailable the field selects the link for manual copying. The recipient needs access to the same app address. A local address works on the serving device and a private preview retains its access restrictions.
+
+- Free links include the initial ball positions, preset, aim, launch speed, tip, cloth and optional target. Guided links include rail count, layout, orientation and spin. The link always uses the current shot, including after a spin comparison.
+- The recipient gets an unplayed setup. A prediction starts at the midpoint, with no answer until **Pukul** / **Shoot**. Opening a link clears the temporary comparison, undo and playback. It leaves the local language, library and completed attempts intact.
+- A versioned URL fragment holds the inputs. It is readable by anyone with the link. The fragment is omitted from the HTTP request. No saved names, guesses, output frames, scores, account details or history are included. The app strips credentials, query parameters and older fragments when constructing a link.
+- Reloading a shared URL reopens its original inputs. Use the share button to copy any changes. A malformed link, unknown format or different model version shows a warning and leaves the active setup intact.
+
+To try a rail-first free shot locally, append `#shot=1~planar-1~free~cut~0.36~2.12~0.767~1.72~0.35~2.6~-0.12~0.05~0.2~0.55~0.81~0.08` to the app URL. Turn on Ghost Ball and watch the cue reach the far rail before contacting the 1 ball. The model pots the 1 ball in the right side pocket and stops the cue center about 0.5 cm from the target center. **Compare spin** reverses the horizontal tip offset and the cue misses the 1 ball. This demonstration uses a target chosen near the simulated finish. It is a reproducible exercise and carries no experimental accuracy claim.
+
 ### Repeat an experiment
 
 1. In **Latihan bebas → Koleksi pukulan** / **Free practice → Shot library**, name the current setup and choose **Simpan** / **Save**. Try a straight draw shot with an 8 cm target. The library saves the original ball positions, aim, launch speed, tip, cloth friction, preset, optional target and model version. Saving after a shot captures its starting setup.
@@ -63,7 +82,8 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/physics/` contains DOM-free SI state, impulses, cloth integration, event detection and snapshots.
 - `src/scenarios.ts` generates the brief's six pairs and mirrors. `src/practice.ts` defines legal free setups and strike presets. `src/scoring.ts` derives grades from events. See [the model note](PHYSICS.md).
 - `src/store.ts` coordinates Zustand transitions. `src/progress.ts` validates stored rows and computes statistics. `src/playback.ts` samples one trajectory per shot. Animation time runs outside React.
-- `src/library.ts` validates and persists shot inputs. `src/telemetry.ts` pairs exact frame references with contacts and writes locale-independent CSV. `src/DebugView.tsx` drives numeric readouts directly from the external playback clock.
+- `src/ghost.ts` derives contact geometry from an existing solution. `src/inputs.ts` validates shared inputs for the local library and `src/sharing.ts`. The link parser caps the fragment at 512 characters and accepts a complete, versioned set of fields.
+- `src/library.ts` persists shot inputs. `src/telemetry.ts` pairs exact frame references with contacts and writes locale-independent CSV. `src/DebugView.tsx` drives numeric readouts directly from the external playback clock.
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
@@ -80,4 +100,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for real-table validation, Ghost Ball & Tangent Line, Shot Sharing, squirt and swerve, and video analysis.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for real-table validation, squirt and swerve, and video analysis.

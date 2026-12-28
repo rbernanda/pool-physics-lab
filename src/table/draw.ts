@@ -5,6 +5,7 @@ import { useLab } from '../store'
 import { frameAt, sample } from '../playback'
 import { format } from '../scoring'
 import { evaluateZone } from '../zone'
+import type { GhostContact } from '../ghost'
 import { project, scale, circle, gold, white, radius, rim, top, lime, ice } from './art'
 
 type C = CanvasRenderingContext2D
@@ -118,6 +119,42 @@ function drawZone(c: C, s: State) {
   }
   c.restore()
 }
+/** Geometric references at contact, clipped to the cloth. The full-hit
+ * tangent extends equally in both directions since neither is preferred. */
+function drawGuide(c: C, hit: GhostContact) {
+  const { center, normal, tangent, full } = hit
+  const at = (n: number, t: number) => project(add(add(center, normal, n), tangent, t))
+  c.save()
+  c.beginPath()
+  c.rect(rim, top, 1000, 2000)
+  c.clip()
+  c.shadowColor = '#00261f'
+  c.shadowBlur = 6
+  const ghost = project(center)
+  circle(c, ghost, radius, '#ffffff42')
+  line(c, [at(-0.14, 0), at(0.52, 0)], gold, 5, [18, 10])
+  line(c, [at(0, full ? -0.37 : -0.14), at(0, full ? 0.37 : 0.52)], ice, 6, [30, 11])
+  circle(c, ghost, radius, white, 4)
+  circle(c, ghost, 5, white)
+  // Use a quadrant with space for the right-angle mark, even near a rail.
+  for (const [n, t] of [
+    [-1, 1],
+    [1, 1],
+    [-1, -1],
+    [1, -1],
+  ]) {
+    const a = at(n * 0.051, 0),
+      b = at(n * 0.051, t * 0.051),
+      d = at(0, t * 0.051)
+    if (
+      [a, b, d].every((p) => p.x >= rim && p.x <= rim + 1000 && p.y >= top && p.y <= top + 2000)
+    ) {
+      line(c, [a, b, d], white, 5)
+      break
+    }
+  }
+  c.restore()
+}
 function drawDebug(c: C, s: State, time: number) {
   const { shot, phase, debug } = s
   const index = phase === 'playing' ? frameAt(shot, time) : debug!.index
@@ -145,12 +182,14 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
   c.clearRect(0, 0, c.canvas.width, c.canvas.height)
   if (s.debug) return drawDebug(c, s, time)
   if (s.setup) {
+    const hit = s.guide?.contact
     drawZone(c, s)
     if (baseline) {
       path(c, baseline, baseline.duration, 'cue', true)
       path(c, baseline, baseline.duration, 'object', true)
     }
     if (!ready) {
+      if (hit) drawGuide(c, hit)
       path(c, shot, time, 'cue')
       path(c, shot, time, 'object')
       return sample(shot, time)
@@ -158,13 +197,19 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
     const { cue, object, angle } = s.setup
     const p = project(cue)
     stick(c, p, angle)
-    c.save()
-    c.beginPath()
-    c.rect(rim, top, 1000, 2000)
-    c.clip()
-    const aim = vec(Math.sin(angle), -Math.cos(angle))
-    line(c, [p, add(p, aim, 2400)], '#ffffffa0', 3, [12, 10])
-    c.restore()
+    if (hit && s.guide) {
+      // Only the approach is visible before the player strikes.
+      path(c, s.guide.shot, hit.event.before.time, 'cue')
+      drawGuide(c, hit)
+    } else {
+      c.save()
+      c.beginPath()
+      c.rect(rim, top, 1000, 2000)
+      c.clip()
+      const aim = vec(Math.sin(angle), -Math.cos(angle))
+      line(c, [p, add(p, aim, 2400)], '#ffffffa0', 3, [12, 10])
+      c.restore()
+    }
     for (const center of [cue, object]) circle(c, project(center), 36, '#ffffff88', 2)
     return { time: 0, cue: ball(cue), object: ball(object) }
   }

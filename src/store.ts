@@ -12,7 +12,9 @@ import {
 import { flip, grade } from './scoring'
 import { loadAttempts, recordAttempt, type Attempt } from './progress'
 import { clock, frameAt, lessonEnd } from './playback'
-import type { SavedShot } from './library'
+import type { FreeInputs } from './inputs'
+import { ghostContact } from './ghost'
+import { readShotLink } from './sharing'
 import {
   freeStart,
   straight,
@@ -40,6 +42,8 @@ type State = {
   debug?: { index: number; returnTime: number; returnEnd: number; speed: number }
   drill?: Drill
   setup?: Setup
+  guide?: { shot: Result; contact: ReturnType<typeof ghostContact> }
+  linkNotice?: 'loaded' | 'invalid' | 'model' | 'version'
   zone?: Zone
   placing: boolean
   history: { setup: Setup; zone?: Zone }[]
@@ -50,6 +54,7 @@ const ready = {
   revealed: false,
   inspect: undefined,
   debug: undefined,
+  linkNotice: undefined,
   error: undefined,
 } as const
 const opening = guided(initial)
@@ -85,6 +90,7 @@ export function changeLayout(layout: Layout) {
     baseline: undefined,
     drill: layout.index === 5 ? 'far' : undefined,
     setup: undefined,
+    guide: undefined,
     zone: undefined,
     history: [],
     error: validate(shot, layout),
@@ -104,18 +110,49 @@ export function selectDrill(drill: Drill) {
   if (drill === 'far') return changeLayout({ ...initial, index: 5 })
   const setup = drill === 'cut' ? freeStart() : straight(drill)
   const zone = get().zone ? zoneFor(drill) : undefined
-  openShot({ setup, drill, zone })
+  openShot({ setup, drill, zone }, !!get().guide)
 }
-/** Restore editable inputs. Only the next explicit shot runs the free solver. */
-export function openShot({ setup, drill, zone }: Pick<SavedShot, 'setup' | 'drill' | 'zone'>) {
+/** Library entries and links load as unplayed inputs. Only preset changes retain an active guide. */
+export function openShot({ setup, drill, zone }: FreeInputs, showGuide = false) {
   resetTime()
   changeSpeed(1)
-  set({ ...ready, setup, drill, zone, history: [], baseline: undefined })
+  const guide = showGuide ? guideFor(practice(setup)) : undefined
+  set({ ...ready, setup, drill, zone, guide, history: [], baseline: undefined })
+}
+
+// The optional preview owns the trajectory used by the next strike.
+function guideFor(shot: Result) {
+  return { shot, contact: ghostContact(shot) }
+}
+export function toggleGuide() {
+  const { setup, phase, guide, shot } = get()
+  if (!setup || get().debug) return
+  set({ guide: guide ? undefined : guideFor(phase === 'ready' ? practice(setup) : shot) })
 }
 
 function remember(setup: Setup) {
   const { history, zone } = get()
   return [...history.slice(-59), { setup, zone }]
+}
+
+export function clearLinkNotice() {
+  set({ linkNotice: undefined })
+}
+/** Links are inputs only. The recipient always starts a new, unplayed setup. */
+export function loadShotLink(hash: string) {
+  const link = readShotLink(hash)
+  if (!link) {
+    if (get().linkNotice) clearLinkNotice()
+    return false
+  }
+  if (!link.ok) {
+    set({ linkNotice: link.error })
+    return false
+  }
+  if (link.shot.kind === 'free') openShot(link.shot)
+  else changeLayout(link.shot.layout)
+  set({ linkNotice: 'loaded' })
+  return true
 }
 
 export function toggleZone() {
@@ -142,6 +179,7 @@ export function edit(patch: Partial<Setup>, start = true) {
   if (!legal(next)) return false
   set({
     setup: next,
+    guide: get().guide && guideFor(practice(next)),
     history: start ? remember(setup) : history,
     placing: false,
     baseline: patch.cue || patch.object ? undefined : baseline,
@@ -149,11 +187,12 @@ export function edit(patch: Partial<Setup>, start = true) {
   return true
 }
 export function undo() {
-  const { history, setup, baseline } = get()
+  const { history, setup, baseline, guide, phase } = get()
   const last = history.at(-1)
-  if (!last) return
+  if (!last || phase !== 'ready') return
   set({
     ...last,
+    guide: guide && last.setup !== setup ? guideFor(practice(last.setup)) : guide,
     placing: false,
     history: history.slice(0, -1),
     baseline:
@@ -171,7 +210,15 @@ export function changeSpeed(speed: number) {
 function start(shot: Result, fresh: boolean) {
   clock.end = get().setup ? shot.duration : lessonEnd(shot, get().layout.railCount)
   if (fresh || clock.time >= clock.end) clock.seek(0)
-  set({ shot, phase: 'playing', inspect: undefined, placing: false })
+  const guide = get().guide
+  set({
+    shot,
+    phase: 'playing',
+    inspect: undefined,
+    placing: false,
+    linkNotice: undefined,
+    guide: guide && guide.shot !== shot ? guideFor(shot) : guide,
+  })
   if (fresh && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish()
 }
 export function play() {
@@ -182,7 +229,10 @@ export function play() {
     set({ phase: 'playing' })
     return
   }
-  start(phase === 'ready' && setup ? practice(setup) : shot, phase === 'ready')
+  start(
+    phase === 'ready' && setup ? (get().guide?.shot ?? practice(setup)) : shot,
+    phase === 'ready',
+  )
 }
 export function finish() {
   const { shot, layout, guess, revealed, attempts, baseline, drill, debug } = get()

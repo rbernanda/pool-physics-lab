@@ -20,6 +20,7 @@ import { useLab, edit, undo, selectDrill, prepare, play, scrub, compare, type Dr
 import { ZoneControls, ZoneFeedback } from './ZonePanel'
 import { Timeline } from './Timeline'
 import { ShotLibrary } from './ShotLibrary'
+import { GhostGuide, GhostToggle } from './GhostGuide'
 
 const keys: Record<string, Point> = {
   ArrowLeft: vec(-1, 0),
@@ -244,8 +245,9 @@ function PracticeResult() {
 export function Practice() {
   const locale = useLocale()
   const copy = practiceCopy[locale]
-  const { drill, setup, phase, history, baseline, revealed, layout, error, zone } = useLab()
+  const { drill, setup, phase, history, baseline, revealed, layout, error, zone, guide } = useLab()
   const spin = spinName(layout.side, locale)
+  const aimHint = guide ? copy.ghostHint : copy.aimHelp
   const guidedHint =
     locale === 'id'
       ? 'Stun · ' + spin + ' saat kontak. Perhatikan pantulan pertama di rail depan.'
@@ -282,13 +284,15 @@ export function Practice() {
             </option>
           ))}
         </select>
-        <ShotLibrary />
+        <div className="practice-tools">
+          <ShotLibrary />
+          {setup && <GhostToggle />}
+        </div>
         {setup && ready && <ZoneControls />}
-        {(!zone || !ready) && (
-          <p>{!setup ? guidedHint : ready ? copy.aimHelp : copy.inspectHelp}</p>
-        )}
+        {(!zone || !ready) && <p>{!setup ? guidedHint : ready ? aimHint : copy.inspectHelp}</p>}
       </div>
       <div className="controls">
+        {setup && <GhostGuide />}
         {error && <p role="alert">{validationMessage(error, locale)}</p>}
         {ready ? (
           <>

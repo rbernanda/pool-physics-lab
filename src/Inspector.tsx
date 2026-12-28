@@ -1,5 +1,6 @@
 import { railEffect } from './physics/forces'
-import { dot, norm, perp, sub, unit, type Contact, type Point } from './physics/model'
+import { dot, norm, perp, type Contact, type Point } from './physics/model'
+import { forwardSpin, throwDegrees } from './ghost'
 import { format, signed, railName } from './scoring'
 import { useLocale, type Locale } from './i18n'
 import { inspectorCopy } from './inspectorCopy'
@@ -8,11 +9,6 @@ const degrees = (radians: number) => (radians * 180) / Math.PI
 const heading = (v: Point) => degrees(Math.atan2(v.x, v.y))
 const incoming = '#64eaff'
 const outgoing = '#bdf75d'
-
-/** Project horizontal rotation onto the axis of forward roll for this heading. */
-function roll(w: Point, v: Point) {
-  return dot(w, perp(unit(v)))
-}
 
 function explain(event: Contact, guided: boolean, locale: Locale) {
   const copy = inspectorCopy[locale]
@@ -30,15 +26,14 @@ function explain(event: Contact, guided: boolean, locale: Locale) {
     return `Spin ${effect}. Pantulan membentuk sudut ${rebound}° dari garis normal rail.`
   }
   if (guided) return copy.ideal
-  const impulse = sub(after.object.v, before.object.v)
-  const angle = degrees(Math.atan2(dot(impulse, perp(normal)), dot(impulse, normal)))
+  const angle = throwDegrees(event)
   if (Math.abs(angle) >= 0.05) {
     const offset = format(Math.abs(angle), 1, locale)
     return locale === 'en'
       ? `Throw shifts the push on the 1-ball ${offset}° to the ${angle > 0 ? 'left' : 'right'} of the line of centers.`
       : `Throw menggeser arah dorongan pada bola 1 sebesar ${offset}° ke ${angle > 0 ? 'kiri' : 'kanan'} dari garis pusat.`
   }
-  const spin = roll(before.cue.w, before.cue.v)
+  const spin = forwardSpin(before.cue.w, before.cue.v)
   if (Math.abs(spin) < 0.05) return copy.stun
   return spin < 0 ? copy.draw : copy.follow
 }
@@ -86,7 +81,7 @@ export function Inspector({ event, guided }: { event: Contact; guided: boolean }
       (v: typeof a) => (norm(v.v) < 0.0001 ? '—' : format(heading(v.v), 1, locale) + '°'),
     ],
     [copy.speed, (v: typeof a) => format(norm(v.v), 2, locale)],
-    [copy.roll, (v: typeof a) => signed(roll(v.w, norm(v.v) ? v.v : a.v), 1, locale)],
+    [copy.roll, (v: typeof a) => signed(forwardSpin(v.w, norm(v.v) ? v.v : a.v), 1, locale)],
     [copy.side, (v: typeof a) => signed(v.w.z, 1, locale)],
   ] as const
   return (
