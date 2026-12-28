@@ -1,10 +1,10 @@
 # Analisis video
 
-[English guide](VIDEO.md)
+[English guide](video.md)
 
 Buka **Latihan bebas → Analisis video** untuk membandingkan lintasan bola putih dengan prediksi dan simulasi. Aplikasi memproses video di perangkatmu tanpa mengunggahnya. Pilih **Ekspor CSV** sebelum menutup analisis atau memilih **Ganti video**. Sesi berakhir saat video ditutup. Percobaan yang disimpan di jurnal tetap tersedia. File asli tetap utuh.
 
-Untuk menyimpan posisi akhir dari rekaman sendiri ke jurnal, ikuti [panduan validasi dari video](VIDEO-VALIDATION.id.md). Pilih tujuan rekaman sebelum menetapkan awal pukulan.
+Untuk menyimpan posisi akhir dari rekaman sendiri ke jurnal, ikuti [panduan validasi dari video](video-validation.id.md). Pilih tujuan rekaman sebelum menetapkan awal pukulan.
 
 ## Coba video contoh
 
@@ -18,7 +18,7 @@ Untuk menyimpan posisi akhir dari rekaman sendiri ke jurnal, ikuti [panduan vali
 | 18 | 0,600 | 56,17 | 183,17 |
 | 24 | 0,800 | 67,49 | 194,49 |
 
-[Video sintetis](e2e/fixtures/README.md) ini dibuat dengan model yang sama dengan simulasi pembanding. Gunakan contoh ini untuk memeriksa skala, waktu dan penandaan. Akurasi fisik perlu diuji dengan rekaman pukulan nyata.
+[Video sintetis](../../e2e/fixtures/README.md) ini dibuat dengan model yang sama dengan simulasi pembanding. Gunakan contoh ini untuk memeriksa skala, waktu dan penandaan. Akurasi fisik perlu diuji dengan rekaman pukulan nyata.
 
 ## Ukur pukulan di meja
 
@@ -29,9 +29,9 @@ Untuk menyimpan posisi akhir dari rekaman sendiri ke jurnal, ikuti [panduan vali
 5. **Prediksi.** Pada gambar yang dibekukan, seret jari atau ketuk sedikitnya dua titik berbeda di sepanjang perkiraan lintasan. Pilih **Kunci prediksi** atau **Lanjut tanpa prediksi**.
 6. **Tandai.** Jeda video dan ketuk pusat bola putih. Ketuk lagi pada frame yang sama untuk mengoreksi posisi. Pilih **Tertutup** atau **Frame hilang** untuk memutus garis saat posisi tidak diketahui. **Ganti sudut kamera** menghentikan perbandingan mulai frame itu. Mulai sesi baru untuk sudut kamera berikutnya.
 
-Untuk [memperkirakan laju awal](SPEED.id.md), tandai pusat bola putih saat pukulan dan sekali lagi sebelum kontak pertama. Buka **Laju awal** sebelum membandingkan. Jika estimasi dipakai, statistik model melewati seluruh rentang tersebut. CSV video memberi tanda `speed_fit_interval=1` pada baris yang dilewati dan tetap memuat galat tiap titik. Statistik prediksi tetap memakai semua tanda yang bisa dibandingkan karena garis sudah dikunci sebelumnya.
+Untuk [memperkirakan laju awal](speed.id.md), tandai pusat bola putih saat pukulan dan sekali lagi sebelum kontak pertama. Buka **Laju awal** sebelum membandingkan. Jika estimasi dipakai, statistik model melewati seluruh rentang tersebut. CSV video memberi tanda `speed_fit_interval=1` pada baris yang dilewati dan tetap memuat galat tiap titik. Statistik prediksi tetap memakai semua tanda yang bisa dibandingkan karena garis sudah dikunci sebelumnya.
 
-Untuk mengukur satu [pantulan rail](RAIL.id.md), pilih frame kontak dan rail, lalu kunci dua tanda sebelum dan dua tanda setelah pantulan. **Coba pantulan rail** membuka video sintetis dengan pintasan ke lima frame. Jika kamu mengubah tanda sampai frame pengukuran terakhir, laju awal atau ketidakpastian posisi, periksa dan kunci ulang sudutnya.
+Untuk mengukur satu [pantulan rail](rail.id.md), pilih frame kontak dan rail, lalu kunci dua tanda sebelum dan dua tanda setelah pantulan. **Coba pantulan rail** membuka video sintetis dengan pintasan ke lima frame. Jika kamu mengubah tanda sampai frame pengukuran terakhir, laju awal atau ketidakpastian posisi, periksa dan kunci ulang sudutnya.
 
 ## Baca hasil
 
@@ -43,4 +43,4 @@ Tandai pusat bola yang diam pada beberapa frame untuk memperkirakan radius **Ket
 
 Kolom `clip_source` berisi `synthetic_sample` untuk contoh bawaan dan `user_clip` untuk file yang kamu pilih sendiri. File pilihanmu juga bisa berupa simulasi. Kolom `model_status` menandai baris yang dapat dibandingkan dengan `paired`. Abaikan posisi berlabel `camera_cut` karena kalibrasi lama mungkin sudah tidak berlaku.
 
-Untuk [uji independen](VALIDATION.id.md), sisihkan rekaman pukulan nyata sebelum menyetel parameter. Pertahankan parameter selama pengujian dan laporkan jumlah pukulan terpisah dari jumlah frame yang ditandai.
+Untuk [uji independen](validation.id.md), sisihkan rekaman pukulan nyata sebelum menyetel parameter. Pertahankan parameter selama pengujian dan laporkan jumlah pukulan terpisah dari jumlah frame yang ditandai.

@@ -47,7 +47,7 @@ function elapsed(distance: number, forward: number, acceleration: number) {
 /** Estimate the center path from squirt at launch through slide and roll.
  * Squirt uses an assumed natural pivot length. At zero vertical tip offset
  * the elevated cue's impulse tilts the spin axis toward +Y for a right hit.
- * Vertical translation is constrained at the cloth. See PHYSICS.md. */
+ * Vertical translation is constrained at the cloth. See docs/physics.md. */
 export function deflect(stroke: Stroke) {
   for (const key of Object.keys(strokeBounds) as (keyof Stroke)[]) {
     const [lo, hi] = strokeBounds[key]

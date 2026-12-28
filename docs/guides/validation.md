@@ -1,10 +1,10 @@
 # Real-table validation
 
-[Panduan Bahasa Indonesia](VALIDATION.id.md)
+[Panduan Bahasa Indonesia](validation.id.md)
 
 Open **Free practice → Table validation → Record trial**. Start with **Straight stop**. Record the cue ball's resting center, then choose **Save & compare**. This measures agreement with a physical shot. Player guesses never enter the comparison.
 
-A [trial from video](VIDEO-VALIDATION.md) adds one cue ball finish to the same journal. **Repeat manually** copies its inputs for a fresh strike and clears the video evidence and measured outcome.
+A [trial from video](video-validation.md) adds one cue ball finish to the same journal. **Repeat manually** copies its inputs for a fresh strike and clears the video evidence and measured outcome.
 
 ## Before each series
 
@@ -38,7 +38,7 @@ Under **Contact motion**, estimate velocities using short tracks immediately bef
 
 - **Entry** uses the incoming ball's speed, incidence and Z spin. At a ball collision use the cue ball. Measure spin in RPM about the vertical axis, positive counterclockwise from above.
 - **Incidence and rebound** run from 0° along the normal to 90° parallel to the tangent. The normal is perpendicular to the rail or along the line of centers. At the right rail, a horizontal path is 0°.
-- **Throw** uses the line from cue center to 1 ball center at impact. Looking along it, measure the initial direction of the previously stationary 1 ball. Left is positive and right is negative. For a moving 1 ball use its velocity change. See [First contact geometry](PHYSICS.md#first-contact-geometry).
+- **Throw** uses the line from cue center to 1 ball center at impact. Looking along it, measure the initial direction of the previously stationary 1 ball. Left is positive and right is negative. For a moving 1 ball use its velocity change. See [First contact geometry](../physics.md#first-contact-geometry).
 
 ## Read and repeat
 
@@ -46,11 +46,11 @@ Under **Contact motion**, estimate velocities using short tracks immediately bef
 
 For a measured center with a prediction, the detail view places the measured cross at its center and the predicted green ring at the model offset. The cyan circle shows the uncertainty radius. The view scales to fit both the radius and offset. Use the cm values when comparing different shots.
 
-Use **Repeat trial** for each fresh strike. The series summary groups identical setups, speed methods, protocol, model version, equipment, conditions and dataset. A manual repeat of a [video estimate](SPEED.md) keeps the effective launch as an editable input and starts a separate manual series. Each measurement point has its own counts. Report mismatches and unpaired readings alongside the sample size for each quantity.
+Use **Repeat trial** for each fresh strike. The series summary groups identical setups, speed methods, protocol, model version, equipment, conditions and dataset. A manual repeat of a [video estimate](speed.md) keeps the effective launch as an editable input and starts a separate manual series. Each measurement point has its own counts. Report mismatches and unpaired readings alongside the sample size for each quantity.
 
 - Position error is the distance from measured to predicted center. Compare mean distance, root mean square distance (RMSE), signed X/Y bias and the count within each trial's uncertainty radius, including the boundary.
 - For motion readings, bias is the mean signed error. Mean absolute error (MAE) ignores sign. Missing values contribute to neither metric.
 
 **Export CSV** downloads all valid trials in this browser, including equipment and cloth descriptions. Each observed contact or finish has one row. Positions use meters, position errors use cm and aim uses radians. The file records time in Unix milliseconds, speed in m/s, spin in RPM and contact angles in degrees. Blank fields represent missing or inapplicable values. Older model versions retain observations with prediction and error fields blank.
 
-The [planar model](PHYSICS.md) omits cue deflection, swerve, cushion deformation and detailed pocket jaws. Review launch variation and measurement limits before attributing a discrepancy to friction. Document proposed parameter changes, model versions and regressions across all six protocols before adopting a change.
+The [planar model](../physics.md) omits cue deflection, swerve, cushion deformation and detailed pocket jaws. Review launch variation and measurement limits before attributing a discrepancy to friction. Document proposed parameter changes, model versions and regressions across all six protocols before adopting a change.

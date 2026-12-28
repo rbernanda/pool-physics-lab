@@ -1,6 +1,6 @@
 # Perkirakan laju awal dari video
 
-[English guide](SPEED.md)
+[English guide](speed.md)
 
 ## Coba pukulan stop lurus
 
@@ -11,13 +11,13 @@
 
 ## Baca hasilnya
 
-Pada 30 FPS, tiga interval frame berlangsung 0,10 detik. Jarak antara [dua posisi contoh](e2e/fixtures/README.md) sekitar 20 cm, sehingga **laju rata-rata** sekitar 2,0 m/s. Untuk memperkirakan **laju awal**, aplikasi mencari laju saat pukulan yang menghasilkan jarak tersebut dalam model `planar-1` dengan titik pukul dan gesekan kain yang dipilih. Video contoh dibuat dengan laju awal 2,1 m/s dan hanya menguji alur pengukuran.
+Pada 30 FPS, tiga interval frame berlangsung 0,10 detik. Jarak antara [dua posisi contoh](../../e2e/fixtures/README.md) sekitar 20 cm, sehingga **laju rata-rata** sekitar 2,0 m/s. Untuk memperkirakan **laju awal**, aplikasi mencari laju saat pukulan yang menghasilkan jarak tersebut dalam model `planar-1` dengan titik pukul dan gesekan kain yang dipilih. Video contoh dibuat dengan laju awal 2,1 m/s dan hanya menguji alur pengukuran.
 
 ## Gunakan rekaman nyata
 
-Ikuti [panduan kalibrasi](VIDEO.id.md). Gunakan kamera tetap dan FPS konstan. Pilih rentang minimal dua interval frame dan maksimal 0,25 detik. Jika radius ketidakpastian tiap titik adalah r, jarak bisa meleset ±2r. Ketidakpastian setengah frame di tiap ujung memberi batas waktu ±1/FPS detik. Rentang laju rata-rata ini tidak mencakup bias kalibrasi atau galat model dan tidak memiliki tingkat kepercayaan statistik.
+Ikuti [panduan kalibrasi](video.id.md). Gunakan kamera tetap dan FPS konstan. Pilih rentang minimal dua interval frame dan maksimal 0,25 detik. Jika radius ketidakpastian tiap titik adalah r, jarak bisa meleset ±2r. Ketidakpastian setengah frame di tiap ujung memberi batas waktu ±1/FPS detik. Rentang laju rata-rata ini tidak mencakup bias kalibrasi atau galat model dan tidak memiliki tingkat kepercayaan statistik.
 
-Untuk [jurnal validasi](VIDEO-VALIDATION.id.md), pilih **Kalibrasi** atau **Uji independen** sebelum menandai. Utamakan pengukuran laju dari alat terpisah. Jika memakai estimasi video, keluarkan frame yang dipakai untuk estimasi dari uji akurasi independen.
+Untuk [jurnal validasi](video-validation.id.md), pilih **Kalibrasi** atau **Uji independen** sebelum menandai. Utamakan pengukuran laju dari alat terpisah. Jika memakai estimasi video, keluarkan frame yang dipakai untuk estimasi dari uji akurasi independen.
 
 ## Periksa sumber galat
 
@@ -27,4 +27,4 @@ Mengedit tanda dalam rentang estimasi atau mengubah ketidakpastian posisi memuli
 
 ## Ulangi perhitungan
 
-CSV video menandai rentang estimasi dengan `speed_fit_interval=1`. CSV video dan jurnal mencantumkan metode `speed_method` (`manual` atau `cloth-1`) dan laju yang dipakai `start_speed_m_s`. Jika kamu memakai estimasi, keduanya juga menyimpan laju semula `original_speed_m_s`, dua posisi dalam meter, `speed_end_frame`, `average_speed_m_s` dan `first_contact_frame` jika diisi. Untuk mencari frame awal di CSV video, bulatkan `start_s × fps` ke bilangan bulat terdekat. Di jurnal, gunakan `strike_frame`. Lihat [rumus dan asumsi](PHYSICS.md#launch-speed-from-video).
+CSV video menandai rentang estimasi dengan `speed_fit_interval=1`. CSV video dan jurnal mencantumkan metode `speed_method` (`manual` atau `cloth-1`) dan laju yang dipakai `start_speed_m_s`. Jika kamu memakai estimasi, keduanya juga menyimpan laju semula `original_speed_m_s`, dua posisi dalam meter, `speed_end_frame`, `average_speed_m_s` dan `first_contact_frame` jika diisi. Untuk mencari frame awal di CSV video, bulatkan `start_s × fps` ke bilangan bulat terdekat. Di jurnal, gunakan `strike_frame`. Lihat [rumus dan asumsi](../physics.md#launch-speed-from-video).

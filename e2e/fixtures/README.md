@@ -42,7 +42,7 @@ For each encoding, check that all 68 presentation timestamps are within 0.51 ms 
 
 ## Launch speed check
 
-To check [launch speed](../../SPEED.md) on the encoded sample, take the centroid of the white region above at frames 15 through 21. Use the sample corners and `straight('stop')`, a 1 cm marking radius, 30 fps and strike frame 15. Pass the measured centers through each end frame to `measureSpeed` without supplying a contact cutoff. Rounded results in m/s from the two encodings are below.
+To check [launch speed](../../docs/guides/speed.md) on the encoded sample, take the centroid of the white region above at frames 15 through 21. Use the sample corners and `straight('stop')`, a 1 cm marking radius, 30 fps and strike frame 15. Pass the measured centers through each end frame to `measureSpeed` without supplying a contact cutoff. Rounded results in m/s from the two encodings are below.
 
 | End frame | MP4 average | MP4 launch | WebM average | WebM launch |
 | ---: | ---: | ---: | ---: | ---: |

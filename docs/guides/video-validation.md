@@ -1,6 +1,6 @@
 # Validate a shot from video
 
-[Panduan Bahasa Indonesia](VIDEO-VALIDATION.id.md)
+[Panduan Bahasa Indonesia](video-validation.id.md)
 
 Record one real shot per file. Fix the camera overhead, keep all four corners in view and film until the cue ball has clearly stopped. The built-in sample is ineligible for the journal.
 
@@ -8,11 +8,11 @@ Record one real shot per file. Fix the camera overhead, keep all four corners in
 
 Open **Free practice → Video analysis → Choose video**. During calibration, set **Clip purpose**. The default **Analysis only** leaves the journal unchanged. Use **Calibration** to investigate model settings. Reserve fresh **Holdout** shots for testing after you freeze those settings.
 
-Confirm the shot is real. Enter the equipment and cloth conditions. Follow the [video guide](VIDEO.md) to check scale, match the clip FPS and reproduce the launch. At tip contact, choose **Set strike frame** to lock the setup. Draw and lock your prediction or skip it.
+Confirm the shot is real. Enter the equipment and cloth conditions. Follow the [video guide](video.md) to check scale, match the clip FPS and reproduce the launch. At tip contact, choose **Set strike frame** to lock the setup. Draw and lock your prediction or skip it.
 
-Use an independent speed reading when available. You can also [estimate launch speed](SPEED.md) before checking rest. If applied, the journal stores two extra positions, the average and original speeds, the selected end frame and any first contact limit. The three rest marks must come later. Keep a first contact limit at or before the first rest mark. The selected dataset stays unchanged. Both exports identify the speed source with `speed_method=manual` or `speed_method=cloth-1`.
+Use an independent speed reading when available. You can also [estimate launch speed](speed.md) before checking rest. If applied, the journal stores two extra positions, the average and original speeds, the selected end frame and any first contact limit. The three rest marks must come later. Keep a first contact limit at or before the first rest mark. The selected dataset stays unchanged. Both exports identify the speed source with `speed_method=manual` or `speed_method=cloth-1`.
 
-To include a [rail measurement](RAIL.md), lock it after any speed estimate. The three rest marks must follow all four angle marks. The journal stores these observed centers and the earlier cue contact sequence with the same trial. Its CSV uses the `rail_` columns for angle evidence and comparison status. Both bundled clips are excluded from the journal.
+To include a [rail measurement](rail.md), lock it after any speed estimate. The three rest marks must follow all four angle marks. The journal stores these observed centers and the earlier cue contact sequence with the same trial. Its CSV uses the `rail_` columns for angle evidence and comparison status. Both bundled clips are excluded from the journal.
 
 ## Check the resting center
 
@@ -32,4 +32,4 @@ Video errors compare positions at matching times. **Open journal** or **Table va
 
 The journal CSV uses `source=user_clip` for video reviews and `source=manual` for a manual entry. A video review produces one `cueRest` row. It includes the three supporting frame numbers and positions in meters, FPS, strike and finish times in clip seconds, and uncertainty in cm. An exact match to one of the six standard setups gets its protocol name. Other shots use **Current setup**. Use the video CSV for the full time series.
 
-Video and filename stay out of the journal. Use HTTPS or localhost for the local file check. The app reads the file in 4 MiB chunks and derives an ID using Web Crypto. Renaming a clip preserves its ID. The journal stores the ID locally and omits it from the CSV. Duplicate checks cover the same file within the current journal. Count each strike once, even across edits or devices. See the [field protocol](VALIDATION.md) for repeat measurements.
+Video and filename stay out of the journal. Use HTTPS or localhost for the local file check. The app reads the file in 4 MiB chunks and derives an ID using Web Crypto. Renaming a clip preserves its ID. The journal stores the ID locally and omits it from the CSV. Duplicate checks cover the same file within the current journal. Count each strike once, even across edits or devices. See the [field protocol](validation.md) for repeat measurements.

@@ -1,6 +1,6 @@
 # Pool Physics Lab
 
-A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Study the first contact with Ghost Ball, share a shot by link, save setups in the Shot Library and inspect or export a shot in Physics Debug Mode. Use [Table validation](VALIDATION.md) to compare observed shots with the model. The [Squirt & Swerve lab](#squirt-and-swerve) isolates cue-ball deflection before any collision.
+A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Study the first contact with Ghost Ball, share a shot by link, save setups in the Shot Library and inspect or export a shot in Physics Debug Mode. Use [Table validation](docs/guides/validation.md) to compare observed shots with the model. The [Squirt & Swerve lab](#squirt-and-swerve) isolates cue-ball deflection before any collision.
 
 ## Local setup
 
@@ -48,7 +48,7 @@ In **Latihan bebas** / **Free practice**, leave the default cut selected and tur
 
 - Drag a ball or change the aim, power, tip or cloth. For a kick shot, the white approach follows the rebound up to the first ball contact. A miss or an early stop has no ghost. On a full hit the tangent has no preferred direction.
 - Shoot and compare the solid paths with the dashed references. The card reports the cut angle, surviving roll or draw, and any measurable throw of the 1 ball in the model. Try a different tip height to see how cloth friction changes the cue ball's path.
-- The guide stays active across editable presets and spin comparisons. Loading a saved or shared shot starts with it off. The guide is unavailable in scored predictions and the guided far-first example. See [the geometry note](PHYSICS.md#first-contact-geometry).
+- The guide stays active across editable presets and spin comparisons. Loading a saved or shared shot starts with it off. The guide is unavailable in scored predictions and the guided far-first example. See [the geometry note](docs/physics.md#first-contact-geometry).
 
 ### Squirt and swerve
 
@@ -60,7 +60,7 @@ Open **Latihan bebas → Squirt & Swerve** / **Free practice → Squirt & Swerve
 4. Increase speed and watch where rolling begins. A slow shot can stop short, in which case the lab reports the stop instead of predicting a position beyond it. **Balik spin** / **Reverse spin** mirrors the current strike. Try **Shaft & kain** / **Shaft & cloth** to vary the assumed natural pivot length and sliding friction separately.
 5. Reset to the defaults or close the lab. Opening it pauses active playback. The reference lasts only inside the lab. It leaves the current practice setup, shot library, share link, measurements and progress unchanged.
 
-These are [model estimates](PHYSICS.md#squirt-and-swerve-lab). The separate model uses an assumed tip curvature and pivot length. It excludes impact-time cloth friction, airborne motion, other balls and cushions. Its controls do not affect scored or free shots.
+These are [model estimates](docs/physics.md#squirt-and-swerve-lab). The separate model uses an assumed tip curvature and pivot length. It excludes impact-time cloth friction, airborne motion, other balls and cushions. Its controls do not affect scored or free shots.
 
 ### Share a shot
 
@@ -79,15 +79,15 @@ To try a rail-first free shot locally, append `#shot=1~planar-1~free~cut~0.36~2.
 2. Use the small table preview and settings to identify a shot. Load, rename, duplicate or delete it from the list. **Buka** / **Load** clears the temporary baseline, undo history and playback, then waits for **Pukul** / **Shoot**. A different model version requires confirmation. The current model runs the shot. The guided far-rail-first example has no editable strike to save.
 3. After the result appears, open **Debug fisika** / **Physics debug** under the timeline. A selected contact opens on its incoming frame. Use **Lompat ke kontak** / **Jump to contact** to find the launch, a contact, or the last frame. Use the arrows or the focused slider to step one stored snapshot at a time. **Sebelum** / **Before** and **Sesudah** / **After** show the two sides of an impact at the same instant.
 4. Compare the cyan incoming and green outgoing arrows with the dashed normal. Read both centers, speeds and three spin components while playing. The clock shows simulation seconds. Debug includes the complete shot beyond the last scored cushion. The back arrow restores the original playhead and speed. Inspection and replay leave the score unchanged.
-5. Download **CSV**, reload the same setup and repeat. With unchanged inputs and model in the same runtime, both exports should match exactly. To isolate one variable, raise the speed one step, save a second named setup and compare the first collision and resting centers. See [the trace conventions](PHYSICS.md#debug-frames-and-csv) before comparing a guided example with table observations.
+5. Download **CSV**, reload the same setup and repeat. With unchanged inputs and model in the same runtime, both exports should match exactly. To isolate one variable, raise the speed one step, save a second named setup and compare the first collision and resting centers. See [the trace conventions](docs/physics.md#debug-frames-and-csv) before comparing a guided example with table observations.
 
 The library uses the localStorage key `pool-physics-lab:library:v1` with a versioned list of named setups. It stores no trajectories, guesses or progress. Names are trimmed and limited to 60 characters. Invalid or duplicate-ID rows are skipped with a count. The next successful write retains the valid entries. An unreadable collection or unknown schema stays untouched. If storage is blocked, full or changed since the dialog opened, edits stay in memory until reload. Saved setups are local to this browser and origin.
 
 ### Check a shot on a real table
 
-[Panduan pengukuran dalam Bahasa Indonesia](VALIDATION.id.md)
+[Panduan pengukuran dalam Bahasa Indonesia](docs/guides/validation.id.md)
 
-1. Open **Latihan bebas → Validasi meja** / **Free practice → Table validation** with any editable shot. Choose **Stop lurus** / **Straight stop**, one of the other five [protocols](VALIDATION.md#six-protocols), or your current layout.
+1. Open **Latihan bebas → Validasi meja** / **Free practice → Table validation** with any editable shot. Choose **Stop lurus** / **Straight stop**, one of the other five [protocols](docs/guides/validation.md#six-protocols), or your current layout.
 2. Copy the starting centers, aim and tip to a 9 ft table. Enter equipment, cloth conditions and the estimated uncertainty in the center position. Choose **Kalibrasi** / **Calibration** or **Uji independen** / **Holdout** before entering measurements. Adjust speed and tip to reflect the actual launch.
 3. Measure resting centers in cm from the near-left corner or mark a ball pocketed. Add any observed contacts in shot order. Leave unknown values blank. Both decimal commas and points work.
 4. Choose **Simpan & bandingkan** / **Save & compare**. Select a contact or finish to compare the cyan cross with the green model marker. Use **Ulangi pengukuran** / **Repeat trial** for a fresh strike with the same settings. Read the sample counts alongside the errors. This never changes prediction scores or the free-practice setup.
@@ -102,11 +102,11 @@ The journal starts empty. Measurements and inputs stay in this browser and origi
 3. Tap the cue ball center on frames 15, 18 and 24. Choose **Bandingkan** / **Compare**. The cyan marks show your observations. The green model uses the same elapsed time as the clip. Each mark also gets a distance to the nearest point on your dashed yellow prediction. Select a frame number to inspect its signed model error.
 4. Choose **Ekspor CSV** / **Export CSV** before leaving. Clips and annotations stay on the device and are discarded when the session ends. The example uses the same solver as the model. Its errors check software consistency only.
 
-For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indonesia](VIDEO.id.md). Use a fixed camera, a single shot and a known constant frame rate. The lab copies your starting layout. Free practice and scores stay unchanged. **Analysis only** keeps the clip outside the measurement journal.
+For your own video, see the [English guide](docs/guides/video.md) or [panduan Bahasa Indonesia](docs/guides/video.id.md). Use a fixed camera, a single shot and a known constant frame rate. The lab copies your starting layout. Free practice and scores stay unchanged. **Analysis only** keeps the clip outside the measurement journal.
 
 ### Estimate launch speed
 
-[English guide](SPEED.md) · [Panduan Bahasa Indonesia](SPEED.id.md)
+[English guide](docs/guides/speed.md) · [Panduan Bahasa Indonesia](docs/guides/speed.id.md)
 
 1. In the sample, mark frames 15 and 18. Before comparing, expand **Laju awal** / **Launch speed** and select frame 18. About 20 cm in 0.10 s gives an average near 2 m/s. The estimated launch is near 2.1 m/s because the cue ball slows on the cloth.
 2. Check the two ranges for average speed. One varies marking position, the other timing. Inspect the intervening frames for obscured motion or contact. Optionally set **Kontak pertama** / **First contact** on frame 21 to exclude it and all later frames from the estimate.
@@ -114,7 +114,7 @@ For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indones
 
 ### Measure a rail rebound
 
-[English guide](RAIL.md) · [Panduan Bahasa Indonesia](RAIL.id.md)
+[English guide](docs/guides/rail.md) · [Panduan Bahasa Indonesia](docs/guides/rail.id.md)
 
 1. Open **Analisis video → Coba pantulan rail** / **Video analysis → Try rail bounce**. Set the strike at frame 15, then lock or skip your prediction.
 2. Use the frame shortcuts below the video. Pause at frame **36**. Under **Sudut rail** / **Rail angles**, select the right rail and choose **Tandai pantulan** / **Mark bounce**. Mark the cue center at **30, 35, 38 and 43**. The shortcuts only move the playhead.
@@ -123,7 +123,7 @@ For your own video, see the [English guide](VIDEO.md) or [panduan Bahasa Indones
 
 ### Validate a real shot from video
 
-[English guide](VIDEO-VALIDATION.md) · [Panduan Bahasa Indonesia](VIDEO-VALIDATION.id.md)
+[English guide](docs/guides/video-validation.md) · [Panduan Bahasa Indonesia](docs/guides/video-validation.id.md)
 
 1. Choose **Pilih video** / **Choose video**. Under **Tujuan rekaman** / **Clip purpose**, select **Kalibrasi** / **Calibration** or **Uji independen** / **Holdout**. Confirm a real shot and enter the equipment and cloth conditions. Use HTTPS or localhost for the local file check.
 2. Calibrate the table, check scale and match the launch. Set the strike and lock or skip the prediction. Mark the cue ball after it settles on three frames spanning at least 0.20 s. For example, use frames 90, 93 and 96 at 30 fps.
@@ -141,7 +141,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 ## Engineering
 
 - `src/physics/` contains DOM-free SI state, impulses, cloth integration, kinematics, event detection, snapshots, and the isolated `deflection-1` solver (`src/physics/deflection.ts`).
-- `src/domain/` holds pure, DOM-free shot models shared across features: guided pairs and mirrors (`scenarios.ts`), legal free setups and strike presets (`practice.ts`), target zone geometry (`zone.ts`), first-contact geometry (`ghost.ts`), shared input validation (`inputs.ts`), and trajectory sampling + external playback clock (`playback.ts`). See [the model note](PHYSICS.md).
+- `src/domain/` holds pure, DOM-free shot models shared across features: guided pairs and mirrors (`scenarios.ts`), legal free setups and strike presets (`practice.ts`), target zone geometry (`zone.ts`), first-contact geometry (`ghost.ts`), shared input validation (`inputs.ts`), and trajectory sampling + external playback clock (`playback.ts`). See [the model note](docs/physics.md).
 - `src/locales/{id,en}/` stores namespace-scoped JSON translation catalogs loaded statically by `i18next` + `react-i18next` with typed keys in `src/types/i18next.d.ts`.
 - `src/shared/` provides the `i18next` configuration and locale helpers (`i18n.ts`), locale-aware formatting (`format.ts`), and CSV download helpers (`download.ts`).
 - `src/state/labStore.ts` coordinates Zustand transitions while animation time runs outside React.
@@ -155,8 +155,8 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
   - `library/` persists named shot inputs locally (`library.ts`).
   - `sharing/` encodes and parses versioned URL fragments capped at 512 characters (`sharing.ts`).
   - `deflection/` renders the Squirt & Swerve measurement plane, controls, reference and bilingual coaching.
-  - `validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. `videoRest.ts` checks the three supporting observations both on review and when the journal reopens. See [measurement conventions](PHYSICS.md#real-table-comparisons) and [how a measured finish is selected](PHYSICS.md#video-assisted-validation).
-  - `video/` separates browser playback and SVG annotations from the [table projection and comparisons](PHYSICS.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking. `speedMath.ts` estimates a launch using the existing cloth impulses, `speed.ts` checks selected frames and saved evidence ([assumptions and limits](PHYSICS.md#launch-speed-from-video)), `rail.ts` checks measured chords against table geometry and occlusions, and `railComparison.ts` matches the reviewed cue sequence to an existing shot ([angle conventions and uncertainty](PHYSICS.md#rail-angles-from-video)).
+  - `validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. `videoRest.ts` checks the three supporting observations both on review and when the journal reopens. See [measurement conventions](docs/physics.md#real-table-comparisons) and [how a measured finish is selected](docs/physics.md#video-assisted-validation).
+  - `video/` separates browser playback and SVG annotations from the [table projection and comparisons](docs/physics.md#video-measurements). The [synthetic clip](e2e/fixtures/README.md) exercises frame seeking, scale and center marking. `speedMath.ts` estimates a launch using the existing cloth impulses, `speed.ts` checks selected frames and saved evidence ([assumptions and limits](docs/physics.md#launch-speed-from-video)), `rail.ts` checks measured chords against table geometry and occlusions, and `railComparison.ts` matches the reviewed cue sequence to an existing shot ([angle conventions and uncertainty](docs/physics.md#rail-angles-from-video)).
 - `tests/` mirrors `src/` with Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
 ```sh
@@ -172,4 +172,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-The [prioritized backlog](BACKLOG.md) starts with contact timing sensitivity (±½ frame). It also covers the independent table pilot, launch speed checks, held-out calibration tests and evaluation of cue effects on the full table.
+The [prioritized backlog](docs/backlog.md) starts with contact timing sensitivity (±½ frame). It also covers the independent table pilot, launch speed checks, held-out calibration tests and evaluation of cue effects on the full table.

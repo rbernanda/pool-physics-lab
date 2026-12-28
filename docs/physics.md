@@ -88,7 +88,7 @@ The signed throw angle uses the 1 ball's velocity change Δv and equals atan2(Δ
 
 ## Real-table comparisons
 
-Use the [field guide](VALIDATION.md) to collect observations. The six protocols exercise the existing `planar-1` solver. All automated test measurements are synthetic. No real-table data or coefficient fit ships with the app.
+Use the [field guide](guides/validation.md) to collect observations. The six protocols exercise the existing `planar-1` solver. All automated test measurements are synthetic. No real-table data or coefficient fit ships with the app.
 
 - Match a contact by its one-based order across both balls, kind, participating ball and rail where applicable. Unrecorded orders are unknown. Once an observed key disagrees or its model event is missing, later contacts have no numeric errors. Compare final outcomes independently only when the solver reaches rest. Pocketed vs on-table is categorical.
 - Simulated centers, entry speed, incidence and vertical spin come from the exact pre-impact state. For a ball collision, use the cue center and velocity. For a cushion, measure the outgoing angle from the post-impact velocity. Angles to the normal use atan2(|v·t|, |v·n|) in degrees and are undefined at zero speed. Throw uses the signed impulse angle above.
@@ -98,7 +98,7 @@ Use the [field guide](VALIDATION.md) to collect observations. The six protocols 
 
 ## Video measurements
 
-The [video lab](VIDEO.md) runs the existing `planar-1` practice simulation once per review. The plots and distance export use that result. No coefficients are fitted. In the bundled example the model also generated the video, so agreement only checks the measurement workflow.
+The [video lab](guides/video.md) runs the existing `planar-1` practice simulation once per review. The plots and distance export use that result. No coefficients are fitted. In the bundled example the model also generated the video, so agreement only checks the measurement workflow.
 
 - **Geometry.** A homography maps the normalized image (origin at top left, y down) to the 1.27 × 2.54 m cloth plane. Use the intersections of the extended cushion lines, starting near left and moving through near right, far right and far left. Reversed, crossed, concave and nearly degenerate selections are rejected. Correct ordering and a stationary camera are still assumptions. Check known distances at several locations. Lens distortion, camera motion and projecting a ball center 28.575 mm above the cloth onto that plane can bias positions.
 - **Timing.** For frame index `i` and strike index `i0`, elapsed time is `(i − i0) / fps`. Nominal frame zero starts at clip time zero. The browser seeks 0.2 frame into each interval to tolerate timestamp rounding. Fractional presets use the corresponding 1000/1001 rates. A paused frame is an estimate for constant-rate video. Variable timestamps, dropped frames, slow-motion encoding and a misidentified strike can shift the comparison. At 2 m/s, a one-frame shift at 30 fps means roughly 6.7 cm of travel.
@@ -107,7 +107,7 @@ The [video lab](VIDEO.md) runs the existing `planar-1` practice simulation once 
 
 ## Launch speed from video
 
-[Launch speed](SPEED.md) is optional. For the marked strike and end centers in meters, take their straight-line distance `d` and the difference `k` in frame indices. At constant frame rate `f`, duration `T = k/f` and observed average speed `d/T` assume a straight path without reversal. Require at least two frame intervals so that even the shortest timing bound stays positive. The 0.25 s maximum is a review heuristic to limit the unobserved path and the influence of model assumptions.
+[Launch speed](guides/speed.md) is optional. For the marked strike and end centers in meters, take their straight-line distance `d` and the difference `k` in frame indices. At constant frame rate `f`, duration `T = k/f` and observed average speed `d/T` assume a straight path without reversal. Require at least two frame intervals so that even the shortest timing bound stays positive. The 0.25 s maximum is a review heuristic to limit the unobserved path and the influence of model assumptions.
 
 For a marking radius `r` in meters, display two separate sensitivity ranges for the **average**, in m/s.
 
@@ -124,7 +124,7 @@ Neither range covers both errors together, a systematic clock offset, camera geo
 
 ## Rail angles from video
 
-The [rail workflow](RAIL.md) measures one rebound per clip. Choose the nearest contact frame H, with two cue centers A, B before and C, D after it in strict time order. Each must be within 0.35 s of H. This bound limits extrapolation and path curvature. It is a review heuristic. Contact location and velocity need not be visible on a single frame.
+The [rail workflow](guides/rail.md) measures one rebound per clip. Choose the nearest contact frame H, with two cue centers A, B before and C, D after it in strict time order. Each must be within 0.35 s of H. This bound limits extrapolation and path curvature. It is a review heuristic. Contact location and velocity need not be visible on a single frame.
 
 **Geometry.** Let n be the inward rail normal. The tangent t points along +y for the long rails and +x for the short rails. For displacements `v = B − A` and `D − C` in calibrated meters, use `atan2(|v·t|, |v·n|)` in degrees. The normal component must be negative on entry and positive on exit. If either center may be misplaced by a radius r, the displacement can move by up to 2r. Tangents to that error disk give a half-angle `asin(2r/‖v‖)`. Fold the range at 0° and limit it to 90°. Reject lengths or normal components of magnitude at most 2r. A tangential component of magnitude at most 2r leaves the direction along the rail unresolved. The diagram orients the cushion horizontally with increasing tangent coordinate to the right.
 
@@ -134,11 +134,11 @@ To check consistency at H, continue each chord from its nearer endpoint by time 
 
 **Comparison.** Use the full sequence of cue ball collisions through H, including earlier ball hits and rails. Ignore events involving only the 1 ball. A missing event or a mismatch ends pairing at that point. For a match at solver time τ, sample each model center at `τ + (frame − H)/fps` with the same interpolator as video playback. Withhold paired angles and differences if another cue contact occurs in the model window, motion is unavailable, the approach or departure reverses, or a resolved tangent direction disagrees. The signed error is observed minus simulated chord angle. The instantaneous model angles and spin effect come separately from the contact snapshots. The clip supplies no direct spin reading.
 
-**Example.** In the [encoded rail sample](e2e/fixtures/README.md#right-cushion-with-left-sidespin), contact occurs about 0.45 frame after H. Cloth friction turns the path after a 36.08° instantaneous rebound. The exact projected centers at F38 and F43 give 56.11°, while offsets of two and seven frames from the exact model event give 58.02°. This difference arises even with perfect center selection. Testing real cushions requires independent footage.
+**Example.** In the [encoded rail sample](../e2e/fixtures/README.md#right-cushion-with-left-sidespin), contact occurs about 0.45 frame after H. Cloth friction turns the path after a 36.08° instantaneous rebound. The exact projected centers at F38 and F43 give 56.11°, while offsets of two and seven frames from the exact model event give 58.02°. This difference arises even with perfect center selection. Testing real cushions requires independent footage.
 
 ## Video-assisted validation
 
-The [journal workflow](VIDEO-VALIDATION.md) uses a player's confirmation of rest. For the final three visible cue centers `p1, p2, p3` at increasing indices `f1, f2, f3`, require both of the following.
+The [journal workflow](guides/video-validation.md) uses a player's confirmation of rest. For the final three visible cue centers `p1, p2, p3` at increasing indices `f1, f2, f3`, require both of the following.
 
 - `(f3 − f1) / fps ≥ 0.20 s`. All three marks follow the strike and precede the first camera cut. A missing or occluded mark resets the count. A cut ends the usable view.
 - `100 × max(distance(pi, pj)) ≤ uncertainty_cm` over all three pairs, with coordinates in meters. Compare before rounding and include the boundary.
