@@ -1,12 +1,12 @@
 # Product backlog
 
-Physics Debug Mode, Shot Library, [Ghost Ball and the tangent line](README.md#ghost-ball-and-the-tangent-line) and [Shot Sharing](README.md#share-a-shot) are implemented. See [Repeat an experiment](README.md#repeat-an-experiment) and [Debug frames and CSV](PHYSICS.md#debug-frames-and-csv) for usage and data conventions. The next priority is to test the model against independent observations. Keep learner accuracy separate from model accuracy. New controls, explanations and accessible labels should ship in Indonesian and English.
+Physics Debug Mode, Shot Library, [Ghost Ball and the tangent line](README.md#ghost-ball-and-the-tangent-line), [Shot Sharing](README.md#share-a-shot) and the [real-table validation toolkit](VALIDATION.md) are implemented. See [Repeat an experiment](README.md#repeat-an-experiment) and [Debug frames and CSV](PHYSICS.md#debug-frames-and-csv) for usage and data conventions. The next priority is to test the model against independent observations. Keep learner accuracy separate from model accuracy. New controls, explanations and accessible labels should ship in Indonesian and English.
 
-## 1. Real-table validation
+## 1. Collect independent table measurements
 
-- Define repeatable trials for stop, draw, follow, cut throw and both directions of sidespin into a cushion. Record equipment, surface, speed, tip contact, entry state where measurable, ordered contact coordinates and resting centers.
-- Compare observed and simulated values in the same frame with units, sample sizes and measurement uncertainty. Track model error separately from player guesses.
-- Reserve independent trials to check any proposed coefficient changes. Document model versions, assumptions and regressions before adopting new parameters.
+- The [six protocols](VALIDATION.md#six-protocols), custom layouts, local journal, repeated-trial metrics and CSV export are available. Actual table measurements are pending.
+- Run a pilot with straight stop shots to check scale, center uncertainty and launch reproducibility. Then measure draw, follow, cut throw and both directions of sidespin. Record mismatched and missing events alongside the paired sample counts.
+- Reserve independent trials before calibrating. Freeze any proposed coefficient changes, compare against held-out shots and document assumptions, model versions and regressions before adoption.
 
 ## 2. Squirt and swerve
 

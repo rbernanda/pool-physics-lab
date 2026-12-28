@@ -1,6 +1,6 @@
 # Pool Physics Lab
 
-A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Study the first contact with Ghost Ball, share a shot by link, save setups in the Shot Library and inspect or export a shot in Physics Debug Mode.
+A bilingual, browser-only practice table for learning where the cue ball goes after a cut. The app includes ten scored positions per prediction mode with two spin choices each, a far-rail-first example with either spin, and a two-ball sandbox with optional position play. Study the first contact with Ghost Ball, share a shot by link, save setups in the Shot Library and inspect or export a shot in Physics Debug Mode. Use [Table validation](VALIDATION.md) to compare observed shots with the model.
 
 ## Local setup
 
@@ -71,6 +71,18 @@ To try a rail-first free shot locally, append `#shot=1~planar-1~free~cut~0.36~2.
 
 The library uses the localStorage key `pool-physics-lab:library:v1` with a versioned list of named setups. It stores no trajectories, guesses or progress. Names are trimmed and limited to 60 characters. Invalid or duplicate-ID rows are skipped with a count. The next successful write retains the valid entries. An unreadable collection or unknown schema stays untouched. If storage is blocked, full or changed since the dialog opened, edits stay in memory until reload. Saved setups are local to this browser and origin.
 
+### Check a shot on a real table
+
+[Panduan pengukuran dalam Bahasa Indonesia](VALIDATION.id.md)
+
+1. Open **Latihan bebas → Validasi meja** / **Free practice → Table validation** with any editable shot. Choose **Stop lurus** / **Straight stop**, one of the other five [protocols](VALIDATION.md#six-protocols), or your current layout.
+2. Copy the starting centers, aim and tip to a 9 ft table. Enter equipment, cloth conditions and the estimated uncertainty in the center position. Choose **Kalibrasi** / **Calibration** or **Uji independen** / **Holdout** before entering measurements. Adjust speed and tip to reflect the actual launch.
+3. Measure resting centers in cm from the near-left corner or mark a ball pocketed. Add any observed contacts in shot order. Leave unknown values blank. Both decimal commas and points work.
+4. Choose **Simpan & bandingkan** / **Save & compare**. Select a contact or finish to compare the cyan cross with the green model marker. Use **Ulangi pengukuran** / **Repeat trial** for a fresh strike with the same settings. Read the sample counts alongside the errors. This never changes prediction scores or the free-practice setup.
+5. **Ekspor CSV** / **Export CSV** downloads all valid measurements in the journal, including descriptions of equipment and cloth. The file is for analysis. There is no CSV import.
+
+The journal starts empty. Measurements and inputs stay in this browser and origin under `pool-physics-lab:trials:v1`. They are excluded from shot links, library entries and debug exports. An unknown schema is preserved. Invalid rows are counted and skipped, and only valid entries survive the next successful write. A warning appears if storage is unavailable, full or changed by another tab. Export before reloading in that case.
+
 ### Controls and storage
 
 Use Tab and Enter or Space for controls. Arrow keys adjust focused sliders and the tip. Expand **Posisi dengan keyboard**, focus a ball and use arrows for 1 cm moves or Shift+arrow for 1 mm. The timeline jumps to contacts or scrubs continuously. Reduced motion starts new shots on the final frame. Explicit replay still animates.
@@ -84,6 +96,7 @@ Only completed prediction rounds enter progress. The versioned localStorage key 
 - `src/store.ts` coordinates Zustand transitions. `src/progress.ts` validates stored rows and computes statistics. `src/playback.ts` samples one trajectory per shot. Animation time runs outside React.
 - `src/ghost.ts` derives contact geometry from an existing solution. `src/inputs.ts` validates shared inputs for the local library and `src/sharing.ts`. The link parser caps the fragment at 512 characters and accepts a complete, versioned set of fields.
 - `src/library.ts` persists shot inputs. `src/telemetry.ts` pairs exact frame references with contacts and writes locale-independent CSV. `src/DebugView.tsx` drives numeric readouts directly from the external playback clock.
+- `src/validation/` keeps trial inputs and measured data separate from the solver. The result view and CSV share event matching, units and error calculations. The journal stores no trajectories. See [measurement conventions](PHYSICS.md#real-table-comparisons).
 - `src/table/` composites procedurally drawn cloth, annotations and balls in PixiJS using its Canvas renderer. The second-rail view focuses on the far half. Third-rail predictions and editable free practice show the entire surface.
 - `tests/` contains Vitest fixtures, geometry regression, contact invariants and state tests. `e2e/` runs the Chromium flows on desktop and emulated phone, including 320 px width.
 
@@ -100,4 +113,4 @@ If Chromium is already installed, skip the browser download and use `CHROMIUM_PA
 
 ## Backlog
 
-See [the prioritized backlog and acceptance criteria](BACKLOG.md) for real-table validation, squirt and swerve, and video analysis.
+See [the prioritized backlog and acceptance criteria](BACKLOG.md) for independent measurements, squirt and swerve, and video analysis.

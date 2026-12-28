@@ -1,0 +1,253 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { L, W, modelVersion, vec } from '../src/physics/model'
+import { freeStart, practice } from '../src/practice'
+import type { Trial } from '../src/validation/types'
+import { protocols } from '../src/validation/types'
+
+const key = 'pool-physics-lab:trials:v1'
+const storage = new Map<string, string>()
+let api: typeof import('../src/validation/journal')
+
+function sample(): Trial {
+  return {
+    id: 'run-1',
+    dateMs: 1776000000000,
+    modelVersion,
+    protocol: 'custom',
+    setup: freeStart(),
+    equipment: 'House cue',
+    surface: 'Slow cloth',
+    sample: 'holdout',
+    uncertaintyCm: 0.75,
+    contacts: [
+      { order: 1, key: 'ball', position: vec(0.8, 1.68), exitAngle: -1.48 },
+      { order: 3, key: 'object:pocket:far' },
+      {
+        order: 4,
+        key: 'cue:rail:left',
+        entrySpeed: 0.73,
+        entryAngle: 42.5,
+        spinZ: -108.32,
+        exitAngle: 34,
+      },
+    ],
+    cueRest: vec(0.55, 0.85),
+    objectRest: 'pocket',
+  }
+}
+
+beforeEach(async () => {
+  vi.resetModules()
+  api = await import('../src/validation/journal')
+  storage.clear()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => storage.get(k) ?? null,
+    setItem: (k: string, v: string) => storage.set(k, v),
+  })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+it('persists isolated raw observations, reconstructs the shot and excludes unrelated data', async () => {
+  const input = {
+    ...sample(),
+    equipment: '  House cue ',
+    surface: ' Slow cloth   ',
+    grade: 2,
+    name: 'Private',
+  }
+  const saved = api.addTrial(api.loadJournal(), input)
+  expect(saved.entries).toStrictEqual([sample()])
+  expect([...storage.keys()]).toEqual([key])
+  expect(JSON.parse(storage.get(key)!)).toEqual({ schemaVersion: 1, entries: [sample()] })
+  input.setup.cue.x = 0.12
+  input.contacts[0].position!.y = 1.8
+  expect(saved.entries).toEqual([sample()])
+  vi.resetModules()
+  const reopened = (await import('../src/validation/journal')).loadJournal()
+  expect(reopened).toStrictEqual(saved)
+  expect(practice(reopened.entries[0].setup).events).toEqual(practice(sample().setup).events)
+})
+
+it('supports categorical observations, gaps, physical boundary measurements and signed throw', () => {
+  for (const protocol of protocols) {
+    const restOnly = { ...sample(), protocol, contacts: [], cueRest: vec(W, L) }
+    expect(api.readTrial(restOnly)).toStrictEqual(restOnly)
+  }
+  const observation = { ...sample(), cueRest: undefined, objectRest: undefined }
+  const contacts = [
+    {
+      order: 1,
+      key: 'ball',
+      position: vec(0, 0),
+      exitAngle: -90,
+      entrySpeed: 10,
+      entryAngle: 0,
+      spinZ: 10000,
+    },
+    { order: 4, key: 'cue:rail:near', entryAngle: 90, exitAngle: 90, entrySpeed: 0, spinZ: -10000 },
+    { order: 256, key: 'cue:pocket:right' },
+  ]
+  expect(api.readTrial({ ...observation, contacts })?.contacts).toStrictEqual(contacts)
+  const category = [{ order: 2, key: 'ball' }]
+  expect(api.readTrial({ ...observation, contacts: category })?.contacts).toStrictEqual(category)
+  expect(api.readTrial({ ...observation, contacts: [] })).toBeUndefined()
+})
+
+it('rejects invalid headers, unsafe setups and incomplete rest positions without writing', () => {
+  const base = sample()
+  for (const patch of [
+    { id: '  ' },
+    { dateMs: -1 },
+    { dateMs: 0.1 },
+    { dateMs: 8.64e15 + 1 },
+    { dateMs: '5' },
+    { modelVersion: '' },
+    { protocol: 'other' },
+    { equipment: 'x'.repeat(81) },
+    { equipment: ' ' },
+    { surface: 'y'.repeat(81) },
+    { surface: null },
+    { sample: 'other' },
+    { uncertaintyCm: NaN },
+    { uncertaintyCm: 0 },
+    { uncertaintyCm: 100.01 },
+    { setup: { ...base.setup, tip: vec(0.1, 0.5) } },
+    { setup: { ...base.setup, speed: 7 } },
+    { cueRest: null },
+    { cueRest: { x: 0.1 } },
+    { objectRest: 'missing' },
+    { objectRest: vec(0, L + 0.01) },
+    { objectRest: vec(-0.01, 0) },
+    { cueRest: vec(1, Infinity) },
+    { contacts: undefined },
+    { contacts: {} },
+  ])
+    expect(api.readTrial({ ...base, ...patch })).toBeUndefined()
+  const empty = api.loadJournal()
+  expect(api.addTrial(empty, { ...base, uncertaintyCm: Infinity })).toBe(empty)
+  expect(storage.size).toBe(0)
+})
+
+it.each(['cue', 'object'] as const)(
+  'allows only the other ball to continue after a %s pocket',
+  (id) => {
+    const other = id === 'cue' ? 'object' : 'cue'
+    const pocket = { order: 2, key: id + ':pocket:right' }
+    const trial = { ...sample(), contacts: [pocket], cueRest: undefined, objectRest: undefined }
+    expect(api.readTrial(trial)?.contacts).toEqual([pocket])
+    const both = {
+      ...trial,
+      contacts: [
+        pocket,
+        { order: 3, key: other + ':rail:left' },
+        { order: 5, key: other + ':pocket:far' },
+      ],
+      cueRest: 'pocket',
+      objectRest: 'pocket',
+    }
+    expect(api.readTrial(both)).toStrictEqual(both)
+    expect(api.readTrial({ ...trial, [id + 'Rest']: vec(0.65, 1.8) })).toBeUndefined()
+    for (const key of ['ball', id + ':rail:left', id + ':pocket:right']) {
+      expect(api.readTrial({ ...trial, contacts: [pocket, { order: 4, key }] })).toBeUndefined()
+    }
+  },
+)
+
+it('rejects malformed, duplicated or out-of-order contacts', () => {
+  const ball = { key: 'ball', order: 1 }
+  const rail = { key: 'object:rail:right', order: 2 }
+  const invalid = [
+    [null],
+    [ball, ball],
+    [rail, ball],
+    Array(257).fill(ball),
+    [{ ...rail, key: 'object:rail:top' }],
+    [{ ...rail, key: 'object:pocket:left', exitAngle: 0 }],
+    [{ ...rail, key: 'unknown:rail:left' }],
+    [{ ...rail, exitAngle: -0.01 }],
+    ...[
+      { order: 0 },
+      { order: 257 },
+      { order: 1.3 },
+      { order: '1' },
+      { entrySpeed: -0.1 },
+      { entrySpeed: 10.1 },
+      { entryAngle: -1 },
+      { entryAngle: 91 },
+      { spinZ: 10001 },
+      { spinZ: -10001 },
+      { spinZ: NaN },
+      { exitAngle: -90.01 },
+      { exitAngle: Infinity },
+      { position: null },
+      { position: { x: 1 } },
+      { position: vec(W + 0.001, 0.1) },
+      { position: vec(0, -0.1) },
+    ].map((patch) => [{ ...ball, ...patch }]),
+  ]
+  for (const contacts of invalid) expect(api.readTrial({ ...sample(), contacts })).toBeUndefined()
+})
+
+it('orders records newest first, retains prior models and skips corrupt and duplicate entries', () => {
+  const old = { ...sample(), id: 'old', modelVersion: 'planar-0', dateMs: 0 }
+  storage.set(
+    key,
+    JSON.stringify({ schemaVersion: 1, entries: [old, null, sample(), sample(), {}] }),
+  )
+  const log = api.loadJournal()
+  expect(log.entries).toEqual([sample(), old])
+  expect(log.skipped).toBe(3)
+  expect(api.addTrial(log, sample())).toBe(log)
+  expect(api.deleteTrial(log, 'absent')).toBe(log)
+  const newer = {
+    ...sample(),
+    id: 'new',
+    dateMs: sample().dateMs + 1,
+    sample: 'calibration' as const,
+  }
+  const added = api.addTrial(log, newer)
+  expect(added.entries).toEqual([newer, sample(), old])
+  expect(added.skipped).toBe(0)
+  const kept = api.deleteTrial(added, sample().id)
+  expect(kept.entries).toEqual([newer, old])
+  expect(api.loadJournal()).toEqual(kept)
+})
+
+it.each(['{', 'null', '{"schemaVersion":1,"entries":{}}', '{"schemaVersion":2,"entries":[]}'])(
+  'preserves unrecognized storage and retains local edits for this session (%s)',
+  (raw) => {
+    storage.set(key, raw)
+    const log = api.loadJournal()
+    expect(log).toMatchObject({ temporary: true, unsupported: true, entries: [] })
+    const added = api.addTrial(log, sample())
+    expect(api.loadJournal()).toEqual(added)
+    expect(storage.get(key)).toBe(raw)
+  },
+)
+
+it.each(['read', 'write'])(
+  'keeps session additions and deletions after a %s failure',
+  (failure) => {
+    function denied(): never {
+      throw new Error('Unavailable')
+    }
+    if (failure === 'read') localStorage.getItem = denied
+    else localStorage.setItem = denied
+    const added = api.addTrial(api.loadJournal(), sample())
+    expect(added).toMatchObject({ entries: [sample()], temporary: true, unsupported: false })
+    expect(api.loadJournal()).toEqual(added)
+    api.deleteTrial(added, sample().id)
+    expect(api.loadJournal().entries).toHaveLength(0)
+    expect(storage.has(key)).toBe(false)
+  },
+)
+
+it.each([1, 2])('avoids overwriting another tab’s version %i update', (schemaVersion) => {
+  const log = api.addTrial(api.loadJournal(), sample())
+  const raw = JSON.stringify({ schemaVersion, entries: [sample(), { ...sample(), id: 'other' }] })
+  storage.set(key, raw)
+  const deleted = api.deleteTrial(log, sample().id)
+  expect(deleted).toMatchObject({ temporary: true, unsupported: schemaVersion === 2, entries: [] })
+  expect(storage.get(key)).toBe(raw)
+  expect(api.loadJournal()).toEqual(deleted)
+})

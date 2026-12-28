@@ -1,0 +1,197 @@
+import { expect, it } from 'vitest'
+import { modelVersion, vec } from '../src/physics/model'
+import { practice } from '../src/practice'
+import { predictions } from '../src/validation/analysis'
+import { trialsCsv } from '../src/validation/csv'
+import { protocolSetup } from '../src/validation/protocols'
+import type { Trial } from '../src/validation/types'
+
+const base: Trial = {
+  id: 'run-1',
+  dateMs: 123,
+  modelVersion,
+  protocol: 'cut',
+  setup: protocolSetup('cut'),
+  equipment: 'Table 1',
+  surface: 'Cloth B',
+  sample: 'holdout',
+  uncertaintyCm: 1,
+  contacts: [],
+}
+
+// These fixtures have simple tokens. Quoted text has a separate literal check.
+function rows(...trials: Trial[]) {
+  const [header, ...lines] = trialsCsv(trials).trimEnd().split('\r\n')
+  const names = header.split(',')
+  expect(names).toHaveLength(new Set(names).size)
+  return lines.map((line) => {
+    const cells = line.split(',')
+    expect(cells).toHaveLength(names.length)
+    return Object.fromEntries(names.map((name, i) => [name, cells[i]]))
+  })
+}
+
+it('exports measured trial inputs and signed errors per marker with explicit units', () => {
+  const p = predictions(practice(base.setup))
+  const first = p.contacts[0]
+  const observed = {
+    order: 1,
+    key: 'ball' as const,
+    spinZ: 0,
+    exitAngle: -2,
+    position: vec(first.position!.x + 0.01, first.position!.y),
+  }
+  const rest = vec(0.72, 1.3)
+  const trial = { ...base, contacts: [observed], cueRest: rest }
+  const [hit, end] = rows(trial)
+  expect(hit).toMatchObject({
+    trial_id: 'run-1',
+    date_ms: '123',
+    model_version: modelVersion,
+    sample: 'holdout',
+    equipment: 'Table 1',
+    surface: 'Cloth B',
+    protocol: 'cut',
+    uncertainty_cm: '1',
+    solver_status: 'rest',
+    cue_start_x_m: String(base.setup.cue.x),
+    object_start_y_m: String(base.setup.object.y),
+    aim_rad: '0',
+    tip_x_radii: '0',
+    tip_y_radii: '0',
+    start_speed_m_s: '1',
+    slide: '0.2',
+    marker: 'contact',
+    event_order: '1',
+    comparison: 'match',
+    observed_key: 'ball',
+    predicted_key: 'ball',
+    observed_spin_z_rpm: '0',
+    error_spin_z_rpm: '0',
+    observed_entry_angle_deg: '',
+    error_entry_angle_deg: '',
+    observed_throw_deg: '-2',
+    predicted_throw_deg: String(first.exitAngle),
+    error_rebound_deg: '',
+    within_uncertainty: '1',
+  })
+  expect(+hit.error_throw_deg).toBe(observed.exitAngle - first.exitAngle!)
+  expect(+hit.dx_cm).toBeCloseTo(1, 12)
+  expect(end).toMatchObject({
+    marker: 'cueRest',
+    event_order: '',
+    observed_key: 'rest',
+    predicted_key: 'rest',
+    observed_x_m: '0.72',
+    observed_y_m: '1.3',
+    within_uncertainty: '0',
+    error_throw_deg: '',
+  })
+  const cue = practice(base.setup).frames.at(-1)!.cue
+  expect(+end.dx_cm).toBe(100 * (rest.x - cue.p.x))
+  expect(+end.dy_cm).toBe(100 * (rest.y - cue.p.y))
+  expect(+end.distance_cm).toBe(Math.hypot(+end.dx_cm, +end.dy_cm))
+  expect(trialsCsv([trial])).toBe(trialsCsv([trial]))
+})
+
+it('keeps measured and predicted values separate on a disagreement or old model', () => {
+  const left: Trial = {
+    ...base,
+    sample: 'calibration',
+    protocol: 'left',
+    setup: protocolSetup('left'),
+    contacts: [{ order: 1, key: 'cue:rail:right', entrySpeed: 0.65, exitAngle: 36, spinZ: -120 }],
+  }
+  const right: Trial = { ...left, id: 'run-2', protocol: 'right', setup: protocolSetup('right') }
+  const other: Trial = {
+    ...left,
+    id: 'run-3',
+    contacts: [{ order: 1, key: 'ball', exitAngle: -1 }],
+    objectRest: 'pocket',
+  }
+  const archived: Trial = { ...left, id: 'run-4', modelVersion: 'old', cueRest: vec(0.5, 0.7) }
+  const data = rows(left, right, other, archived)
+  expect(data).toHaveLength(6)
+  const [a, b, wrong, wrongRest, old, oldRest] = data
+  expect(a).toMatchObject({
+    sample: 'calibration',
+    observed_spin_z_rpm: '-120',
+    observed_rebound_deg: '36',
+    predicted_throw_deg: '',
+    error_throw_deg: '',
+    within_uncertainty: '',
+  })
+  expect(+a.predicted_rebound_deg).toBeGreaterThan(+b.predicted_rebound_deg)
+  expect(+a.error_rebound_deg).toBe(36 - Number(a.predicted_rebound_deg))
+  expect(+a.error_entry_speed_m_s).toBe(0.65 - Number(a.predicted_entry_speed_m_s))
+  expect(wrong).toMatchObject({
+    comparison: 'mismatch',
+    observed_key: 'ball',
+    predicted_key: 'cue:rail:right',
+    observed_throw_deg: '-1',
+    error_throw_deg: '',
+    error_rebound_deg: '',
+  })
+  expect(wrongRest).toMatchObject({
+    marker: 'objectRest',
+    comparison: 'mismatch',
+    predicted_key: 'rest',
+    observed_key: 'pocket',
+    dx_cm: '',
+  })
+  expect(old).toMatchObject({
+    model_version: 'old',
+    solver_status: '',
+    comparison: 'unavailable',
+    observed_rebound_deg: '36',
+    predicted_rebound_deg: '',
+    error_rebound_deg: '',
+  })
+  expect(oldRest).toMatchObject({
+    comparison: 'unavailable',
+    observed_x_m: '0.5',
+    predicted_x_m: '',
+    distance_cm: '',
+  })
+})
+
+it('retains sparse contact order and categorical pockets without inventing coordinates', () => {
+  const [pot, end] = rows({
+    ...base,
+    protocol: 'draw',
+    setup: protocolSetup('draw'),
+    contacts: [{ order: 2, key: 'object:pocket:far' }],
+    objectRest: 'pocket',
+  })
+  expect(pot).toMatchObject({
+    comparison: 'match',
+    event_order: '2',
+    predicted_key: 'object:pocket:far',
+    observed_x_m: '',
+    distance_cm: '',
+  })
+  expect(end).toMatchObject({
+    comparison: 'match',
+    observed_key: 'pocket',
+    predicted_key: 'pocket',
+    predicted_x_m: '',
+    within_uncertainty: '',
+  })
+})
+
+it('quotes delimiters and neutralizes formula-like text without converting negative numbers', () => {
+  const trial = {
+    ...base,
+    equipment: 'A, "B"\r\nC',
+    surface: '=1+1',
+    contacts: [{ order: 1, key: 'ball' as const, spinZ: -2 }],
+  }
+  const csv = trialsCsv([trial])
+  expect(csv).toContain(`,"A, ""B""\r\nC",'=1+1,`)
+  expect(csv).toContain(',-2,')
+  for (const surface of ['-1', '+1', '@test', '  =5', '＝0']) {
+    expect(trialsCsv([{ ...trial, surface }])).toContain(",'" + surface + ',')
+  }
+  expect(trialsCsv([{ ...trial, surface: '\t=4' }])).toContain(`,"'\t=4",`)
+  expect(rows()).toEqual([])
+})

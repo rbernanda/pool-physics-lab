@@ -1,3 +1,4 @@
+import { downloadCsv } from './download'
 import { useEffect, useMemo, useRef } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, Pause, Play } from 'lucide-react'
 import { Table } from './table/Table'
@@ -16,14 +17,7 @@ function download() {
   const state = useLab.getState()
   if (!state.debug) return
   const csv = shotCsv(state.shot, state)
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.download = 'pool-' + modelVersion + '-' + (state.setup ? 'free' : 'guided') + '.csv'
-  link.href = url
-  document.body.append(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+  downloadCsv(csv, 'pool-' + modelVersion + '-' + (state.setup ? 'free' : 'guided') + '.csv')
 }
 
 const ids = ['cue', 'object'] as const
