@@ -157,7 +157,7 @@ test('compare cushion motion, reject divergent sequence and preserve measured va
       .filter({ hasText: 'X (cm)' })
       .locator('td')
       .last(),
-  ).toHaveText('—')
+  ).toHaveText('–')
   await expect(dialog.locator('.trial-series')).toContainText('Berbeda 1')
 })
 
