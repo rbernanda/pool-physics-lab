@@ -162,3 +162,21 @@ Select the dataset before marking. An independent check requires fresh recording
 Vertical motion is constrained. The model omits [immediate swerve from impact friction](https://drdavepoolinfo.com/faq/squirt/cue-elevation/), jumps, shaft flex and miscues. The shared cloth law gives constant acceleration during sliding for 2‖u‖/(7μs g) seconds. [Rolling follows a straight path](https://drdavepoolinfo.com/faq/sidespin/aim/effects/#list). Integrate each phase with its average velocity. At forward distance d, the launch ray contributes dq meters and swerve contributes x(d) − dq. This difference can keep growing after curvature ends. Distances beyond rest have no result.
 
 **Experimental check.** Use a repeatable stroke rig and calibrated overhead video. Estimate p from short, fast level shots. Fix the shaft, cloth and contact offset. Repeat mirrored strikes at several elevations and measured launch speeds, varying one control at a time. Compare initial headings and center offsets at common forward distances. Report repeatability and camera uncertainty. [Published robot tests](https://drdavepoolinfo.com/faq/squirt/published-data/#platinum) report effective pivots specific to their conditions. Independent measurements are still needed for this model.
+
+## Multi-ball kernel (`planar-2`) and table presets
+
+`planar-2` in `src/physics/multi-simulate.ts` extends the planar solver to an arbitrary ordered set of balls (`MultiBall[]`) and configurable table dimensions (`tableWidth`, `tableLength` on `Model`), while keeping `planar-1` (`src/physics/simulate.ts`) frozen for existing two-ball drills, validation journals, and `#shot=1` links.
+
+- **Shared laws.** Single-ball cloth evolution, cushion rebound, and two-ball frictional throw call the same `cloth`, `hitRail`, and `hitBall` functions in `src/physics/forces.ts`. On a two-ball 9-foot layout (`['cue', 'object']` with `defaults`), `planar-2` scans rails and the pair in the same order and reproduces `planar-1` events and trajectories.
+- **Pairwise contacts and clusters.** Each substep checks every active ball against all four cushion planes and every active pair `(i, j)` (`i < j`) with the same exact quadratic intersection at separation `2R`. For layouts with three or more balls, the zero-dt stall limit scales to `max(stallLimit, 8 * balls.length)` when not explicitly overridden so frozen chains and tight clusters resolve cleanly without false interruption, while pathological overlap still terminates with `status = 'interrupted'`.
+- **Pocket capture.** Pocket capture uses `tableWidth`, `tableLength`, `cornerMouth`, and `sideMouth`. Once captured, a ball is marked `gone` with zeroed velocity and spin and no longer collides with rails or other balls.
+- **Table presets.** `src/physics/presets.ts` provides four standard 1:2 playing-surface teaching presets with uniform pocket mouth capture widths (`cornerMouth = 0.072 m`, `sideMouth = 0.057 m`). These are non-fitted teaching presets within published typical ranges, not calibrated measurements of specific tables.
+
+| Preset | Playing surface | Dimensions (m) | Slide / roll | Rail bounce / grip |
+| --- | --- | --- | ---: | ---: |
+| `9ft-tournament` | 9 ft (50" × 100") | 1.2700 × 2.5400 | 0.16 / 0.011 | 0.84 / 0.16 |
+| `9ft-club` | 9 ft (50" × 100") | 1.2700 × 2.5400 | 0.20 / 0.014 | 0.82 / 0.18 |
+| `8ft-club` | 8 ft (44" × 88") | 1.1176 × 2.2352 | 0.20 / 0.014 | 0.82 / 0.18 |
+| `7ft-bar` | 7 ft (39" × 78") | 0.9906 × 1.9812 | 0.25 / 0.018 | 0.78 / 0.20 |
+
+- **Multi-shot state and shape evaluation.** `src/domain/multi-shot.ts` chains consecutive shots from the surviving balls' resting centers (`nextSetup`), stopping on scratch or non-rest status. `src/domain/shape.ts` evaluates next-ball position relative to a target ball and pocket using the ghost center `G = target - 2R * unit(pocket - target)`, signed cut angle and side of the shot line (`left`, `right`, or `straight`), swept `2R` blocker clearance along both `cue -> G` and `target -> pocket`, optional cue-to-target distance bounds, and minimum cushion clearance. Real-table setup helpers in `src/domain/multi-setup.ts` map `0.25 R` to 1 pool-hall tip (`0.5 R` = 2 tips max) and map launch speed into four qualitative speed bands (`soft`, `pocket`, `medium`, `firm`).

@@ -1,7 +1,5 @@
 import {
-  L,
   R,
-  W,
   add,
   defaults,
   dot,
@@ -31,8 +29,9 @@ const snapshot = ({ time, cue, object }: Frame): Frame => ({
 function mouth(b: Ball, rail: Rail, m: Model) {
   const { x, y } = b.p
   return rail === 'left' || rail === 'right'
-    ? Math.min(y, L - y) <= m.cornerMouth || Math.abs(y - L / 2) <= m.sideMouth
-    : Math.min(x, W - x) <= m.cornerMouth
+    ? Math.min(y, m.tableLength - y) <= m.cornerMouth ||
+        Math.abs(y - m.tableLength / 2) <= m.sideMouth
+    : Math.min(x, m.tableWidth - x) <= m.cornerMouth
 }
 /** Exact line/plane and relative line/circle intersections during one drift. */
 function earliest(s: Frame, h: number, m: Model): Collision | undefined {
@@ -44,7 +43,8 @@ function earliest(s: Frame, h: number, m: Model): Collision | undefined {
       const n = normals[rail],
         speed = -dot(n, b.v)
       if (speed <= m.epsilon) continue
-      const distance = dot(n, b.p) + (rail === 'right' ? W : rail === 'far' ? L : 0) - R
+      const distance =
+        dot(n, b.p) + (rail === 'right' ? m.tableWidth : rail === 'far' ? m.tableLength : 0) - R
       const dt = Math.max(0, distance / speed)
       if (dt <= h && (!best || dt < best.dt)) best = { dt, id, rail, normal: n, kind: 'rail' }
     }
