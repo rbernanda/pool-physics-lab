@@ -1,18 +1,18 @@
 # Product backlog
 
-The next engineering task is **contact timing sensitivity (±½ frame)**. The real-table pilot can run in parallel. Changes to physics coefficients depend on independent measurements.
+The next priority is **collecting independent real-table measurements**. Changes to physics coefficients depend on independent measurements.
 
 Keep player prediction scores separate from model errors. Ship new controls, explanations and accessible labels in Indonesian and English. Verify both languages on desktop and phone.
 
 ## 1. Quantify contact timing sensitivity (±½ frame)
 
-How much does rounding the contact time to the nearest video frame change the predicted rebound angle?
+Completed. Matched video rail rebounds now evaluate `δ` in `−0.5, 0, +0.5` frames at `τ + (frame − H − δ) / fps` while keeping `δ = 0` as the nominal reported result, checking shifted windows independently, reproducing across journal reload, and exporting `rail_timing_minus_half_*` / `rail_timing_plus_half_*` columns in video and journal CSVs.
 
-- [ ] For a [matched rebound](physics.md#rail-angles-from-video), evaluate three possible video contact times. For marked frame `H` and offset `δ` in `−0.5, 0, +0.5` frames, sample each model center at `τ + (frame − H − δ) / fps`, where `τ` is the exact solver impact time. Keep the four measured centers, setup, rail, contact order and solver trajectory fixed.
-- [ ] Show the entry and exit angles and signed errors for each offset. Keep the original comparison at zero offset as the reported result. Explain timing separately from position uncertainty. Never select the smallest residual or count offsets as extra trials.
-- [ ] Check each shifted window for valid motion, direction and neighboring contacts. Explain unavailable comparisons and leave their values blank. A missing or mismatched contact cannot be rescued by shifting time.
-- [ ] Reproduce the comparison after [journal](guides/video-validation.md) reload and in both video and journal CSV exports. Preserve older entries and nominal CSV fields. Keep holdout results hidden until review is complete.
-- [ ] Test straight and turning paths, earlier and later contacts, multiple frame rates and invalid windows. In the [30 fps sample](guides/rail.md#why-the-rebound-angle-changes), reproduce about 56.1° observed versus 58.0° nominal and check the known +0.45 frame offset against the simulated centers. Use the sample only to test the method.
+- [x] For a [matched rebound](physics.md#rail-angles-from-video), evaluate three possible video contact times. For marked frame `H` and offset `δ` in `−0.5, 0, +0.5` frames, sample each model center at `τ + (frame − H − δ) / fps`, where `τ` is the exact solver impact time. Keep the four measured centers, setup, rail, contact order and solver trajectory fixed.
+- [x] Show the entry and exit angles and signed errors for each offset. Keep the original comparison at zero offset as the reported result. Explain timing separately from position uncertainty. Never select the smallest residual or count offsets as extra trials.
+- [x] Check each shifted window for valid motion, direction and neighboring contacts. Explain unavailable comparisons and leave their values blank. A missing or mismatched contact cannot be rescued by shifting time.
+- [x] Reproduce the comparison after [journal](guides/video-validation.md) reload and in both video and journal CSV exports. Preserve older entries and nominal CSV fields. Keep holdout results hidden until review is complete.
+- [x] Test straight and turning paths, earlier and later contacts, multiple frame rates and invalid windows. In the [30 fps sample](guides/rail.md#why-the-rebound-angle-changes), reproduce about 56.1° observed versus 58.0° nominal and check the known +0.45 frame offset against the simulated centers. Use the sample only to test the method.
 
 ## 2. Collect independent table measurements
 
