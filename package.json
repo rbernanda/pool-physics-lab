@@ -15,8 +15,8 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
     "@fontsource-variable/manrope": "^6.0.0",
-    "@fontsource-variable/space-grotesk": "^6.0.1",
     "i18next": "^27.2.17",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
