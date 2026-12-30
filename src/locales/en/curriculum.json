@@ -1,0 +1,157 @@
+{
+  "close": "Close",
+  "mapTitle": "Curriculum map",
+  "recommended": "Recommended next",
+  "continueRecommended": "Open drill",
+  "trackMastered": "{{mastered}} / {{total}} mastered",
+  "comingSoon": "Coming soon",
+  "progressHeading": "Curriculum mastery",
+  "trackCol": "Track",
+  "mirrorLeft": "Original side",
+  "mirrorRight": "Mirrored side",
+  "openInStudio": "Open in Studio",
+  "stepOf": "Shot {{current}} of {{total}}",
+  "shoot": "Shoot",
+  "showHint": "Show hint",
+  "nudgeLeft": "Nudge aim left by 0.1 degrees",
+  "nudgeRight": "Nudge aim right by 0.1 degrees",
+  "verticalTip": "Tip height (center vertical axis)",
+  "tipPresets": {
+    "draw": "Draw",
+    "stop": "Stop",
+    "center": "Center",
+    "follow": "Follow"
+  },
+  "status": {
+    "not-started": "Not started",
+    "completed": "Completed",
+    "mastered": "Mastered"
+  },
+  "kinds": {
+    "prediction": "Rail prediction",
+    "execute": "Shot execution",
+    "multi-shot": "Multi-shot runout"
+  },
+  "tracks": {
+    "track-1": {
+      "short": "Track 1 · Core feel",
+      "title": "Track 1: Core feel",
+      "subtitle": "Aiming, stun, follow, draw, and speed control before adding sidespin."
+    },
+    "track-2": {
+      "short": "Track 2 · Control & shape",
+      "title": "Track 2: Cue-ball control & shape",
+      "subtitle": "Landing on the right side of the next ball, throw compensation, and rail sidespin."
+    },
+    "track-3": {
+      "short": "Track 3 · Systems & runouts",
+      "title": "Track 3: Diamond systems & runouts",
+      "subtitle": "1-3 rail kicks, bank shots, and 2-3 ball consecutive runouts."
+    }
+  },
+  "modules": {
+    "stun-tangent": "90° tangent line & stop shot",
+    "aiming-cuts": "Aiming & cut thickness",
+    "follow-draw": "30° follow & draw control",
+    "speed-control": "Speed control & natural roll",
+    "position-shape": "Next-ball shape (angle-in / angle-out)",
+    "sidespin": "Running vs. reverse rail sidespin",
+    "traffic-control": "Traffic & blocker avoidance",
+    "throw-gearing": "Cut-induced & spin-induced throw",
+    "mini-runouts": "2-3 ball mini-runouts",
+    "one-rail-kicks": "1-rail kicks (midpoint / mirror)",
+    "multi-rail-kicks": "2-3 rail kicks (Corner-5 / Plus)",
+    "bank-shots": "Bank shots & speed adjustments"
+  },
+  "drills": {
+    "stun-stop-intro": {
+      "title": "Straight stop shot without rolling on",
+      "prompt": "Pocket the 1 ball into the gold corner and stop the cue ball inside the 12 cm green zone.",
+      "hint": "Drop the tip about 1 tip below center at pocket speed so the cue ball arrives sliding (stun) at contact."
+    },
+    "shape-right-side": {
+      "title": "Land on the right side of the 2 ball",
+      "prompt": "Pocket the 1 ball into the gold corner and hold the cue ball on the right side of the 2 ball (8°–45° cut).",
+      "hint": "Center or high hits run past the 2 ball. Hit about 1 tip below center at 2.2 m/s to hold inside the shape wedge."
+    },
+    "sidespin-2rail": {
+      "title": "2nd-rail sidespin prediction"
+    },
+    "sidespin-3rail": {
+      "title": "3rd-rail sidespin prediction"
+    },
+    "two-ball-runout": {
+      "title": "Far-corner 2-ball runout",
+      "prompt": "Run the 1 ball then the 2 ball consecutively. Shot 2 starts from wherever your cue ball actually stops.",
+      "hint1": "Hit slightly below center on the 1 ball so the cue ball holds back behind the 2 ball shot line.",
+      "hint2": "The 2 ball is lined up for the opposite corner. A smooth center stroke finishes the pattern."
+    }
+  },
+  "stepPassed": "Shot {{step}} cleared",
+  "drillMastered": "Drill mastered (both sides)",
+  "drillPassedClean": "Clean pass",
+  "drillPassedPracticed": "Passed (assisted)",
+  "shotMissed": "Goal not met",
+  "readyForNextShot": "Cue ball is in position. Continue to Shot {{next}} from this exact lie.",
+  "cleanPassNote": "Cleared without hints or retries. Clear the mirrored side cleanly to earn Mastered.",
+  "assistedPassNote": "Completed with a hint or retry. Restart cleanly from Shot 1 without hints to earn mastery.",
+  "nextShot": "Continue to Shot {{next}}",
+  "retryShot": "Retry this shot",
+  "restartClean": "Restart clean run",
+  "tryMirrored": "Try mirrored side",
+  "nextDrill": "Next drill",
+  "replayDrill": "Play again",
+  "failures": {
+    "unfinished": "The simulation stopped before all balls came to rest.",
+    "scratch": "Scratch: the cue ball went into a pocket.",
+    "missed-pot": "The target ball did not drop.",
+    "wrong-pocket": "The target ball went into the wrong pocket.",
+    "hit-blocker": "A ball contacted a blocker.",
+    "outside-zone": "The cue ball stopped {{cm}} cm from the target zone center.",
+    "bad-shape": "The cue ball finished outside the next-ball shape window."
+  },
+  "shapeReasons": {
+    "impossible-cut": "The cue ball ran past the 90° cut plane of the next ball, leaving no direct cut.",
+    "ghost-off-table": "The ghost-ball contact point lies outside the playable cloth.",
+    "blocked-cue": "Another ball blocks the cue ball's path to the next ball.",
+    "blocked-object": "Another ball blocks the next ball's path to the pocket.",
+    "wrong-side": "The cue ball crossed onto the wrong side of the next shot line.",
+    "cut-too-straight": "Cut angle is too straight ({{cut}}°). Leave a slightly wider angle.",
+    "cut-too-thin": "Cut angle is too thin ({{cut}}°). Hold the cue ball back earlier.",
+    "too-close": "The cue ball stopped too close to the next ball.",
+    "too-far": "The cue ball stopped too far from the next ball.",
+    "rail-frozen": "The cue ball finished too tight against the cushion."
+  },
+  "presets": {
+    "9ft-tournament": "9-foot table · Fast tournament",
+    "9ft-club": "9-foot table · Standard club",
+    "8ft-club": "8-foot table · Standard club",
+    "7ft-bar": "7-foot table · Bar box"
+  },
+  "realTable": {
+    "trigger": "On real table",
+    "title": "Set up on a real table",
+    "diagramLabel": "Diamond table diagram measured from the near-left corner",
+    "originHelp": "Measure diamonds from the near-left corner (0–4 across, 0–8 up).",
+    "cueBall": "Cue ball",
+    "blockerBall": "Blocker",
+    "targetBall": "Ball {{number}}",
+    "coord": "{{x}} across · {{y}} up",
+    "speedLabel": "Stroke speed",
+    "tipLabel": "Tip contact",
+    "tipCenter": "Center ball",
+    "tipHigh": "{{tips}} tip high",
+    "tipLow": "{{tips}} tip low",
+    "tipRight": "{{tips}} tip right",
+    "tipLeft": "{{tips}} tip left",
+    "exactDetails": "Exact SI specs (cm & m/s)",
+    "ballCol": "Ball",
+    "siMeta": "Playing surface {{width}} × {{length}} cm · Speed {{speed}} m/s · Slide friction {{slide}}",
+    "speedBands": {
+      "soft": "Soft (lag)",
+      "pocket": "Pocket speed",
+      "medium": "Medium",
+      "firm": "Firm"
+    }
+  }
+}

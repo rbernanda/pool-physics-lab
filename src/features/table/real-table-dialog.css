@@ -1,0 +1,99 @@
+.real-table-dialog {
+  max-width: min(560px, 95vw);
+}
+.real-table-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.real-table-top {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.real-table-diagram {
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.real-table-diagram svg {
+  width: 140px;
+  height: auto;
+  display: block;
+}
+.real-table-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.real-table-preset {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+.real-table-origin {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.real-table-coords {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.real-table-coords li,
+.real-table-stroke > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.real-table-coords span,
+.real-table-stroke span {
+  color: var(--muted);
+}
+.real-table-coords b,
+.real-table-stroke b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.real-table-stroke {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.real-table-si {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.real-table-si table {
+  margin-top: 8px;
+}
+.real-table-si-meta {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .real-table-top {
+    grid-template-columns: 1fr;
+  }
+  .real-table-diagram svg {
+    width: 126px;
+  }
+}

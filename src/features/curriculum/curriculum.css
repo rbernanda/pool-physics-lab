@@ -1,0 +1,422 @@
+.curriculum-page {
+  grid-template-rows: auto auto 1fr;
+}
+.curriculum-header-slot {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+}
+.curriculum-page .board {
+  grid-row: 2 / 4;
+}
+.curriculum-page .intro {
+  grid-row: 2;
+}
+.curriculum-page .controls {
+  grid-row: 3;
+}
+
+.curriculum-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  background: var(--surface-panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+.drill-switcher {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-control);
+  color: var(--text);
+  min-width: 0;
+  flex: 1 1 240px;
+  max-width: 460px;
+}
+.drill-switcher:hover:not(:disabled) {
+  background: var(--surface-control);
+  border-color: var(--accent-border);
+}
+.drill-switcher svg {
+  color: var(--brass);
+}
+.drill-switcher-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.drill-switcher-text small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.drill-switcher-text b {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.drill-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-control);
+  background: transparent;
+}
+.drill-status-dot.completed {
+  background: var(--brass);
+  border-color: var(--brass);
+}
+.drill-status-dot.mastered {
+  background: var(--viz-guess);
+  border-color: var(--viz-guess);
+}
+.drill-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.drill-action-btn {
+  padding: 0 12px;
+  font-size: 13px;
+  border: 1px solid var(--border-control);
+  background: var(--surface-control);
+  color: var(--text);
+  white-space: nowrap;
+}
+.drill-action-btn:hover:not(:disabled) {
+  background: var(--surface-control-hover);
+  border-color: var(--accent-border);
+}
+.drill-action-btn[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.drill-action-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--brass);
+}
+
+.curriculum-intro h1 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  margin: 6px 0 0;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+.curriculum-module-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.step-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint-trigger {
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid var(--border-control);
+  background: var(--surface-panel);
+  color: var(--text);
+  font-size: 13px;
+}
+.hint-trigger svg {
+  color: var(--brass);
+}
+.drill-hint-box {
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--info-surface);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+  font-size: 13px;
+}
+.drill-hint-box p {
+  margin: 0;
+  color: inherit;
+  line-height: 1.48;
+}
+.drill-hint-box svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.drill-controls-panel {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.drill-controls-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-body);
+}
+.drill-controls-panel b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.aim-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-body);
+}
+.aim-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aim-row button {
+  min-width: 44px;
+  width: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.vertical-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tip-preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.tip-preset-row button {
+  font-size: 12px;
+  padding: 0 6px;
+  min-width: 0;
+}
+.tip-preset-row button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.drill-pass {
+  border-color: var(--viz-guess-border);
+}
+.drill-fail {
+  border-color: var(--warn-border);
+}
+.drill-result-actions {
+  flex-wrap: wrap;
+}
+.drill-result-actions button {
+  flex: 1 1 auto;
+}
+
+/* Curriculum Map modal */
+.curriculum-map-dialog {
+  max-width: min(640px, 95vw);
+  width: 100%;
+}
+.curriculum-map-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.recommended-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--emerald-surface);
+  border: 1px solid var(--emerald-border);
+}
+.recommended-bar > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.recommended-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brass);
+}
+.recommended-label svg {
+  width: 15px;
+  height: 15px;
+}
+.recommended-bar strong {
+  font-size: 16px;
+  color: var(--text);
+}
+.recommended-bar .primary {
+  width: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.track-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.track-head {
+  align-items: flex-start;
+  gap: 12px;
+}
+.track-head h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 18px;
+}
+.track-head p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.track-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-body);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.module-active {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.module-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.drill-row {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-control);
+  color: var(--text);
+  text-align: left;
+  gap: 12px;
+}
+.drill-row:hover:not(:disabled) {
+  background: var(--surface-control);
+  border-color: var(--accent-border);
+}
+.drill-row.current {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.drill-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.drill-row-text b {
+  font-size: 14px;
+  color: var(--text);
+}
+.drill-row-text small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.drill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.drill-status svg {
+  width: 15px;
+  height: 15px;
+}
+.drill-status.completed {
+  color: var(--brass);
+}
+.drill-status.mastered {
+  color: var(--viz-guess);
+}
+.module-coming {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 13px;
+}
+.coming-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .curriculum-header-slot {
+    order: -2;
+  }
+  .curriculum-bar {
+    padding: 8px;
+  }
+  .drill-switcher {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .drill-bar-actions {
+    width: 100%;
+  }
+  .drill-bar-actions > * {
+    flex: 1 1 auto;
+  }
+  .tip-preset-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

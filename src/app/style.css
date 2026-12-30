@@ -668,12 +668,32 @@ th:first-child {
 /* Tablet & small-laptop intermediate state (761px - 1024px) */
 @media (max-width: 1024px) {
   .bar {
-    padding: 0 18px;
-    gap: 8px;
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .logo {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .logo svg {
+    width: 30px;
+    height: 27px;
   }
   .nav-cluster {
-    margin-left: 8px;
-    gap: 8px;
+    margin-left: 6px;
+    gap: 6px;
+  }
+  nav button {
+    padding: 0 10px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .actions {
+    gap: 2px;
+  }
+  .language {
+    min-width: 48px;
+    padding: 0 6px;
   }
   .session-actions .progress-btn span {
     display: none;
@@ -720,11 +740,11 @@ th:first-child {
     padding: 3px;
   }
   nav button {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto;
+    min-width: 44px;
     padding: 0 8px;
     font-size: 13px;
-    gap: 6px;
+    gap: 5px;
   }
   .session-actions {
     gap: 4px;
@@ -796,6 +816,19 @@ th:first-child {
   footer {
     font-size: 11px;
     padding-bottom: 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .bar {
+    padding: 8px 10px;
+  }
+  nav button {
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+  nav button svg {
+    display: none;
   }
 }
 

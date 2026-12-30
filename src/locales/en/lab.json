@@ -1,0 +1,25 @@
+{
+  "title": "Physics Lab",
+  "subtitle": "Real-table calibration tools, frame-by-frame video analysis, and isolated cue-deflection experiments kept separate from daily drills.",
+  "toolsHeading": "Calibration and experimental tools",
+  "deflection": {
+    "title": "Squirt & Swerve",
+    "desc": "Test initial cue squirt and cloth-driven swerve across cue elevations in the isolated deflection-1 model."
+  },
+  "validation": {
+    "title": "Table validation",
+    "desc": "Log real-table strikes across the six measurement protocols with strict calibration and holdout separation."
+  },
+  "video": {
+    "title": "Video analysis",
+    "desc": "Calibrate table homography, mark ball centers per frame, estimate launch speed, and check rail rebound sensitivity (±½ frame)."
+  },
+  "debugSetting": {
+    "heading": "Advanced diagnostics",
+    "title": "Show Physics debug in post-shot review",
+    "desc": "Reveal the Physics debug button after shots in Curriculum and Studio to step through snapshots and export CSV (planar-1 and planar-2).",
+    "toggleLabel": "Enable Physics debug button in post-shot review",
+    "on": "On",
+    "off": "Off"
+  }
+}

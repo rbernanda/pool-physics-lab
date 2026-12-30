@@ -1,0 +1,157 @@
+{
+  "close": "Tutup",
+  "mapTitle": "Peta kurikulum",
+  "recommended": "Disarankan berikutnya",
+  "continueRecommended": "Buka latihan",
+  "trackMastered": "{{mastered}} / {{total}} dikuasai",
+  "comingSoon": "Segera hadir",
+  "progressHeading": "Penguasaan kurikulum",
+  "trackCol": "Jalur",
+  "mirrorLeft": "Sisi asli",
+  "mirrorRight": "Sisi cermin",
+  "openInStudio": "Buka di Studio",
+  "stepOf": "Pukulan {{current}} dari {{total}}",
+  "shoot": "Pukul",
+  "showHint": "Tampilkan petunjuk",
+  "nudgeLeft": "Geser bidikan ke kiri 0,1 derajat",
+  "nudgeRight": "Geser bidikan ke kanan 0,1 derajat",
+  "verticalTip": "Tinggi titik pukul (garis tengah)",
+  "tipPresets": {
+    "draw": "Draw",
+    "stop": "Stop",
+    "center": "Tengah",
+    "follow": "Follow"
+  },
+  "status": {
+    "not-started": "Belum mulai",
+    "completed": "Selesai",
+    "mastered": "Dikuasai"
+  },
+  "kinds": {
+    "prediction": "Prediksi rail",
+    "execute": "Eksekusi pukulan",
+    "multi-shot": "Pola multi-pukulan"
+  },
+  "tracks": {
+    "track-1": {
+      "short": "Jalur 1 · Feel dasar",
+      "title": "Jalur 1: Feel dasar",
+      "subtitle": "Bidik, stun, follow, draw, dan kontrol laju sebelum memakai sidespin."
+    },
+    "track-2": {
+      "short": "Jalur 2 · Kontrol & posisi",
+      "title": "Jalur 2: Kontrol bola putih & posisi",
+      "subtitle": "Mendarat di sisi yang tepat untuk bola berikutnya, throw, dan sidespin rail."
+    },
+    "track-3": {
+      "short": "Jalur 3 · Sistem & runout",
+      "title": "Jalur 3: Sistem diamond & runout",
+      "subtitle": "Kick 1-3 rail, bank shot, dan pola runout 2-3 bola beruntun."
+    }
+  },
+  "modules": {
+    "stun-tangent": "Garis tangen 90° & stop shot",
+    "aiming-cuts": "Bidikan & ketebalan cut",
+    "follow-draw": "Follow 30° & kontrol draw",
+    "speed-control": "Kontrol laju & natural roll",
+    "position-shape": "Posisi bola berikutnya (angle-in / angle-out)",
+    "sidespin": "Sidespin running vs reverse di rail",
+    "traffic-control": "Menghindari bola penghalang",
+    "throw-gearing": "Cut-induced & spin-induced throw",
+    "mini-runouts": "Runout 2-3 bola beruntun",
+    "one-rail-kicks": "Kick 1 rail (midpoint / mirror)",
+    "multi-rail-kicks": "Kick 2-3 rail (Corner-5 / Plus)",
+    "bank-shots": "Bank shot & perubahan sudut"
+  },
+  "drills": {
+    "stun-stop-intro": {
+      "title": "Stop shot lurus tanpa melaju",
+      "prompt": "Masukkan bola 1 ke lubang sudut emas dan hentikan bola putih di dalam zona hijau 12 cm.",
+      "hint": "Turunkan titik pukul sekitar 1 tip di bawah tengah pada laju pocket agar bola putih masih meluncur (stun) saat kontak."
+    },
+    "shape-right-side": {
+      "title": "Mendarat di sisi kanan bola 2",
+      "prompt": "Masukkan bola 1 ke lubang sudut emas dan hentikan bola putih di sisi yang benar untuk memotong bola 2 (sudut 8°–45°).",
+      "hint": "Bidikan tengah atau follow akan melampaui bola 2. Gunakan sekitar 1 tip di bawah tengah pada laju 2,2 m/s untuk berhenti di jendela sudut."
+    },
+    "sidespin-2rail": {
+      "title": "Prediksi sidespin rail ke-2"
+    },
+    "sidespin-3rail": {
+      "title": "Prediksi sidespin rail ke-3"
+    },
+    "two-ball-runout": {
+      "title": "Runout 2 bola sudut jauh",
+      "prompt": "Bersihkan bola 1 lalu bola 2 secara beruntun. Pukulan ke-2 dimulai dari posisi akhir nyata bola putih setelah pukulan ke-1.",
+      "hint1": "Tarik bola putih sedikit di bawah tengah saat memasukkan bola 1 agar tidak melewati garis sudut bola 2.",
+      "hint2": "Bola 2 sudah sejajar ke lubang sudut seberang. Pukul tenang di tengah untuk menyelesaikan pola."
+    }
+  },
+  "stepPassed": "Pukulan {{step}} berhasil",
+  "drillMastered": "Latihan dikuasai (kiri & kanan)",
+  "drillPassedClean": "Lulus bersih",
+  "drillPassedPracticed": "Berhasil (dengan bantuan)",
+  "shotMissed": "Target belum tercapai",
+  "readyForNextShot": "Bola putih berhenti di posisi siap. Lanjutkan ke pukulan {{next}} dari letak bola saat ini.",
+  "cleanPassNote": "Berhasil tanpa petunjuk dan tanpa ulang. Selesaikan sisi cermin juga untuk status Dikuasai.",
+  "assistedPassNote": "Pukulan masuk, tetapi petunjuk atau pengulangan dipakai. Ulangi dari awal tanpa bantuan untuk meraih penguasaan.",
+  "nextShot": "Lanjut ke pukulan {{next}}",
+  "retryShot": "Ulangi pukulan ini",
+  "restartClean": "Ulangi bersih dari awal",
+  "tryMirrored": "Coba sisi cermin",
+  "nextDrill": "Latihan berikutnya",
+  "replayDrill": "Mainkan lagi",
+  "failures": {
+    "unfinished": "Simulasi berhenti sebelum bola diam.",
+    "scratch": "Scratch: bola putih ikut masuk lubang.",
+    "missed-pot": "Bola sasaran tidak masuk lubang.",
+    "wrong-pocket": "Bola sasaran masuk ke lubang yang salah.",
+    "hit-blocker": "Bola menyentuh bola penghalang.",
+    "outside-zone": "Bola putih berhenti {{cm}} cm dari pusat zona target.",
+    "bad-shape": "Posisi akhir bola putih kurang ideal untuk bola berikutnya."
+  },
+  "shapeReasons": {
+    "impossible-cut": "Bola putih melewati bidang potong bola berikutnya (>90°), sehingga tidak bisa langsung dipotong ke lubang.",
+    "ghost-off-table": "Titik ghost ball berada di luar area main meja.",
+    "blocked-cue": "Jalur bola putih ke bola berikutnya terhalang bola lain.",
+    "blocked-object": "Jalur bola berikutnya menuju lubang terhalang bola lain.",
+    "wrong-side": "Bola putih mendarat di sisi garis tembak yang salah.",
+    "cut-too-straight": "Sudut potong terlalu lurus ({{cut}}°). Sisakan sudut sedikit lebih lebar.",
+    "cut-too-thin": "Sudut potong terlalu tipis ({{cut}}°). Tahan laju bola putih agar tidak melampaui bola berikutnya.",
+    "too-close": "Bola putih berhenti terlalu dekat ke bola berikutnya.",
+    "too-far": "Bola putih berhenti terlalu jauh dari bola berikutnya.",
+    "rail-frozen": "Bola putih berhenti terlalu menempel ke rail."
+  },
+  "presets": {
+    "9ft-tournament": "Meja 9 kaki · Turnamen cepat",
+    "9ft-club": "Meja 9 kaki · Klub standar",
+    "8ft-club": "Meja 8 kaki · Klub standar",
+    "7ft-bar": "Meja 7 kaki · Bar box"
+  },
+  "realTable": {
+    "trigger": "Di meja nyata",
+    "title": "Pasang di meja nyata",
+    "diagramLabel": "Diagram posisi bola berdasarkan diamond dari sudut kiri dekat",
+    "originHelp": "Ukur diamond dari sudut kiri bawah (0–4 melebar, 0–8 memanjang).",
+    "cueBall": "Bola putih",
+    "blockerBall": "Penghalang",
+    "targetBall": "Bola {{number}}",
+    "coord": "{{x}} kanan · {{y}} maju",
+    "speedLabel": "Laju pukulan",
+    "tipLabel": "Titik pukul",
+    "tipCenter": "Tengah bola",
+    "tipHigh": "{{tips}} tip atas",
+    "tipLow": "{{tips}} tip bawah",
+    "tipRight": "{{tips}} tip kanan",
+    "tipLeft": "{{tips}} tip kiri",
+    "exactDetails": "Detail presisi (cm & m/s)",
+    "ballCol": "Bola",
+    "siMeta": "Area main {{width}} × {{length}} cm · Laju {{speed}} m/s · Gesekan meluncur {{slide}}",
+    "speedBands": {
+      "soft": "Pelan (lag)",
+      "pocket": "Laju lubang",
+      "medium": "Sedang",
+      "firm": "Kencang"
+    }
+  }
+}

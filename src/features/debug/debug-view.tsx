@@ -6,18 +6,43 @@ import { downloadCsv } from '@/shared/download'
 import { format, railName } from '@/shared/format'
 import { i18n, useLocale, type Locale } from '@/shared/i18n'
 import { modelVersion, norm, type Ball, type Contact, type Id } from '@/physics/model'
+import { ballById, multiModelVersion, type BallId, type MultiContact } from '@/physics/multi-model'
 import { incidence, rpm } from '@/physics/kinematics'
 import { clock, frameAt } from '@/domain/playback'
+import { multiFrameAt } from '@/domain/multi-playback'
 import { useLab, changeSpeed, closeDebug, play, pause, seekFrame } from '@/state/lab-store'
 import { Table } from '@/features/table/table'
-import { trace, shotCsv, type TraceRow } from './telemetry'
+import { MultiTable } from '@/features/table/multi-table'
+import {
+  trace,
+  shotCsv,
+  traceMulti,
+  shotCsvMulti,
+  type TraceRow,
+  type MultiTraceRow,
+} from './telemetry'
 import './debug.css'
 
 function download() {
   const state = useLab.getState()
   if (!state.debug) return
+  if (state.curriculumSession?.lastOutcome) {
+    const csv = shotCsvMulti(state.curriculumSession.lastOutcome.result, {
+      setup: state.curriculumSession.currentSetup,
+      shotInput: state.curriculumSession.shotInput,
+      drillId: state.curriculumSession.drillId,
+    })
+    downloadCsv(csv, `pool-${multiModelVersion}-${state.curriculumSession.drillId}.csv`)
+    return
+  }
   const csv = shotCsv(state.shot, state)
   downloadCsv(csv, 'pool-' + modelVersion + '-' + (state.setup ? 'free' : 'guided') + '.csv')
+}
+
+function ballLabel(id: BallId, locale: Locale): string {
+  if (id === 'cue') return i18n.t('playback:cue', { lng: locale })
+  if (id === 'object') return i18n.t('playback:object', { lng: locale })
+  return i18n.t('debug:ballLabel', { lng: locale, id })
 }
 
 function contactName(event: Contact, locale: Locale) {
@@ -34,7 +59,18 @@ function contactName(event: Contact, locale: Locale) {
   )
 }
 
-const ids = ['cue', 'object'] as const
+function multiContactName(event: MultiContact, locale: Locale) {
+  if (event.kind === 'ball') return `${ballLabel(event.a, locale)} × ${ballLabel(event.b, locale)}`
+  return (
+    ballLabel(event.id, locale) +
+    ' · ' +
+    (event.kind === 'pocket'
+      ? i18n.t('playback:pocket', { lng: locale })
+      : railName(event.rail, locale))
+  )
+}
+
+const legacyIds = ['cue', 'object'] as const
 const axes = ['x', 'y', 'z'] as const
 
 function ContactMetrics({ row }: { row: TraceRow }) {
@@ -51,7 +87,7 @@ function ContactMetrics({ row }: { row: TraceRow }) {
       ...axes.map((axis) => format(rpm(b.w[axis]), 1, locale)),
     ]
   }
-  const participants: readonly Id[] = event.kind === 'ball' ? ids : [event.id]
+  const participants: readonly Id[] = event.kind === 'ball' ? legacyIds : [event.id]
   return (
     <section className="contact-metrics">
       <h2>
@@ -101,13 +137,84 @@ function ContactMetrics({ row }: { row: TraceRow }) {
   )
 }
 
-/** Direct DOM outputs follow the same snapshot cursor as the Pixi drawing.
- * Only a pause, frame selection or other user action needs a React render. */
-function useReadings(rows: TraceRow[]) {
+function MultiContactMetrics({ row }: { row: MultiTraceRow }) {
   const { t } = useTranslation(['debug', 'playback'])
   const locale = useLocale()
-  const { debug, phase, shot } = useLab(
-    useShallow((s) => ({ debug: s.debug, phase: s.phase, shot: s.shot })),
+  const { event, eventIndex, phase, index } = row
+  if (!event || eventIndex === undefined) return null
+  const beforeIndex = phase === 'before' ? index : index - 1
+  const values = (b: Ball) => {
+    const angle = incidence(b.v, event.normal)
+    return [
+      angle === null ? '–' : format(angle, 2, locale) + '°',
+      format(norm(b.v), 3, locale),
+      ...axes.map((axis) => format(rpm(b.w[axis]), 1, locale)),
+    ]
+  }
+  const participants: readonly BallId[] = event.kind === 'ball' ? [event.a, event.b] : [event.id]
+  return (
+    <section className="contact-metrics">
+      <h2>
+        #{eventIndex + 1} · {multiContactName(event, locale)}
+      </h2>
+      <div className="contact-switch">
+        {(['before', 'after'] as const).map((side, i) => (
+          <button
+            type="button"
+            key={side}
+            aria-pressed={phase === side}
+            onClick={() => seekFrame(beforeIndex + i)}
+          >
+            {t(side)}
+          </button>
+        ))}
+      </div>
+      {participants.map((id) => {
+        const beforeBall = ballById(event.before, id)
+        const afterBall = ballById(event.after, id)
+        if (!beforeBall || !afterBall) return null
+        const a = values(beforeBall)
+        const b = values(afterBall)
+        const name = ballLabel(id, locale)
+        return (
+          <table key={id} aria-label={name}>
+            <thead>
+              <tr>
+                <th>{name}</th>
+                <th className="ice">{t('playback:incoming')}</th>
+                <th className="chosen">{t('playback:outgoing')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[t('angle'), t('speed') + ' (m/s)', ...axes.map((k) => 'ω' + k + ' (RPM)')].map(
+                (label, i) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{a[i]}</td>
+                    <td>{afterBall.gone ? '–' : b[i]}</td>
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+        )
+      })}
+      <p>{event.kind === 'pocket' ? t('mouth') : t('normal')}</p>
+    </section>
+  )
+}
+
+/** Direct DOM outputs follow the same snapshot cursor as the canvas drawing. */
+function useReadings(legacyRows: TraceRow[] | null, multiRows: MultiTraceRow[] | null) {
+  const { t } = useTranslation(['debug', 'playback'])
+  const locale = useLocale()
+  const { debug, phase, shot, multiResult } = useLab(
+    useShallow((s) => ({
+      debug: s.debug,
+      phase: s.phase,
+      shot: s.shot,
+      multiResult: s.curriculumSession?.lastOutcome?.result,
+    })),
   )
   const fields = useRef(new Map<string, HTMLOutputElement>())
   const slider = useRef<HTMLInputElement>(null)
@@ -127,7 +234,27 @@ function useReadings(rows: TraceRow[]) {
       if (field && field.value !== value) field.value = value
     }
     const sync = (time: number) => {
-      const row = rows[phase === 'playing' ? frameAt(shot, time) : debug.index]
+      if (multiRows && multiResult) {
+        const row = multiRows[phase === 'playing' ? multiFrameAt(multiResult, time) : debug.index]
+        const label =
+          t(row.phase) + (row.eventIndex === undefined ? '' : ' #' + (row.eventIndex + 1))
+        put('phase', label)
+        put('index', String(row.index))
+        put('time', format(row.solverTime, 5, locale) + ' s')
+        if (slider.current) {
+          slider.current.value = String(row.index)
+          slider.current.setAttribute('aria-valuetext', row.index + ' · ' + label)
+        }
+        for (const b of row.frame.balls) {
+          put(b.id + 'x', format(b.p.x, 4, locale))
+          put(b.id + 'y', format(b.p.y, 4, locale))
+          put(b.id + 'speed', b.gone ? t('playback:pocket') : format(norm(b.v), 3, locale))
+          for (const k of axes) put(b.id + 'w' + k, b.gone ? '–' : format(rpm(b.w[k]), 1, locale))
+        }
+        return
+      }
+      if (!legacyRows) return
+      const row = legacyRows[phase === 'playing' ? frameAt(shot, time) : debug.index]
       const label = t(row.phase) + (row.eventIndex === undefined ? '' : ' #' + (row.eventIndex + 1))
       put('phase', label)
       put('index', String(row.index))
@@ -136,7 +263,7 @@ function useReadings(rows: TraceRow[]) {
         slider.current.value = String(row.index)
         slider.current.setAttribute('aria-valuetext', row.index + ' · ' + label)
       }
-      for (const id of ids) {
+      for (const id of legacyIds) {
         const b = row.frame[id]
         put(id + 'x', format(b.p.x, 4, locale))
         put(id + 'y', format(b.p.y, 4, locale))
@@ -149,14 +276,14 @@ function useReadings(rows: TraceRow[]) {
     return () => {
       clock.listeners.delete(sync)
     }
-  }, [debug, phase, shot, locale, t, rows])
+  }, [debug, phase, shot, multiResult, locale, t, legacyRows, multiRows])
   return { output, slider }
 }
 
 export function DebugView() {
   const { t } = useTranslation(['debug', 'playback'])
   const locale = useLocale()
-  const { debug, phase, speed, shot, setup, layout, zone } = useLab(
+  const { debug, phase, speed, shot, setup, layout, zone, curriculumSession } = useLab(
     useShallow((s) => ({
       debug: s.debug,
       phase: s.phase,
@@ -165,21 +292,38 @@ export function DebugView() {
       setup: s.setup,
       layout: s.layout,
       zone: s.zone,
+      curriculumSession: s.curriculumSession,
     })),
   )
-  const rows = useMemo(() => trace(shot, { setup, layout, zone }), [shot, setup, layout, zone])
-  const { output, slider } = useReadings(rows)
+  const multiResult = curriculumSession?.lastOutcome?.result
+  const legacyRows = useMemo(
+    () => (multiResult ? null : trace(shot, { setup, layout, zone })),
+    [multiResult, shot, setup, layout, zone],
+  )
+  const multiRows = useMemo(() => (multiResult ? traceMulti(multiResult) : null), [multiResult])
+  const { output, slider } = useReadings(legacyRows, multiRows)
   const back = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     back.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [])
   if (!debug) return null
+
   const index = debug.index
-  const last = rows.length - 1
+  const totalRows = multiRows ? multiRows.length : legacyRows!.length
+  const last = totalRows - 1
   const playing = phase === 'playing'
+  const status = multiResult ? multiResult.status : shot.status
+  const ballIds: readonly BallId[] = multiResult
+    ? multiResult.frames[0].balls.map((b) => b.id)
+    : legacyIds
+
   function step(delta: number) {
-    const from = playing ? frameAt(shot, clock.time) : index
+    const from = playing
+      ? multiResult
+        ? multiFrameAt(multiResult, clock.time)
+        : frameAt(shot, clock.time)
+      : index
     seekFrame(Math.max(0, Math.min(last, from + delta)))
   }
   function leave() {
@@ -194,20 +338,18 @@ export function DebugView() {
         </button>
         <h1>
           {t('title')}
-          <small>{modelVersion}</small>
+          <small>{multiResult ? multiModelVersion : modelVersion}</small>
         </h1>
         <button type="button" aria-label={t('download')} onClick={download}>
           <Download aria-hidden="true" />
           CSV
         </button>
       </div>
-      <div className="board">
-        <Table />
-      </div>
+      <div className="board">{multiResult ? <MultiTable /> : <Table />}</div>
       <div className="meters">
-        {ids.map((id) => (
+        {ballIds.map((id) => (
           <section key={id}>
-            <h2>{t(`playback:${id}`)}</h2>
+            <h2>{multiResult ? ballLabel(id, locale) : t(`playback:${id as Id}`)}</h2>
             <div>X (m){output(id + 'x')}</div>
             <div>Y (m){output(id + 'y')}</div>
             <div>
@@ -274,18 +416,31 @@ export function DebugView() {
             <option value="" disabled>
               {t('jump')}
             </option>
-            {rows.map((row) => {
-              if (row.phase === 'sample' || row.phase === 'after') return null
-              const label =
-                row.event && row.eventIndex !== undefined
-                  ? '#' + (row.eventIndex + 1) + ' · ' + contactName(row.event, locale)
-                  : t(row.phase)
-              return (
-                <option key={row.index} value={row.index}>
-                  {label}
-                </option>
-              )
-            })}
+            {multiRows
+              ? multiRows.map((row) => {
+                  if (row.phase === 'sample' || row.phase === 'after') return null
+                  const label =
+                    row.event && row.eventIndex !== undefined
+                      ? '#' + (row.eventIndex + 1) + ' · ' + multiContactName(row.event, locale)
+                      : t(row.phase)
+                  return (
+                    <option key={row.index} value={row.index}>
+                      {label}
+                    </option>
+                  )
+                })
+              : legacyRows!.map((row) => {
+                  if (row.phase === 'sample' || row.phase === 'after') return null
+                  const label =
+                    row.event && row.eventIndex !== undefined
+                      ? '#' + (row.eventIndex + 1) + ' · ' + contactName(row.event, locale)
+                      : t(row.phase)
+                  return (
+                    <option key={row.index} value={row.index}>
+                      {label}
+                    </option>
+                  )
+                })}
           </select>
           <button
             type="button"
@@ -297,10 +452,15 @@ export function DebugView() {
             <ChevronRight aria-hidden="true" />
           </button>
         </div>
-        {shot.status !== 'rest' && <p role="alert">{t('incomplete')}</p>}
-        {!playing && <ContactMetrics row={rows[index]} />}
+        {status !== 'rest' && <p role="alert">{t('incomplete')}</p>}
+        {!playing &&
+          (multiRows ? (
+            <MultiContactMetrics row={multiRows[index]} />
+          ) : (
+            <ContactMetrics row={legacyRows![index]} />
+          ))}
         <p>
-          {setup ? t('free') : t('guide')} {t('axes')}
+          {multiResult || setup ? t('free') : t('guide')} {t('axes')}
         </p>
       </div>
     </main>
