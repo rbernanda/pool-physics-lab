@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Attempt } from '@/domain/progress'
-import { drillById } from '@/domain/curriculum'
+import { drillById, drills } from '@/domain/curriculum'
 import {
   drillStatus,
   loadCurriculumProgress,
@@ -98,24 +98,35 @@ describe('curriculum progress and mastery rules', () => {
 
   it('summarizes track progress and recommends the first unmastered active drill', () => {
     let map = loadCurriculumProgress()
-    expect(recommendedNextDrill(map, [])).toBe('stun-stop-intro')
+    expect(recommendedNextDrill(map, [])).toBe('aim-half-ball-intro')
 
     map = recordDrillOutcome(map, {
-      drillId: 'stun-stop-intro',
+      drillId: 'aim-half-ball-intro',
       mirrored: false,
       passed: true,
       clean: true,
     })
     map = recordDrillOutcome(map, {
-      drillId: 'stun-stop-intro',
+      drillId: 'aim-half-ball-intro',
       mirrored: true,
       passed: true,
       clean: true,
     })
     expect(trackProgressSummary('track-1', map, [])).toEqual({
-      total: 1,
+      total: 10,
       completed: 1,
       mastered: 1,
+    })
+    expect(recommendedNextDrill(map, [])).toBe('aim-quarter-cut')
+
+    for (const d of drills.filter((x) => x.track === 'track-1')) {
+      map = recordDrillOutcome(map, { drillId: d.id, mirrored: false, passed: true, clean: true })
+      map = recordDrillOutcome(map, { drillId: d.id, mirrored: true, passed: true, clean: true })
+    }
+    expect(trackProgressSummary('track-1', map, [])).toEqual({
+      total: 10,
+      completed: 10,
+      mastered: 10,
     })
     expect(recommendedNextDrill(map, [])).toBe('shape-right-side')
   })
