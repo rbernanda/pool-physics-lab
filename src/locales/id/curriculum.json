@@ -29,6 +29,7 @@
   },
   "kinds": {
     "prediction": "Prediksi rail",
+    "predict-cloth": "Prediksi kain",
     "execute": "Eksekusi pukulan",
     "multi-shot": "Pola multi-pukulan"
   },
@@ -64,10 +65,55 @@
     "bank-shots": "Bank shot & perubahan sudut"
   },
   "drills": {
+    "aim-half-ball-intro": {
+      "title": "Potongan setengah bola ke sudut jauh",
+      "prompt": "Arahkan bola putih ke titik potong 30° setengah bola agar bola 1 masuk ke lubang sudut emas.",
+      "hint": "Pada sudut 30°, pusat bola putih sejajar lurus dengan tepi luar bola 1 (tumpang tindih 1/2 bola)."
+    },
+    "aim-quarter-cut": {
+      "title": "Potongan tipis 1/4 bola tanpa garis bantu",
+      "prompt": "Perkirakan sudut potong ~48° dengan mata lalu masukkan bola 1 ke lubang sudut emas.",
+      "hint": "Sudut 48° hanya menumpang sekitar seperempat bola 1. Pakai tombol geser 0,1° untuk menyetel halus."
+    },
+    "aim-long-cut": {
+      "title": "Akurasi potongan jarak jauh 20°",
+      "prompt": "Masukkan bola 1 dari seberang meja ke lubang sudut emas. Kesalahan sudut kecil membesar pada jarak jauh.",
+      "hint": "Bidik sekitar 3/4 bola (kurang lebih 20°). Meleset setengah derajat saja bisa menggagalkan bola pada jarak 1,3 m."
+    },
     "stun-stop-intro": {
       "title": "Stop shot lurus tanpa melaju",
       "prompt": "Masukkan bola 1 ke lubang sudut emas dan hentikan bola putih di dalam zona hijau 12 cm.",
       "hint": "Turunkan titik pukul sekitar 1 tip di bawah tengah pada laju pocket agar bola putih masih meluncur (stun) saat kontak."
+    },
+    "tangent-cut-predict": {
+      "title": "Tebak arah stun garis tangen 90°",
+      "prompt": "Potongan 30° ini tiba dalam kondisi stun murni. Ketuk kain tempat bola putih berhenti (toleransi 16 cm).",
+      "hint": "Tanpa putaran atas atau bawah saat kontak, bola putih meluncur lurus sepanjang garis tangen biru 90°."
+    },
+    "follow-30-predict": {
+      "title": "Tebak belokan follow alami 30°",
+      "prompt": "Potongan 30° yang sama, kini datang menggelinding (follow). Ketuk kain tempat bola putih berbelok dan berhenti.",
+      "hint": "Putaran maju membelokkan bola putih dari garis tangen 90° mengikuti garis hijau follow alami 30°."
+    },
+    "draw-pullback-zone": {
+      "title": "Draw tarik mundur lurus ke zona target",
+      "prompt": "Masukkan bola 1 dan tarik bola putih mundur lurus ke zona hijau di belakang titik kontak.",
+      "hint": "Pukul rendah (sekitar -0,35 R) dengan laju mantap agar putaran balik tetap tersisa saat menumbuk bola 1."
+    },
+    "follow-or-draw-scratch": {
+      "title": "Hindari jebakan scratch lubang samping",
+      "prompt": "Pukulan stun mengarahkan bola putih langsung ke lubang samping. Pakai follow untuk berbelok aman ke zona hijau.",
+      "hint": "Naikkan titik pukul di atas tengah (+0,30 R) agar bola putih melengkung maju melewati lubang samping ke jalur atas."
+    },
+    "lag-far-rail": {
+      "title": "Lag satu bola memantul rail jauh",
+      "prompt": "Atur laju saja agar bola putih memantul rail jauh lalu berhenti di dalam zona hijau dekat.",
+      "hint": "Arah dan titik tengah terkunci. Laju sekitar 2,7 hingga 2,9 m/s memantulkan bola kembali tepat ke lingkaran target."
+    },
+    "cut-speed-control": {
+      "title": "Kontrol laju potongan natural roll",
+      "prompt": "Bidikan dan putaran alami sudah siap. Kurangi laju agar bola putih tertahan di zona hijau tanpa bablas.",
+      "hint": "Laju kencang bawaan melewati zona. Turunkan ke kisaran laju lubang 1,8 hingga 2,1 m/s."
     },
     "shape-right-side": {
       "title": "Mendarat di sisi kanan bola 2",
@@ -107,8 +153,44 @@
     "missed-pot": "Bola sasaran tidak masuk lubang.",
     "wrong-pocket": "Bola sasaran masuk ke lubang yang salah.",
     "hit-blocker": "Bola menyentuh bola penghalang.",
+    "wrong-rails": "Bola putih tidak memantul sesuai urutan rail yang diminta.",
     "outside-zone": "Bola putih berhenti {{cm}} cm dari pusat zona target.",
+    "prediction-far": "Bola putih berhenti {{cm}} cm ({{diamonds}} diamond) dari tanda tebakan Anda.",
     "bad-shape": "Posisi akhir bola putih kurang ideal untuk bola berikutnya."
+  },
+  "fractions": {
+    "full": "Tumbukan penuh",
+    "three-quarter": "3/4 bola",
+    "half": "1/2 bola",
+    "quarter": "1/4 bola",
+    "eighth": "1/8 bola",
+    "thin": "Potongan tipis"
+  },
+  "readout": {
+    "label": "Pembacaan geometri kontak",
+    "cutThickness": "Ketebalan potong",
+    "missAim": "Melenceng",
+    "atContact": "Saat kontak",
+    "noContact": "Tidak menyentuh",
+    "shortOfBall": "Berhenti sebelum bola",
+    "slideToRollKey": "Wajik biru menandai titik meluncur berubah menjadi menggelinding murni",
+    "arrival": {
+      "draw": "Draw",
+      "stun": "Stun",
+      "follow": "Menggelinding"
+    }
+  },
+  "predictCloth": {
+    "label": "Tanda prediksi di kain",
+    "heading": "Tebak posisi akhir bola putih",
+    "emptyHelp": "Ketuk atau geser di kain tempat bola putih akan berhenti, atau letakkan tanda lewat tombol di bawah.",
+    "placedHelp": "Geser tanda di kain atau atur dengan tombol panah, lalu pukul untuk membandingkan.",
+    "dropMarker": "Letakkan tanda",
+    "nudgeGroup": "Geser tanda prediksi",
+    "nudgeLeft": "Geser tanda ke kiri",
+    "nudgeUp": "Geser tanda ke atas",
+    "nudgeDown": "Geser tanda ke bawah",
+    "nudgeRight": "Geser tanda ke kanan"
   },
   "shapeReasons": {
     "impossible-cut": "Bola putih melewati bidang potong bola berikutnya (>90°), sehingga tidak bisa langsung dipotong ke lubang.",

@@ -237,6 +237,151 @@
   flex: 1 1 auto;
 }
 
+/* Contact geometry readout */
+.contact-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+  border: 1px solid var(--line-strong);
+}
+.readout-overlap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.readout-overlap svg {
+  width: 76px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  background: var(--felt-key-bg);
+  border: 1px solid var(--felt-key-border);
+}
+.readout-text,
+.readout-arrival {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.readout-text span,
+.readout-arrival span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.readout-text b {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.readout-arrival {
+  align-items: flex-end;
+  margin-left: auto;
+}
+.arrival-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-inset);
+  color: var(--text-body);
+  white-space: nowrap;
+}
+.arrival-pill.stun {
+  background: var(--info-surface);
+  border-color: var(--info-border);
+  color: var(--info-text);
+}
+.arrival-pill.follow {
+  background: var(--emerald-surface);
+  border-color: var(--viz-guess-border);
+  color: var(--viz-guess);
+}
+.arrival-pill.draw {
+  background: var(--warn-surface);
+  border-color: var(--warn-border);
+  color: var(--status-warn);
+}
+.arrival-pill.none {
+  background: var(--surface-inset);
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+
+/* Predict-on-cloth panel */
+.predict-cloth-panel {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.predict-cloth-panel b {
+  font-size: 14px;
+  color: var(--text);
+}
+.predict-coords {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--viz-guess);
+  font-variant-numeric: tabular-nums;
+}
+.predict-help {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-body);
+  line-height: 1.45;
+}
+.predict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.predict-actions > button {
+  flex: 1 1 auto;
+}
+.nudge-pad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(44px, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+.nudge-pad button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+/* Post-shot slide-to-roll transition legend */
+.slide-roll-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.s2r-mark {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  background: var(--viz-ice);
+  border: 1.5px solid var(--surface-panel);
+  transform: rotate(45deg);
+}
+
 /* Curriculum Map modal */
 .curriculum-map-dialog {
   max-width: min(640px, 95vw);

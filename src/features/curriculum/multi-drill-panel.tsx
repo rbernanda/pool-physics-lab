@@ -3,8 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
   Activity,
+  ArrowDown,
+  ArrowLeft,
   ArrowLeftRight,
+  ArrowRight,
+  ArrowUp,
   ChevronRight,
+  Crosshair,
   Lightbulb,
   Minus,
   Pause,
@@ -14,14 +19,17 @@ import {
 } from 'lucide-react'
 import { vec } from '@/physics/model'
 import { clock } from '@/domain/playback'
-import { speedBand } from '@/domain/multi-setup'
-import { drillById } from '@/domain/curriculum'
+import { setupModel, speedBand, toDiamonds } from '@/domain/multi-setup'
+import { aimWindowForStep, drillById } from '@/domain/curriculum'
 import { drillStatus, recommendedNextDrill } from '@/domain/curriculum-progress'
+import { slideToRollPoints } from '@/domain/cut-geometry'
 import { activeStep } from '@/state/curriculum-session'
 import {
   advanceCurriculumStep,
   changeSpeed,
+  dropCurriculumPrediction,
   editCurriculumShot,
+  nudgeCurriculumPrediction,
   openCurriculumDrill,
   openDebug,
   pause,
@@ -36,6 +44,7 @@ import {
 import { format, railName } from '@/shared/format'
 import { useLocale } from '@/shared/i18n'
 import { TipPad } from '@/features/practice/tip-pad'
+import { ContactReadout } from './contact-readout'
 
 function StrikeMark() {
   return (
@@ -47,13 +56,14 @@ function StrikeMark() {
 }
 
 function MultiTimeline() {
-  const { t } = useTranslation(['playback', 'debug'])
+  const { t } = useTranslation(['playback', 'debug', 'curriculum'])
   const locale = useLocale()
-  const { phase, speed, outcome, inspect, revealed, debugEnabled } = useLab(
+  const { phase, speed, outcome, setup, inspect, revealed, debugEnabled } = useLab(
     useShallow((s) => ({
       phase: s.phase,
       speed: s.speed,
       outcome: s.curriculumSession?.lastOutcome,
+      setup: s.curriculumSession?.currentSetup,
       inspect: s.inspect,
       revealed: s.revealed,
       debugEnabled: s.debugEnabled,
@@ -78,8 +88,9 @@ function MultiTimeline() {
     }
   }, [locale])
 
-  if (!outcome) return null
+  if (!outcome || !setup) return null
   const result = outcome.result
+  const hasTransitions = revealed && slideToRollPoints(result, setupModel(setup)).length > 0
 
   return (
     <section className="timeline">
@@ -133,6 +144,12 @@ function MultiTimeline() {
             ),
         )}
       </div>
+      {hasTransitions && (
+        <p className="slide-roll-note">
+          <span className="s2r-mark" aria-hidden="true" />
+          {t('curriculum:readout.slideToRollKey')}
+        </p>
+      )}
       {revealed && debugEnabled && (
         <button type="button" id="open-debug" onClick={openDebug}>
           <Activity aria-hidden="true" />
@@ -159,6 +176,7 @@ export function MultiDrillPanel() {
   if (!session) return null
   const step = activeStep(session)
   const ready = phase === 'ready'
+  const isPredictCloth = session.drill.kind === 'predict-cloth'
   const totalSteps = session.drill.steps.length
   const hasMoreSteps = session.stepIndex < totalSteps - 1
   const drillDef = drillById(session.drillId)!
@@ -167,15 +185,26 @@ export function MultiDrillPanel() {
   const otherSideDone = session.mirrored ? record?.originalPassedClean : record?.mirrorPassedClean
   const nextRecommended = recommendedNextDrill(curriculumRecords, attempts)
 
+  const aimWin = aimWindowForStep(step, session.currentSetup)
   const angleDeg = (session.shotInput.angle * 180) / Math.PI
   const speedReading = format(session.shotInput.speed, 1, locale) + ' m/s'
   const bandLabel = t(`curriculum:realTable.speedBands.${speedBand(session.shotInput.speed)}`)
   const verticalPresets = [
     { key: 'draw', y: -0.38 },
-    { key: 'stop', y: -0.25 },
+    { key: 'stop', y: -0.2 },
     { key: 'center', y: 0 },
     { key: 'follow', y: 0.25 },
   ] as const
+
+  const m = setupModel(session.currentSetup)
+  const predictedDiamonds = session.predictedPoint ? toDiamonds(session.predictedPoint, m) : null
+  const showShotPanel =
+    !isPredictCloth &&
+    (step.aimMode !== 'locked' ||
+      step.tipMode !== 'locked' ||
+      step.requiredCueRails ||
+      step.zone ||
+      step.nextShape)
 
   function failureExplanation() {
     const ev = session?.lastEval
@@ -191,14 +220,27 @@ export function MultiDrillPanel() {
         cm: format(ev.zone.distanceMeters * 100, 1, locale),
       })
     }
+    if (ev.failureCode === 'prediction-far' && ev.prediction) {
+      return t('curriculum:failures.prediction-far', {
+        cm: format(ev.prediction.distanceMeters * 100, 1, locale),
+        diamonds: format(ev.prediction.distanceDiamonds, 2, locale),
+      })
+    }
     return t(`curriculum:failures.${ev.failureCode ?? 'unfinished'}`)
   }
 
   return (
     <div className="controls">
+      <ContactReadout session={session} revealed={revealed} />
+
       {ready ? (
         <>
-          <button type="button" className="primary" onClick={play}>
+          <button
+            type="button"
+            className="primary"
+            disabled={isPredictCloth && !session.predictedPoint}
+            onClick={play}
+          >
             <StrikeMark />
             {t('curriculum:shoot')}
           </button>
@@ -215,110 +257,184 @@ export function MultiDrillPanel() {
             </button>
           )}
 
-          <section className="panel drill-controls-panel">
-            {step.aimMode !== 'locked' && (
-              <div className="aim-control">
-                <span className="spread">
-                  <span>{t('practice:aim')}</span>
-                  <b>{format(angleDeg, 1, locale)}°</b>
-                </span>
-                <div className="aim-row">
-                  <button
-                    type="button"
-                    aria-label={t('curriculum:nudgeLeft')}
-                    onClick={() =>
-                      editCurriculumShot({ angle: session.shotInput.angle - (0.1 * Math.PI) / 180 })
-                    }
-                  >
-                    <Minus aria-hidden="true" />
-                  </button>
-                  <input
-                    type="range"
-                    aria-label={t('practice:aim')}
-                    aria-valuetext={`${format(angleDeg, 1, locale)}°`}
-                    min={-180}
-                    max={180}
-                    step={0.1}
-                    value={angleDeg}
-                    onChange={(e) =>
-                      editCurriculumShot({ angle: (+e.target.value * Math.PI) / 180 })
-                    }
-                  />
-                  <button
-                    type="button"
-                    aria-label={t('curriculum:nudgeRight')}
-                    onClick={() =>
-                      editCurriculumShot({ angle: session.shotInput.angle + (0.1 * Math.PI) / 180 })
-                    }
-                  >
-                    <Plus aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <label>
-              <span className="spread">
-                <span>{t('practice:power')}</span>
-                <b>
-                  {speedReading} · {bandLabel}
-                </b>
-              </span>
-              <input
-                type="range"
-                aria-label={t('practice:power')}
-                aria-valuetext={speedReading}
-                min={0.5}
-                max={4.5}
-                step={0.1}
-                value={session.shotInput.speed}
-                onChange={(e) => editCurriculumShot({ speed: +e.target.value })}
-              />
-            </label>
-
-            {step.tipMode === 'vertical' && (
-              <div className="vertical-tip">
-                <label>
-                  <span className="spread">
-                    <span>{t('curriculum:verticalTip')}</span>
-                    <b>{format(session.shotInput.tip.y, 2, locale)} R</b>
+          {isPredictCloth && (
+            <section
+              className="panel predict-cloth-panel"
+              aria-label={t('curriculum:predictCloth.label')}
+            >
+              <div className="spread">
+                <b>{t('curriculum:predictCloth.heading')}</b>
+                {predictedDiamonds && (
+                  <span className="predict-coords">
+                    {t('curriculum:realTable.coord', {
+                      x: format(predictedDiamonds.x, 1, locale),
+                      y: format(predictedDiamonds.y, 1, locale),
+                    })}
                   </span>
-                  <input
-                    type="range"
-                    aria-label={t('curriculum:verticalTip')}
-                    aria-valuetext={`${format(session.shotInput.tip.y, 2, locale)} R`}
-                    min={-0.5}
-                    max={0.5}
-                    step={0.05}
-                    value={session.shotInput.tip.y}
-                    onChange={(e) => editCurriculumShot({ tip: vec(0, +e.target.value) })}
-                  />
-                </label>
-                <div className="tip-preset-row">
-                  {verticalPresets.map((preset) => (
+                )}
+              </div>
+              <p className="predict-help">
+                {session.predictedPoint
+                  ? t('curriculum:predictCloth.placedHelp')
+                  : t('curriculum:predictCloth.emptyHelp')}
+              </p>
+              <div className="row predict-actions">
+                {!session.predictedPoint && (
+                  <button type="button" onClick={dropCurriculumPrediction}>
+                    <Crosshair aria-hidden="true" />
+                    {t('curriculum:predictCloth.dropMarker')}
+                  </button>
+                )}
+                {session.predictedPoint && (
+                  <div
+                    className="nudge-pad"
+                    role="group"
+                    aria-label={t('curriculum:predictCloth.nudgeGroup')}
+                  >
                     <button
                       type="button"
-                      key={preset.key}
-                      aria-pressed={Math.abs(session.shotInput.tip.y - preset.y) < 0.03}
-                      onClick={() => editCurriculumShot({ tip: vec(0, preset.y) })}
+                      aria-label={t('curriculum:predictCloth.nudgeLeft')}
+                      onClick={() => nudgeCurriculumPrediction(vec(-0.05, 0))}
                     >
-                      {t(`curriculum:tipPresets.${preset.key}`)}
+                      <ArrowLeft aria-hidden="true" />
                     </button>
-                  ))}
-                </div>
+                    <button
+                      type="button"
+                      aria-label={t('curriculum:predictCloth.nudgeUp')}
+                      onClick={() => nudgeCurriculumPrediction(vec(0, 0.05))}
+                    >
+                      <ArrowUp aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t('curriculum:predictCloth.nudgeDown')}
+                      onClick={() => nudgeCurriculumPrediction(vec(0, -0.05))}
+                    >
+                      <ArrowDown aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t('curriculum:predictCloth.nudgeRight')}
+                      onClick={() => nudgeCurriculumPrediction(vec(0.05, 0))}
+                    >
+                      <ArrowRight aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
+            </section>
+          )}
 
-            {step.tipMode === 'full' && (
-              <div className="tip-section">
-                <b>{t('practice:tip')}</b>
-                <TipPad
-                  tip={session.shotInput.tip}
-                  onChange={(tip) => editCurriculumShot({ tip })}
+          {showShotPanel && (
+            <section className="panel drill-controls-panel">
+              {step.aimMode !== 'locked' && (
+                <div className="aim-control">
+                  <span className="spread">
+                    <span>{t('practice:aim')}</span>
+                    <b>{format(angleDeg, 1, locale)}°</b>
+                  </span>
+                  <div className="aim-row">
+                    <button
+                      type="button"
+                      aria-label={t('curriculum:nudgeLeft')}
+                      onClick={() =>
+                        editCurriculumShot({
+                          angle: (Math.max(aimWin.minDeg, angleDeg - 0.1) * Math.PI) / 180,
+                        })
+                      }
+                    >
+                      <Minus aria-hidden="true" />
+                    </button>
+                    <input
+                      type="range"
+                      aria-label={t('practice:aim')}
+                      aria-valuetext={`${format(angleDeg, 1, locale)}°`}
+                      min={aimWin.minDeg}
+                      max={aimWin.maxDeg}
+                      step={0.1}
+                      value={Math.max(aimWin.minDeg, Math.min(aimWin.maxDeg, angleDeg))}
+                      onChange={(e) =>
+                        editCurriculumShot({ angle: (+e.target.value * Math.PI) / 180 })
+                      }
+                    />
+                    <button
+                      type="button"
+                      aria-label={t('curriculum:nudgeRight')}
+                      onClick={() =>
+                        editCurriculumShot({
+                          angle: (Math.min(aimWin.maxDeg, angleDeg + 0.1) * Math.PI) / 180,
+                        })
+                      }
+                    >
+                      <Plus aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <label>
+                <span className="spread">
+                  <span>{t('practice:power')}</span>
+                  <b>
+                    {speedReading} · {bandLabel}
+                  </b>
+                </span>
+                <input
+                  type="range"
+                  aria-label={t('practice:power')}
+                  aria-valuetext={speedReading}
+                  min={0.5}
+                  max={4.5}
+                  step={0.1}
+                  value={session.shotInput.speed}
+                  onChange={(e) => editCurriculumShot({ speed: +e.target.value })}
                 />
-              </div>
-            )}
-          </section>
+              </label>
+
+              {step.tipMode === 'vertical' && (
+                <div className="vertical-tip">
+                  <label>
+                    <span className="spread">
+                      <span>{t('curriculum:verticalTip')}</span>
+                      <b>{format(session.shotInput.tip.y, 2, locale)} R</b>
+                    </span>
+                    <input
+                      type="range"
+                      aria-label={t('curriculum:verticalTip')}
+                      aria-valuetext={`${format(session.shotInput.tip.y, 2, locale)} R`}
+                      min={-0.5}
+                      max={0.5}
+                      step={0.05}
+                      value={session.shotInput.tip.y}
+                      onChange={(e) => editCurriculumShot({ tip: vec(0, +e.target.value) })}
+                    />
+                  </label>
+                  <div className="tip-preset-row">
+                    {verticalPresets.map((preset) => (
+                      <button
+                        type="button"
+                        key={preset.key}
+                        aria-pressed={Math.abs(session.shotInput.tip.y - preset.y) < 0.03}
+                        onClick={() => editCurriculumShot({ tip: vec(0, preset.y) })}
+                      >
+                        {t(`curriculum:tipPresets.${preset.key}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {step.tipMode === 'full' && (
+                <div className="tip-section">
+                  <b>{t('practice:tip')}</b>
+                  <TipPad
+                    tip={session.shotInput.tip}
+                    onChange={(tip) => editCurriculumShot({ tip })}
+                  />
+                </div>
+              )}
+            </section>
+          )}
         </>
       ) : (
         <>
@@ -342,6 +458,12 @@ export function MultiDrillPanel() {
                 {session.lastEval.zone && (
                   <strong className={session.lastEval.zone.inside ? 'chosen' : ''}>
                     {format(session.lastEval.zone.distanceMeters * 100, 1, locale)} cm
+                  </strong>
+                )}
+                {session.lastEval.prediction && (
+                  <strong className={session.lastEval.prediction.inside ? 'chosen' : ''}>
+                    {format(session.lastEval.prediction.distanceMeters * 100, 1, locale)} cm ·{' '}
+                    {format(session.lastEval.prediction.distanceDiamonds, 2, locale)} d
                   </strong>
                 )}
                 {session.lastEval.shape && (

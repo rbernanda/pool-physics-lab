@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { sub } from '@/physics/model'
 import { clock } from '@/domain/playback'
 import { setupModel } from '@/domain/multi-setup'
+import { aimWindowForStep } from '@/domain/curriculum'
 import { activeStep } from '@/state/curriculum-session'
-import { editCurriculumShot, finish, useLab } from '@/state/lab-store'
+import { editCurriculumShot, finish, setCurriculumPrediction, useLab } from '@/state/lab-store'
 import { subscribeLocale } from '@/shared/i18n'
 import { getTheme, subscribeTheme } from '@/shared/theme'
 import { height, surface, tableArt, width } from './art'
@@ -16,6 +17,7 @@ export function MultiTable() {
   const { t } = useTranslation('table')
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const debug = useLab((s) => !!s.debug)
+  const isPredictCloth = useLab((s) => s.curriculumSession?.drill.kind === 'predict-cloth')
   const canvasHeight = height(true)
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export function MultiTable() {
     }
   }, [canvasHeight])
 
-  function aimPointer(e: React.PointerEvent<HTMLDivElement>) {
+  function handlePointer(e: React.PointerEvent<HTMLDivElement>) {
     if (e.type === 'pointercancel') {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId)
@@ -95,6 +97,24 @@ export function MultiTable() {
     }
     const { phase, curriculumSession, debug: isDebug } = useLab.getState()
     if (phase !== 'ready' || !curriculumSession || isDebug) return
+
+    const box = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - box.left) * width) / box.width
+    const y = ((e.clientY - box.top) * width) / box.width
+    const m = setupModel(curriculumSession.currentSetup)
+    const pt = unprojectFor(x, y, m)
+
+    if (curriculumSession.drill.kind === 'predict-cloth') {
+      if (e.type === 'pointerdown') {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setCurriculumPrediction(pt)
+        return
+      }
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+      setCurriculumPrediction(pt)
+      return
+    }
+
     const step = activeStep(curriculumSession)
     if (step.aimMode === 'locked') return
     const cue = curriculumSession.currentSetup.balls.find((b) => b.role === 'cue')
@@ -106,14 +126,14 @@ export function MultiTable() {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
     if (e.pointerType === 'touch' && e.type !== 'pointerup') return
 
-    const box = e.currentTarget.getBoundingClientRect()
-    const x = ((e.clientX - box.left) * width) / box.width
-    const y = ((e.clientY - box.top) * width) / box.width
-    const m = setupModel(curriculumSession.currentSetup)
-    const pt = unprojectFor(x, y, m)
     const delta = sub(pt, cue.p)
     if (Math.hypot(delta.x, delta.y) > 0.02) {
-      editCurriculumShot({ angle: Math.atan2(delta.x, delta.y) })
+      let angleDeg = (Math.atan2(delta.x, delta.y) * 180) / Math.PI
+      if (step.aimMode === 'manual') {
+        const win = aimWindowForStep(step, curriculumSession.currentSetup)
+        angleDeg = Math.max(win.minDeg, Math.min(win.maxDeg, angleDeg))
+      }
+      editCurriculumShot({ angle: (angleDeg * Math.PI) / 180 })
     }
   }
 
@@ -122,11 +142,13 @@ export function MultiTable() {
       className="table full"
       style={{ aspectRatio: width / canvasHeight }}
       role="img"
-      aria-label={debug ? t('debugCanvas') : t('curriculumCanvas')}
-      onPointerDown={aimPointer}
-      onPointerMove={aimPointer}
-      onPointerUp={aimPointer}
-      onPointerCancel={aimPointer}
+      aria-label={
+        debug ? t('debugCanvas') : isPredictCloth ? t('predictClothCanvas') : t('curriculumCanvas')
+      }
+      onPointerDown={handlePointer}
+      onPointerMove={handlePointer}
+      onPointerUp={handlePointer}
+      onPointerCancel={handlePointer}
     >
       <canvas ref={canvasRef} width={width} height={canvasHeight} />
     </div>

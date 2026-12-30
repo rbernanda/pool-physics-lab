@@ -29,6 +29,7 @@
   },
   "kinds": {
     "prediction": "Rail prediction",
+    "predict-cloth": "Cloth prediction",
     "execute": "Shot execution",
     "multi-shot": "Multi-shot runout"
   },
@@ -64,10 +65,55 @@
     "bank-shots": "Bank shots & speed adjustments"
   },
   "drills": {
+    "aim-half-ball-intro": {
+      "title": "Half-ball cut into the far corner",
+      "prompt": "Aim the cue ball at the 30° half-ball contact point so the 1 ball drops into the gold corner.",
+      "hint": "On a 30° cut, the cue ball center lines up directly with the outer edge of the 1 ball (1/2 ball overlap)."
+    },
+    "aim-quarter-cut": {
+      "title": "Thin 1/4-ball cut without guides",
+      "prompt": "Line up the ~48° cut by eye and pocket the 1 ball into the gold corner.",
+      "hint": "A 48° cut overlaps only about one quarter of the 1 ball. Use the 0.1° nudge buttons to fine-tune the line."
+    },
+    "aim-long-cut": {
+      "title": "Long-table 20° cut accuracy",
+      "prompt": "Pocket the 1 ball from across the table into the gold corner. Small angle errors grow over distance.",
+      "hint": "Aim for roughly a 3/4-ball hit (about 20°). Even half a degree off misses the pocket at 1.3 m."
+    },
     "stun-stop-intro": {
       "title": "Straight stop shot without rolling on",
       "prompt": "Pocket the 1 ball into the gold corner and stop the cue ball inside the 12 cm green zone.",
       "hint": "Drop the tip about 1 tip below center at pocket speed so the cue ball arrives sliding (stun) at contact."
+    },
+    "tangent-cut-predict": {
+      "title": "Predict the 90° tangent stun path",
+      "prompt": "This 30° cut arrives in pure stun. Tap the cloth where the cue ball stops within 16 cm.",
+      "hint": "With zero top or backspin at contact, the cue ball separates cleanly along the 90° cyan tangent line."
+    },
+    "follow-30-predict": {
+      "title": "Predict the 30° natural follow bend",
+      "prompt": "Same 30° cut, now arriving with rolling follow. Tap the cloth where the cue ball curves and stops.",
+      "hint": "Forward roll curves the cue ball off the 90° tangent onto the mint 30° natural follow line."
+    },
+    "draw-pullback-zone": {
+      "title": "Straight draw pullback into the zone",
+      "prompt": "Pocket the 1 ball and draw the cue ball straight back into the green zone behind contact.",
+      "hint": "Strike low (around -0.35 R) with a firm stroke so backspin survives the slide to contact."
+    },
+    "follow-or-draw-scratch": {
+      "title": "Beat the side-pocket scratch trap",
+      "prompt": "Stun sends the cue ball straight into the side pocket. Use follow to bend forward into the safe green zone.",
+      "hint": "Raise the tip above center (+0.30 R) so natural forward roll bends past the side pocket into the upper lane."
+    },
+    "lag-far-rail": {
+      "title": "Single-ball lag off the far rail",
+      "prompt": "Adjust speed only so the cue ball rebounds off the far cushion and finishes inside the near green zone.",
+      "hint": "Aim and center tip are locked. Around 2.7 to 2.9 m/s carries the ball off the far rail back into the target ring."
+    },
+    "cut-speed-control": {
+      "title": "Natural-roll cut speed control",
+      "prompt": "Aim and natural roll are set. Trim the stroke speed so the cue ball holds inside the green zone instead of running long.",
+      "hint": "Default firm speed overruns the zone. Drop speed into the 1.8 to 2.1 m/s pocket band."
     },
     "shape-right-side": {
       "title": "Land on the right side of the 2 ball",
@@ -107,8 +153,44 @@
     "missed-pot": "The target ball did not drop.",
     "wrong-pocket": "The target ball went into the wrong pocket.",
     "hit-blocker": "A ball contacted a blocker.",
+    "wrong-rails": "The cue ball did not rebound off the required rail sequence.",
     "outside-zone": "The cue ball stopped {{cm}} cm from the target zone center.",
+    "prediction-far": "The cue ball finished {{cm}} cm ({{diamonds}} diamonds) from your marker.",
     "bad-shape": "The cue ball finished outside the next-ball shape window."
+  },
+  "fractions": {
+    "full": "Full hit",
+    "three-quarter": "3/4 ball",
+    "half": "1/2 ball",
+    "quarter": "1/4 ball",
+    "eighth": "1/8 ball",
+    "thin": "Thin cut"
+  },
+  "readout": {
+    "label": "Contact geometry readout",
+    "cutThickness": "Cut overlap",
+    "missAim": "Misses target",
+    "atContact": "At contact",
+    "noContact": "No contact",
+    "shortOfBall": "Stops short",
+    "slideToRollKey": "Cyan diamond marks where sliding becomes pure roll",
+    "arrival": {
+      "draw": "Draw",
+      "stun": "Stun",
+      "follow": "Rolling"
+    }
+  },
+  "predictCloth": {
+    "label": "Cloth prediction marker",
+    "heading": "Predict cue-ball finish",
+    "emptyHelp": "Tap or drag the cloth where you expect the cue ball to stop, or drop a marker with the keyboard.",
+    "placedHelp": "Drag on the cloth or nudge with the arrows, then shoot to compare.",
+    "dropMarker": "Drop marker",
+    "nudgeGroup": "Nudge prediction marker",
+    "nudgeLeft": "Move marker left",
+    "nudgeUp": "Move marker up",
+    "nudgeDown": "Move marker down",
+    "nudgeRight": "Move marker right"
   },
   "shapeReasons": {
     "impossible-cut": "The cue ball ran past the 90° cut plane of the next ball, leaving no direct cut.",

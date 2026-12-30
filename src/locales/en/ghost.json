@@ -11,5 +11,13 @@
   "draw": "Residual draw causes cloth friction to pull the cue ball back.",
   "left": "left",
   "right": "right",
-  "throwShift": "Throw sends the 1 ball {{angle}}° {{direction}} of the line of centers."
+  "throwShift": "Throw sends the 1 ball {{angle}}° {{direction}} of the line of centers.",
+  "fractions": {
+    "full": "Full hit",
+    "three-quarter": "3/4 ball",
+    "half": "1/2 ball",
+    "quarter": "1/4 ball",
+    "eighth": "1/8 ball",
+    "thin": "Thin cut"
+  }
 }

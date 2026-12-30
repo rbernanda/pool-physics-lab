@@ -52,7 +52,9 @@ import {
   activeStep,
   advanceSessionStep,
   applyShotPatch,
+  clampPredictionPoint,
   createCurriculumSession,
+  defaultDropPoint,
   studioInputsFromSession,
   type CurriculumSession,
 } from './curriculum-session'
@@ -217,6 +219,40 @@ export function editCurriculumShot(patch: Partial<MultiShotInput>) {
   const nextInput = applyShotPatch(curriculumSession, patch)
   if (!nextInput) return false
   set({ curriculumSession: { ...curriculumSession, shotInput: nextInput } })
+  return true
+}
+
+export function setCurriculumPrediction(point: Point) {
+  const { phase, curriculumSession } = get()
+  if (!curriculumSession || phase !== 'ready' || curriculumSession.drill.kind !== 'predict-cloth') {
+    return false
+  }
+  const clamped = clampPredictionPoint(point, curriculumSession.currentSetup)
+  set({ curriculumSession: { ...curriculumSession, predictedPoint: clamped } })
+  return true
+}
+
+export function dropCurriculumPrediction() {
+  const { phase, curriculumSession } = get()
+  if (!curriculumSession || phase !== 'ready' || curriculumSession.drill.kind !== 'predict-cloth') {
+    return false
+  }
+  const point = curriculumSession.predictedPoint ?? defaultDropPoint(curriculumSession.currentSetup)
+  set({ curriculumSession: { ...curriculumSession, predictedPoint: point } })
+  return true
+}
+
+export function nudgeCurriculumPrediction(delta: Point) {
+  const { phase, curriculumSession } = get()
+  if (!curriculumSession || phase !== 'ready' || curriculumSession.drill.kind !== 'predict-cloth') {
+    return false
+  }
+  const base = curriculumSession.predictedPoint ?? defaultDropPoint(curriculumSession.currentSetup)
+  const clamped = clampPredictionPoint(
+    { x: base.x + delta.x, y: base.y + delta.y },
+    curriculumSession.currentSetup,
+  )
+  set({ curriculumSession: { ...curriculumSession, predictedPoint: clamped } })
   return true
 }
 
@@ -460,6 +496,13 @@ export function play() {
   }
   if (curriculumSession) {
     const fresh = phase === 'ready'
+    if (
+      fresh &&
+      curriculumSession.drill.kind === 'predict-cloth' &&
+      !curriculumSession.predictedPoint
+    ) {
+      return
+    }
     const outcome = fresh
       ? runMultiShot(curriculumSession.currentSetup, curriculumSession.shotInput)
       : curriculumSession.lastOutcome
@@ -510,6 +553,7 @@ export function finish() {
       step,
       curriculumSession.currentSetup,
       curriculumSession.lastOutcome,
+      curriculumSession.predictedPoint,
     )
     const isFinalStep = curriculumSession.stepIndex === curriculumSession.drill.steps.length - 1
     const runFinished = !evaluation.passed || isFinalStep
