@@ -338,6 +338,15 @@ it('exports one finish per strike with independent rail comparisons for repeated
   expect(+matched.rail_model_instant_exit_deg).toBeCloseTo(36.081, 2)
   expect(+matched.rail_model_exit_deg).toBeCloseTo(58.02, 1)
   expect(+matched.rail_delta_exit_deg).toBe(rail.exit.angle - Number(matched.rail_model_exit_deg))
+  expect(matched.rail_timing_minus_half_status).toBe('match')
+  expect(matched.rail_timing_plus_half_status).toBe('match')
+  expect(+matched.rail_timing_plus_half_model_exit_deg).toBeLessThan(+matched.rail_model_exit_deg)
+  expect(+matched.rail_timing_minus_half_model_exit_deg).toBeGreaterThan(
+    +matched.rail_model_exit_deg,
+  )
+  expect(+matched.rail_timing_plus_half_delta_exit_deg).toBe(
+    rail.exit.angle - Number(matched.rail_timing_plus_half_model_exit_deg),
+  )
   expect(mismatch).toMatchObject({
     rail_status: 'mismatch',
     rail_model_actual: 'right',
@@ -361,6 +370,10 @@ it('exports one finish per strike with independent rail comparisons for repeated
       rail_model_entry_deg: '',
       rail_model_instant_exit_deg: '',
       rail_delta_exit_deg: '',
+      rail_timing_minus_half_status: '',
+      rail_timing_minus_half_model_exit_deg: '',
+      rail_timing_plus_half_status: '',
+      rail_timing_plus_half_delta_exit_deg: '',
     })
   expect(trialsCsv([first])).not.toContain(first.video.clipId)
 })

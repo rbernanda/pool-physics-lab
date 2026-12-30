@@ -229,6 +229,10 @@ it('repeats a locked rail measurement on every mark and leaves unpaired model an
       rail_entry_deg: String(rail.entry.angle),
       rail_model_entry_deg: String(railComparison.entry),
       rail_delta_entry_deg: String(railComparison.deltaEntry),
+      rail_timing_minus_half_status: 'match',
+      rail_timing_minus_half_model_exit_deg: String(railComparison.timing![0].exit),
+      rail_timing_plus_half_status: 'match',
+      rail_timing_plus_half_delta_exit_deg: String(railComparison.timing![2].deltaExit),
       rail_exit_low_deg: String(rail.exit.low),
       rail_exit_high_deg: String(rail.exit.high),
       rail_4_frame: '43',
@@ -246,6 +250,8 @@ it('repeats a locked rail measurement on every mark and leaves unpaired model an
     rail_delta_entry_deg: '',
     rail_model_exit_deg: '',
     rail_delta_exit_deg: '',
+    rail_timing_minus_half_status: '',
+    rail_timing_plus_half_model_exit_deg: '',
   })
   const [unlocked] = records({ ...input, rail: undefined, railComparison })
   expect(unlocked).toMatchObject({
@@ -254,5 +260,7 @@ it('repeats a locked rail measurement on every mark and leaves unpaired model an
     rail_1_frame: '',
     rail_entry_deg: '',
     rail_model_exit_deg: '',
+    rail_timing_minus_half_status: '',
+    rail_timing_plus_half_delta_exit_deg: '',
   })
 })

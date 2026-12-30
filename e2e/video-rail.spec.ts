@@ -52,16 +52,23 @@ test('reveal the right-rail comparison only after review and export observed min
   await jump(page, bounce)
   await expect(overlay(page).locator('.video-model')).toHaveCount(0)
   await expect(comparison(page)).toHaveCount(0)
+  await expect(lab(page).locator('.rail-timing')).toHaveCount(0)
   await button('Bandingkan').click()
   await expect(overlay(page).locator('.video-model')).toHaveCount(1)
   const result = comparison(page)
   await expect(result).toBeVisible()
+  await expect(result.locator('.rail-timing')).toBeVisible()
+  await expect(result.locator('.rail-timing-table tbody tr')).toHaveCount(3)
+  await expect(result.locator('.rail-timing-table tr[data-nominal="true"]')).toContainText(
+    '0 (nominal)',
+  )
   expect((await result.locator('svg.rail-diagram').boundingBox())!.height).toBeGreaterThan(90)
   await checkSize(page)
   await result.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await page.screenshot({ path: 'test-results/rail-' + info.project.name + '.png' })
   await button('EN').click()
   await expect(result).toContainText('Rail angles')
+  await expect(result.locator('.rail-timing')).toContainText('Contact timing (±0.5 frame)')
   if (isMobile) await page.setViewportSize({ width: 320, height: 680 })
   await checkSize(page)
   const pending = page.waitForEvent('download')
@@ -96,10 +103,26 @@ test('reveal the right-rail comparison only after review and export observed min
   }
   expect(Number(column('rail_model_entry_deg')[0])).toBeCloseTo(30, 6)
   // Friction turns the cue ball after impact. This fixture distinguishes
-  // the simulated chord from the instantaneous rebound direction.
+  // the simulated chord from the instantaneous rebound direction and shows ±0.5 frame shift.
   const instant = Number(column('rail_model_instant_exit_deg')[0])
   expect(instant).toBeGreaterThan(0)
-  expect(Number(column('rail_model_exit_deg')[0])).not.toBeCloseTo(instant, 1)
+  const nominalExit = Number(column('rail_model_exit_deg')[0])
+  const observedExit = Number(column('rail_exit_deg')[0])
+  expect(nominalExit).not.toBeCloseTo(instant, 1)
+  expect(column('rail_timing_minus_half_status')).toEqual(Array(4).fill('match'))
+  expect(column('rail_timing_plus_half_status')).toEqual(Array(4).fill('match'))
+  const minusHalfExit = Number(column('rail_timing_minus_half_model_exit_deg')[0])
+  const plusHalfExit = Number(column('rail_timing_plus_half_model_exit_deg')[0])
+  expect(plusHalfExit).toBeLessThan(nominalExit)
+  expect(nominalExit).toBeLessThan(minusHalfExit)
+  expect(Number(column('rail_timing_minus_half_delta_exit_deg')[0])).toBeCloseTo(
+    observedExit - minusHalfExit,
+    6,
+  )
+  expect(Number(column('rail_timing_plus_half_delta_exit_deg')[0])).toBeCloseTo(
+    observedExit - plusHalfExit,
+    6,
+  )
 })
 
 test('block an inconsistent rail or missing frame and unlock the angles after an edit', async ({

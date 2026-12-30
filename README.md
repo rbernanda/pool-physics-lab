@@ -20,9 +20,9 @@ bun run build
 bunx vite preview
 ```
 
-## Language
+## Language and theme
 
-Use the globe button in the header to switch between Bahasa Indonesia (`id`, default) and English (`en`). The choice is saved in `pool-physics-lab:language` and updates table labels, coaching, inspector readouts, and number formats in place without resetting the active shot, comparison, or progress.
+Use the globe button in the header to switch between Bahasa Indonesia (`id`, default) and English (`en`), and the sun/moon button to toggle between dark (default) and light themes. Both choices are saved locally (`pool-physics-lab:language`, `pool-physics-lab:theme`) and update table labels, coaching, inspector readouts, and surfaces in place without resetting the active shot, comparison, or progress.
 
 ## Core modes and tools
 
@@ -91,7 +91,7 @@ Use the built-in validation tools under Free practice to compare real-table obse
 | Table validation | Log real-table trials across six protocols or custom layouts, tag Calibration vs Holdout, compare resting centers and contacts, and export journal CSV. | [English](docs/guides/validation.md) · [Indonesia](docs/guides/validation.id.md) |
 | Video analysis | Calibrate a fixed-camera clip, sketch an expected cue path, mark frame centers, compare timed model positions, and export frame CSV. | [English](docs/guides/video.md) · [Indonesia](docs/guides/video.id.md) |
 | Launch speed | Estimate launch speed from two marked frames with position/timing uncertainty ranges and an optional first-contact cutoff. | [English](docs/guides/speed.md) · [Indonesia](docs/guides/speed.id.md) |
-| Rail rebound angles | Mark pre- and post-bounce frame pairs around a cushion contact to compare observed approach/rebound angles with time-matched model samples. | [English](docs/guides/rail.md) · [Indonesia](docs/guides/rail.id.md) |
+| Rail rebound angles | Mark pre- and post-bounce frame pairs around a cushion contact to compare observed approach/rebound angles with time-matched model samples and ±½ frame contact timing sensitivity. | [English](docs/guides/rail.md) · [Indonesia](docs/guides/rail.id.md) |
 | Video-assisted validation | Verify a settled cue ball across three frames (≥ 0.20 s) on real footage and record one deduplicated trial to the validation journal. | [English](docs/guides/video-validation.md) · [Indonesia](docs/guides/video-validation.id.md) |
 
 Video clips, filenames, and frame trajectories stay on-device in memory for the active session and are never persisted to the journal, shot library, or share links.
@@ -104,6 +104,7 @@ Video clips, filenames, and frame trajectories stay on-device in memory for the 
 | Key | Purpose |
 | --- | --- |
 | `pool-physics-lab:language` | Active UI locale (`id` or `en`). |
+| `pool-physics-lab:theme` | Active color theme (`dark` or `light`). |
 | `pool-physics-lab:attempts:v1` | Completed prediction rounds (strictly isolated from validation trials). |
 | `pool-physics-lab:library:v1` | Named free-practice shot setups (inputs only, no trajectories). |
 | `pool-physics-lab:trials:v1` | Real-table and video-assisted validation journal (inputs and observations only). |
@@ -140,4 +141,4 @@ Use `bun run test` (not `bun test`) so Vitest runs with the Vite alias config. I
 
 - [Physics model and conventions](docs/physics.md)
 - [Synthetic video fixtures](e2e/fixtures/README.md)
-- [Prioritized backlog](docs/backlog.md): starts with contact timing sensitivity (±½ frame), followed by the independent table pilot, held-out calibration checks, and full-table cue-effect evaluation.
+- [Prioritized backlog](docs/backlog.md): next up is the independent table pilot, followed by held-out calibration checks and full-table cue-effect evaluation.

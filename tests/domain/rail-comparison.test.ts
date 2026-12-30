@@ -4,7 +4,8 @@ import { freeStart, practice } from '@/domain/practice'
 import { protocolSetup } from '@/domain/protocols'
 import { videoCenter } from '@/features/video/analysis'
 import { measureRail, type RailReading } from '@/domain/rail'
-import { compareRail, railFields } from '@/domain/rail-comparison'
+import { compareRail, compareRailOffset, railFields } from '@/domain/rail-comparison'
+import { railTrial } from '../fixtures/rail-trial'
 
 const fps = 60
 const left = protocolSetup('left')
@@ -195,6 +196,210 @@ it('exports a fixed set of fields with the four centers, previous events, bounds
   expect(mismatch.rail_status).toBe('mismatch')
   expect(mismatch.rail_model_entry_deg).toBeUndefined()
   expect(mismatch.rail_delta_exit_deg).toBeUndefined()
+  expect(mismatch.rail_timing_minus_half_status).toBeUndefined()
+  expect(mismatch.rail_timing_plus_half_model_exit_deg).toBeUndefined()
+  expect(fields.rail_timing_minus_half_status).toBe('match')
+  expect(fields.rail_timing_plus_half_status).toBe('match')
+  expect(fields.rail_timing_minus_half_model_exit_deg).toBe(result.timing![0].exit)
+  expect(fields.rail_timing_plus_half_delta_exit_deg).toBe(result.timing![2].deltaExit)
   expect(railFields(reading).rail_entry_deg).toBe(reading.entry.angle)
   expect(Object.values(railFields()).every((cell) => cell === undefined)).toBe(true)
+})
+
+it('reproduces the 30 fps rail sample timing offset (+0.45 frame) and ±0.5 frame bounds', () => {
+  const { setup, video } = railTrial()
+  const shot = practice(setup)
+  const hit = shot.events[0]
+  const sampleFps = 30
+  const strikeFrame = 15
+  const bounceFrame = 36
+  const exactOffset = strikeFrame + hit.before.time * sampleFps - bounceFrame
+  expect(exactOffset).toBeCloseTo(0.45, 2)
+
+  // Sample exact simulated centers at clip frame times [30, 35, 38, 43].
+  const frames: RailReading['frames'] = [30, 35, 38, 43]
+  const exactCheck = measureRail({
+    rail: 'right',
+    frame: bounceFrame,
+    frames,
+    fps: sampleFps,
+    strikeFrame,
+    object: setup.object,
+    uncertaintyCm: 1,
+    marks: frames.map((f) => ({
+      time: f / sampleFps,
+      position: videoCenter(shot, (f - strikeFrame) / sampleFps)!,
+    })),
+    contacts: [],
+  })
+  if (!exactCheck.ok) throw new Error(exactCheck.reason)
+  const reading = exactCheck.reading
+  expect(reading.exit.angle).toBeCloseTo(56.11, 2)
+
+  const compared = compareRail(reading, shot, sampleFps)
+  expect(compared.status).toBe('match')
+  expect(compared.entry).toBeCloseTo(30, 6)
+  expect(compared.exit).toBeCloseTo(58.02, 2)
+  expect(compared.deltaExit).toBeCloseTo(reading.exit.angle - compared.exit!, 10)
+  expect(compared.timing?.map((row) => row.offset)).toEqual([-0.5, 0, 0.5])
+  const [minusHalf, nominal, plusHalf] = compared.timing!
+  expect(nominal).toEqual({
+    offset: 0,
+    status: 'match',
+    entry: compared.entry,
+    exit: compared.exit,
+    deltaEntry: compared.deltaEntry,
+    deltaExit: compared.deltaExit,
+  })
+  expect(minusHalf.status).toBe('match')
+  expect(plusHalf.status).toBe('match')
+  // Entry is straight at 30°, so shifting contact time does not change entry angle.
+  expect(minusHalf.entry).toBeCloseTo(30, 6)
+  expect(plusHalf.entry).toBeCloseTo(30, 6)
+  // Exit turns under cloth friction: +0.5 moves earlier toward impact (smaller angle, near 56.1°),
+  // while -0.5 moves later after impact (larger angle).
+  expect(plusHalf.exit!).toBeLessThan(nominal.exit!)
+  expect(nominal.exit!).toBeLessThan(minusHalf.exit!)
+  expect(plusHalf.exit!).toBeCloseTo(55.9, 1)
+
+  const atKnownOffset = compareRailOffset(reading, shot, sampleFps, 0.45)
+  expect(atKnownOffset?.status).toBe('match')
+  expect(atKnownOffset?.exit).toBeCloseTo(reading.exit.angle, 1)
+  const atExactOffset = compareRailOffset(reading, shot, sampleFps, exactOffset)
+  expect(atExactOffset?.status).toBe('match')
+  expect(atExactOffset?.deltaExit).toBeCloseTo(0, 9)
+
+  // Also check the rounded fixture points retain the fixed nominal comparison.
+  const fixtureResult = compareRail(video.rail, shot, video.fps)
+  expect(fixtureResult.status).toBe('match')
+  expect(fixtureResult.timing?.every((row) => row.status === 'match')).toBe(true)
+  expect(fixtureResult.timing![1].exit).toBe(fixtureResult.exit)
+})
+
+it('shows zero timing sensitivity on straight paths and shrinks sensitivity as frame rate rises', () => {
+  // Pure straight shot toward the far rail (zero sidespin, straight entry and exit).
+  const straightSetup = { ...left, angle: 0, tip: vec() }
+  const straightShot = practice(straightSetup)
+  const straightHit = straightShot.events[0]
+  expect(straightHit.rail).toBe('far')
+  const straightReading = recorded(straightShot, 0)
+  const straightResult = compareRail(straightReading, straightShot, fps)
+  expect(straightResult.status).toBe('match')
+  for (const sample of straightResult.timing!) {
+    expect(sample.status).toBe('match')
+    expect(sample.entry).toBeCloseTo(0, 9)
+    expect(sample.exit).toBeCloseTo(0, 9)
+  }
+
+  // On the turning left-spin rebound, compare the same physical chord durations (~0.17s) across FPS.
+  const hit = running.events[0]
+  const spreads = [24, 30, 60, 120].map((rate) => {
+    const H = Math.round(rate * 2)
+    const span = Math.round(rate * (5 / 30))
+    const gap = Math.max(1, Math.round(rate * (2 / 30)))
+    const frames: RailReading['frames'] = [H - gap - span, H - gap, H + gap, H + gap + span]
+    const check = measureRail({
+      rail: 'right',
+      frame: H,
+      frames,
+      fps: rate,
+      strikeFrame: 0,
+      object: left.object,
+      uncertaintyCm: 0.1,
+      marks: frames.map((f) => ({
+        time: f / rate,
+        position: videoCenter(running, hit.before.time + (f - H) / rate)!,
+      })),
+      contacts: [],
+    })
+    if (!check.ok) throw new Error(check.reason)
+    const res = compareRail(check.reading, running, rate)
+    expect(res.status).toBe('match')
+    const [lo, , hi] = res.timing!
+    expect(lo.status).toBe('match')
+    expect(hi.status).toBe('match')
+    return Math.abs(lo.exit! - hi.exit!)
+  })
+  expect(spreads[0]).toBeGreaterThan(spreads[1])
+  expect(spreads[1]).toBeGreaterThan(spreads[2])
+  expect(spreads[2]).toBeGreaterThan(spreads[3])
+})
+
+it('marks individual shifted windows unavailable on neighboring contacts or bounds without rescuing failures', () => {
+  const reading = recorded(running)
+  const hit = running.events[0]
+  const [aOffset, , , dOffset] = reading.frames.map((f) => f - reading.frame)
+
+  // Earlier cue contact falls inside the +0.5 shifted window (earlier solver time) only.
+  const earlierTime = hit.before.time + (aOffset - 0.3) / fps
+  const earlier = { ...hit, before: { ...hit.before, time: earlierTime } }
+  const withEarlier = compareRail(
+    { ...reading, previous: [{ frame: reading.frames[0] - 1, kind: 'right' }] },
+    { ...running, events: [earlier, hit] },
+    fps,
+  )
+  expect(withEarlier.status).toBe('match')
+  expect(withEarlier.timing![0].status).toBe('match')
+  expect(withEarlier.timing![1].status).toBe('match')
+  expect(withEarlier.timing![2]).toEqual({ offset: 0.5, status: 'window' })
+  const earlierFields = railFields(reading, withEarlier)
+  expect(earlierFields.rail_timing_plus_half_status).toBe('window')
+  expect(earlierFields.rail_timing_plus_half_model_exit_deg).toBeUndefined()
+  expect(earlierFields.rail_timing_plus_half_delta_exit_deg).toBeUndefined()
+  expect(earlierFields.rail_timing_minus_half_model_exit_deg).toBe(withEarlier.timing![0].exit)
+
+  // Later cue contact falls inside the -0.5 shifted window (later solver time) only.
+  const laterTime = hit.before.time + (dOffset + 0.3) / fps
+  const later = { ...hit, before: { ...hit.before, time: laterTime } }
+  const withLater = compareRail(reading, { ...running, events: [hit, later] }, fps)
+  expect(withLater.status).toBe('match')
+  expect(withLater.timing![0]).toEqual({ offset: -0.5, status: 'window' })
+  expect(withLater.timing![1].status).toBe('match')
+  expect(withLater.timing![2].status).toBe('match')
+
+  // Unfinished solver ending strictly between d(0) and d(-0.5) invalidates -0.5 only.
+  const cutoff = hit.before.time + (dOffset + 0.25) / fps
+  const cutoffCue = videoCenter(running, cutoff)!
+  const lastFrame = running.frames.findLast((f) => f.time < cutoff)!
+  const truncated: Result = {
+    ...running,
+    status: 'interrupted',
+    frames: [
+      ...running.frames.filter((f) => f.time < cutoff),
+      { ...lastFrame, time: cutoff, cue: { ...lastFrame.cue, p: cutoffCue } },
+    ],
+  }
+  const truncRes = compareRail(reading, truncated, fps)
+  expect(truncRes.status).toBe('match')
+  expect(truncRes.timing![0]).toEqual({ offset: -0.5, status: 'window' })
+  expect(truncRes.timing![2].status).toBe('match')
+
+  // Shifted window starting before solver t=0 invalidates +0.5 only.
+  const startCut = hit.before.time + (aOffset - 0.25) / fps
+  const startCue = videoCenter(running, startCut)!
+  const firstAfter = running.frames.find((f) => f.time > startCut)!
+  const shiftedStartShot: Result = {
+    ...running,
+    frames: [
+      { ...firstAfter, time: 0, cue: { ...firstAfter.cue, p: startCue } },
+      ...running.frames
+        .filter((f) => f.time > startCut)
+        .map((f) => ({ ...f, time: f.time - startCut })),
+    ],
+    events: running.events.map((e) => ({
+      ...e,
+      before: { ...e.before, time: e.before.time - startCut },
+      after: { ...e.after, time: e.after.time - startCut },
+    })),
+  }
+  const startRes = compareRail(reading, shiftedStartShot, fps)
+  expect(startRes.status).toBe('match')
+  expect(startRes.timing![0].status).toBe('match')
+  expect(startRes.timing![2]).toEqual({ offset: 0.5, status: 'window' })
+
+  // A missing or mismatched contact cannot be rescued by shifting time.
+  expect(compareRail({ ...reading, rail: 'far' }, running, fps).timing).toBeUndefined()
+  expect(compareRailOffset({ ...reading, rail: 'far' }, running, fps, 0.5)).toBeUndefined()
+  expect(compareRail(reading, { ...running, events: [] }, fps).timing).toBeUndefined()
+  expect(compareRailOffset(reading, { ...running, events: [] }, fps, -0.5)).toBeUndefined()
 })

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
+import { protocolSetup } from '@/domain/protocols'
 import { lab, press, overlay, frame, mark, jump, checkSize } from './video-helpers'
 
 // This independent UI fixture exercises the confirmation flow only in isolated
@@ -337,6 +338,7 @@ test('preserves the observed rail across holdout review and reload when the mode
   await expect(comparison).toContainText('Urutan kontak berbeda')
   await expect(comparison).toContainText('Bola 1')
   await expect(comparison.locator('table')).toHaveCount(0)
+  await expect(comparison.locator('.rail-timing')).toHaveCount(0)
   await checkSize(page)
   const pending = page.waitForEvent('download')
   await button('Ekspor CSV').click()
@@ -354,4 +356,101 @@ test('preserves the observed rail across holdout review and reload when the mode
     expect(col('rail_model_instant_' + side + '_deg')).toBe('')
     expect(col('rail_delta_' + side + '_deg')).toBe('')
   }
+  for (const shift of ['minus_half', 'plus_half']) {
+    expect(col('rail_timing_' + shift + '_status')).toBe('')
+    expect(col('rail_timing_' + shift + '_model_exit_deg')).toBe('')
+    expect(col('rail_timing_' + shift + '_delta_exit_deg')).toBe('')
+  }
+})
+
+test('reproduces ±0.5 frame timing sensitivity after journal reload and in journal CSV', async ({
+  page,
+  isMobile,
+}) => {
+  const button = press(page),
+    dialog = lab(page)
+  // Seed a saved v1 holdout trial with a matched right-rail rebound (same schema as older entries).
+  const leftSetup = protocolSetup('left')
+  await page.evaluate(
+    ({ storageKey, setup }) => {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          schemaVersion: 1,
+          entries: [
+            {
+              id: 'rail-reload-1',
+              dateMs: 1700000000000,
+              modelVersion: 'planar-1',
+              protocol: 'left',
+              setup,
+              equipment: 'House cue',
+              surface: 'Slow cloth',
+              sample: 'holdout',
+              uncertaintyCm: 1,
+              contacts: [],
+              cueRest: { x: 0.976, y: 2.186 },
+              video: {
+                source: 'user_clip',
+                clipId: 'd'.repeat(64),
+                fps: 30,
+                strikeFrame: 15,
+                frames: [
+                  { frame: 121, position: { x: 0.975, y: 2.186 } },
+                  { frame: 124, position: { x: 0.976, y: 2.185 } },
+                  { frame: 127, position: { x: 0.976, y: 2.186 } },
+                ],
+                rail: {
+                  rail: 'right',
+                  frame: 36,
+                  frames: [30, 35, 38, 43],
+                  points: [
+                    { x: 1.12, y: 1.635 },
+                    { x: 1.215, y: 1.689 },
+                    { x: 1.221, y: 1.722 },
+                    { x: 1.184, y: 1.776 },
+                  ],
+                  previous: [],
+                },
+              },
+            },
+          ],
+        }),
+      )
+    },
+    { storageKey: key, setup: leftSetup },
+  )
+  if (isMobile) await page.setViewportSize({ width: 320, height: 680 })
+  await page.reload()
+  await page.getByRole('button', { name: 'Ubah ke mode terang', exact: true }).click()
+  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await page.getByRole('button', { name: 'Validasi meja', exact: true }).click()
+  await button('Hasil (1)').click()
+  const timing = dialog.locator('.rail-timing')
+  await expect(timing).toBeVisible()
+  await expect(timing).toContainText('Sensitivitas waktu kontak (±0,5 frame)')
+  await expect(timing.locator('tbody tr')).toHaveCount(3)
+  await expect(timing.locator('tr[data-nominal="true"]')).toContainText('58,0°')
+  await button('EN').click()
+  await expect(timing).toContainText('Contact timing (±0.5 frame)')
+  await expect(timing.locator('tr[data-nominal="true"]')).toContainText('58.0°')
+  await timing.scrollIntoViewIfNeeded()
+  if (!isMobile) await page.screenshot({ path: 'test-results/rail-timing-light-desktop.png' })
+  expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true)
+  const pending = page.waitForEvent('download')
+  await button('Export CSV').click()
+  const csv = await readFile(await (await pending).path(), 'utf8')
+  const [header, ...rows] = csv.trim().split('\r\n')
+  expect(rows).toHaveLength(1)
+  const row = rows[0].split(',')
+  const col = (name: string) => row[header.split(',').indexOf(name)]
+  expect(col('rail_status')).toBe('match')
+  expect(col('rail_timing_minus_half_status')).toBe('match')
+  expect(col('rail_timing_plus_half_status')).toBe('match')
+  expect(Number(col('rail_timing_plus_half_model_exit_deg'))).toBeLessThan(
+    Number(col('rail_model_exit_deg')),
+  )
+  expect(Number(col('rail_timing_minus_half_model_exit_deg'))).toBeGreaterThan(
+    Number(col('rail_model_exit_deg')),
+  )
 })

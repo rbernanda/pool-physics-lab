@@ -69,6 +69,51 @@
   border: none;
   background: transparent;
 }
+.rail-timing {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rail-timing h4 {
+  margin: 0;
+  font: 700 15px / 1.3 var(--font-display);
+  color: var(--text);
+}
+.rail-timing-table th,
+.rail-timing-table td {
+  padding: 7px 4px;
+  vertical-align: middle;
+}
+.rail-timing-table tr[data-nominal='true'] {
+  background: var(--surface-panel);
+}
+.rail-timing-table tr[data-nominal='true'] th {
+  color: var(--accent);
+}
+.rail-timing-table td {
+  font-weight: 600;
+}
+.timing-val,
+.timing-delta {
+  display: block;
+}
+.timing-val {
+  color: var(--text);
+  font-weight: 700;
+}
+.timing-delta {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+.timing-note {
+  color: var(--status-warn);
+  font-size: 12px;
+  font-weight: 600;
+}
 @media (max-width: 420px) {
   .rail-report {
     padding: 10px;
@@ -79,5 +124,8 @@
   }
   .rail-report table {
     font-size: 11px;
+  }
+  .timing-delta {
+    font-size: 10px;
   }
 }
