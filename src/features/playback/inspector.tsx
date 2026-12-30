@@ -7,8 +7,8 @@ import { i18n, useLocale, type Locale } from '@/shared/i18n'
 
 const degrees = (radians: number) => (radians * 180) / Math.PI
 const heading = (v: Point) => degrees(Math.atan2(v.x, v.y))
-const incoming = '#64eaff'
-const outgoing = '#bdf75d'
+const incoming = '#68e6f8'
+const outgoing = '#bdf266'
 
 function explain(event: Contact, guided: boolean, locale: Locale) {
   const { kind, id, normal, before, after } = event
@@ -47,24 +47,24 @@ function ContactDiagram({ event }: { event: Contact }) {
     b = after[id].v
   return (
     <svg viewBox="-43 -43 86 86" aria-hidden="true">
-      <circle r="42" fill="#101215" />
+      <circle r="41.5" fill="#101a16" stroke="#31463e" strokeWidth="1.5" />
       <path
-        d="M0 -41V41"
+        d="M0 -39V39"
         transform={`rotate(${heading(normal)})`}
-        stroke="#bdc0ca"
+        stroke="#aeb9b4"
         strokeDasharray="3 3"
       />
       {norm(a) > 0.0001 && (
         <g transform={`rotate(${heading(a)})`}>
-          <path d="M0 36V8M-4 14L0 8L4 14" stroke={incoming} fill="none" strokeWidth="2.5" />
+          <path d="M0 35V8M-4 14L0 8L4 14" stroke={incoming} fill="none" strokeWidth="2.5" />
         </g>
       )}
       {norm(b) > 0.0001 && (
         <g transform={`rotate(${heading(b)})`}>
-          <path d="M0 -5V-36M-4 -30L0 -36L4 -30" stroke={outgoing} fill="none" strokeWidth="2.5" />
+          <path d="M0 -5V-35M-4 -29L0 -35L4 -29" stroke={outgoing} fill="none" strokeWidth="2.5" />
         </g>
       )}
-      <circle r="4" fill={id === 'cue' ? '#fff' : '#ffc852'} />
+      <circle r="4.2" fill={id === 'cue' ? '#ffffff' : '#f7c348'} />
     </svg>
   )
 }
@@ -102,8 +102,8 @@ export function Inspector({ event, guided }: { event: Contact; guided: boolean }
         <thead>
           <tr>
             <th>{name}</th>
-            <th style={{ color: incoming }}>{t('incoming')}</th>
-            <th style={{ color: outgoing }}>{t('outgoing')}</th>
+            <th className="incoming-col">{t('incoming')}</th>
+            <th className="outgoing-col">{t('outgoing')}</th>
           </tr>
         </thead>
         <tbody>

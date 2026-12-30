@@ -67,7 +67,7 @@ export function PracticeResult() {
         </p>
       )}
       {baseline && (
-        <p className="ice">
+        <p className="compare-note ice">
           {t('baseline')} · {outcome(baseline, locale)}{' '}
           {baseline.frames[0].cue.w.z !== 0 &&
             spinName(baseline.frames[0].cue.w.z > 0 ? 'right' : 'left', locale) + '.'}

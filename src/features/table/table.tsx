@@ -4,6 +4,7 @@ import { sub, norm, type Id } from '@/physics/model'
 import { clock } from '@/domain/playback'
 import { adjustZone, placeZone, edit, useLab, setGuess, finish } from '@/state/lab-store'
 import { getLocale, subscribeLocale } from '@/shared/i18n'
+import { getTheme, subscribeTheme } from '@/shared/theme'
 import { tableArt, ballArt, project, surface, rim, top, width, height, unproject } from './art'
 import { draw } from './draw'
 import './table.css'
@@ -37,7 +38,6 @@ export function Table() {
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    const felt = tableArt()
     const overlay = surface(width, canvasHeight)
     const overlayCtx = overlay.getContext('2d')!
     const balls = { cue: ballArt(false), object: ballArt(true) }
@@ -52,6 +52,7 @@ export function Table() {
       last = now
       if (useLab.getState().phase === 'playing' && clock.tick(dt)) finish()
       if (dirty) {
+        const felt = tableArt(getTheme())
         const frame = draw(overlayCtx, useLab.getState(), clock.time, getLocale())
         ctx!.clearRect(0, 0, width, canvasHeight)
         ctx!.drawImage(felt, 0, 0)
@@ -81,6 +82,7 @@ export function Table() {
     }
 
     const unsubscribeLocale = subscribeLocale(invalidate)
+    const unsubscribeTheme = subscribeTheme(invalidate)
     const unsubscribeStore = useLab.subscribe(invalidate)
     clock.listeners.add(invalidate)
     render()
@@ -88,6 +90,7 @@ export function Table() {
     return () => {
       cancelAnimationFrame(rafId)
       unsubscribeLocale()
+      unsubscribeTheme()
       unsubscribeStore()
       clock.listeners.delete(invalidate)
     }

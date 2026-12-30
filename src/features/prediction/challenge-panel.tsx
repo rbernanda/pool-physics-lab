@@ -7,7 +7,6 @@ import {
   RotateCcw,
   ArrowLeftRight,
   MousePointerClick,
-  MoveUpRight,
   ArrowUpLeft,
   ArrowUpRight,
   Info,
@@ -21,6 +20,15 @@ import { Timeline } from '@/features/playback/timeline'
 import { RailPicker } from './rail-picker'
 import './prediction.css'
 
+function StrikeMark() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+    </svg>
+  )
+}
+
 function PredictionControls() {
   const { t } = useTranslation('prediction')
   const locale = useLocale()
@@ -30,7 +38,7 @@ function PredictionControls() {
   const max = rangeFor(layout)
   return (
     <div className="prediction">
-      <div className="spread">
+      <div className="spread prediction-head">
         <b>{t('guess')}</b>
         <div className="reading">
           <strong>{format(guess, 1, locale)}</strong> {diamondUnit(guess, locale)}
@@ -73,7 +81,7 @@ function PredictionControls() {
         </button>
       </div>
       <button type="button" className="primary" disabled={!!error} onClick={play}>
-        <MoveUpRight aria-hidden="true" strokeWidth={2.7} />
+        <StrikeMark />
         {t('shoot')}
       </button>
     </div>
@@ -100,7 +108,7 @@ function ResultPanel() {
         <>
           <div className="spread">
             <b>{baseline ? spinName(layout.side, locale) : t('result')}</b>
-            <strong>
+            <strong className="result-delta">
               {signed(g.delta, 2, locale)} {diamondUnit(g.delta, locale)}
             </strong>
           </div>
@@ -108,7 +116,7 @@ function ResultPanel() {
             {g.feedback} {g.reason}
           </p>
           {prev?.result !== undefined && (
-            <p className="ice">
+            <p className="compare-note ice">
               {spinName(flip(layout.side), locale)} {t('arrived')} {format(prev.result, 2, locale)}.{' '}
               {t('change')} {signed(g.result - prev.result, 2, locale)}{' '}
               {diamondUnit(g.result - prev.result, locale)}.
@@ -152,29 +160,36 @@ export function ChallengePanel() {
   return (
     <>
       <div className="intro">
-        <div className="spread">
+        <div className="prediction-top">
           <RailPicker
             value={railCount}
             onChange={(count) => changeLayout({ ...layout, railCount: count })}
           />
-          <span className="round-num" aria-label={t('challenge')}>
-            {String(2 * index + 1 + Number(mirror)).padStart(2, '0')} / 10
-          </span>
-          <button type="button" className="shuffle" onClick={nextLayout}>
-            <Shuffle aria-hidden="true" />
-            {t('next')}
-          </button>
+          <div className="prediction-meta">
+            <span className="round-num" aria-label={t('challenge')}>
+              {String(2 * index + 1 + Number(mirror)).padStart(2, '0')} / 10
+            </span>
+            <button type="button" className="shuffle" onClick={nextLayout}>
+              <Shuffle aria-hidden="true" />
+              {t('next')}
+            </button>
+          </div>
         </div>
         <h1>{question(layout, locale)}</h1>
         <div className="tags">
-          <span>
-            {mirror ? <ArrowUpRight aria-hidden="true" /> : <ArrowUpLeft aria-hidden="true" />}
-            {mirror ? t('rightCut') : t('leftCut')}
-          </span>
-          <span>
-            <i className="ball" aria-hidden="true" />
-            Stun
-          </span>
+          <div className="spec-group">
+            <span className="spec-item">
+              {mirror ? <ArrowUpRight aria-hidden="true" /> : <ArrowUpLeft aria-hidden="true" />}
+              {mirror ? t('rightCut') : t('leftCut')}
+            </span>
+            <span className="spec-sep" aria-hidden="true">
+              ◆
+            </span>
+            <span className="spec-item">
+              <i className="ball" aria-hidden="true" />
+              Stun
+            </span>
+          </div>
           <button
             type="button"
             className="spin"

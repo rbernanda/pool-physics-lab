@@ -1,9 +1,19 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Globe, Target, SlidersHorizontal, ChartNoAxesColumn, CircleHelp, X } from 'lucide-react'
+import {
+  Globe,
+  Target,
+  SlidersHorizontal,
+  ChartNoAxesColumn,
+  CircleHelp,
+  Sun,
+  Moon,
+  X,
+} from 'lucide-react'
 import { initial } from '@/domain/scenarios'
 import { useLab, changeLayout, closeDebug, selectDrill } from '@/state/lab-store'
 import { useLocale, setLocale } from '@/shared/i18n'
+import { useTheme, toggleTheme } from '@/shared/theme'
 import { ShareShot } from '@/features/sharing/shot-sharing'
 import { ProgressDialog } from '@/features/prediction/progress-dialog'
 import { HelpDialog } from './help-dialog'
@@ -11,28 +21,30 @@ import { HelpDialog } from './help-dialog'
 function Logo() {
   return (
     <div className="logo">
-      <svg viewBox="0 0 48 44" width="41" height="38" aria-hidden="true">
+      <svg viewBox="0 0 48 44" width="38" height="34" aria-hidden="true">
         <path
-          d="M3 13H31M2 22H24M7 31H22"
+          d="M3 13H26M2 22H21M7 31H20"
           stroke="currentColor"
-          strokeWidth="4"
+          strokeWidth="3.2"
           strokeLinecap="round"
+          opacity="0.72"
         />
-        <circle cx="27" cy="22" r="19" fill="currentColor" />
-        <circle cx="27" cy="22" r="11" fill="#131519" />
+        <circle cx="28" cy="22" r="18" fill="currentColor" />
+        <circle cx="28" cy="22" r="10.5" fill="var(--surface-header)" />
         <text
-          x="27"
-          y="28"
-          fontSize="18"
-          fontWeight="900"
+          x="28"
+          y="27.5"
+          fontSize="16"
+          fontWeight="800"
+          fontFamily="Georgia, serif"
           textAnchor="middle"
           fill="currentColor"
-          transform="rotate(17 27 22)"
+          transform="rotate(14 28 22)"
         >
           8
         </text>
       </svg>
-      Pool Physics Lab
+      <span>Pool Physics Lab</span>
     </div>
   )
 }
@@ -40,6 +52,7 @@ function Logo() {
 export function Header() {
   const { t } = useTranslation('app')
   const locale = useLocale()
+  const theme = useTheme()
   const drill = useLab((s) => s.drill)
   const dialog = useRef<HTMLDialogElement>(null)
   const [modal, setModal] = useState<'progress' | 'help'>()
@@ -53,39 +66,61 @@ export function Header() {
 
   return (
     <header>
+      <a href="#workspace" className="skip-link">
+        {t('skipToMain')}
+      </a>
       <div className="bar">
         <Logo />
-        <nav aria-label={t('nav')}>
-          <button
-            type="button"
-            className={!drill ? 'active' : ''}
-            aria-current={!drill ? 'page' : undefined}
-            onClick={() => {
-              if (drill) changeLayout(initial)
-              else closeDebug()
-            }}
-          >
-            <Target aria-hidden="true" />
-            {t('predict')}
-          </button>
-          <button
-            type="button"
-            className={drill ? 'active' : ''}
-            aria-current={drill ? 'page' : undefined}
-            onClick={() => {
-              if (!drill) selectDrill('cut')
-              else closeDebug()
-            }}
-          >
-            <SlidersHorizontal aria-hidden="true" />
-            {t('practice')}
-          </button>
-          <ShareShot />
-        </nav>
+        <div className="nav-cluster">
+          <nav aria-label={t('nav')}>
+            <button
+              type="button"
+              className={!drill ? 'active' : ''}
+              aria-current={!drill ? 'page' : undefined}
+              onClick={() => {
+                if (drill) changeLayout(initial)
+                else closeDebug()
+              }}
+            >
+              <Target aria-hidden="true" />
+              {t('predict')}
+            </button>
+            <button
+              type="button"
+              className={drill ? 'active' : ''}
+              aria-current={drill ? 'page' : undefined}
+              onClick={() => {
+                if (!drill) selectDrill('cut')
+                else closeDebug()
+              }}
+            >
+              <SlidersHorizontal aria-hidden="true" />
+              {t('practice')}
+            </button>
+          </nav>
+          <div className="session-actions">
+            <ShareShot />
+            <button
+              type="button"
+              className="progress-btn"
+              aria-label={t('progress')}
+              title={t('progress')}
+              onClick={() => open('progress')}
+            >
+              <ChartNoAxesColumn aria-hidden="true" />
+              <span>{t('progress')}</span>
+            </button>
+          </div>
+        </div>
         <div className="actions">
-          <button type="button" aria-label={t('progress')} onClick={() => open('progress')}>
-            <ChartNoAxesColumn aria-hidden="true" />
-            <span>{t('progress')}</span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={theme === 'dark' ? t('themeLight') : t('themeDark')}
+            title={theme === 'dark' ? t('themeLight') : t('themeDark')}
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </button>
           <label className="language">
             <Globe aria-hidden="true" />
@@ -103,7 +138,13 @@ export function Header() {
               </option>
             </select>
           </label>
-          <button type="button" aria-label={t('help')} onClick={() => open('help')}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('help')}
+            title={t('help')}
+            onClick={() => open('help')}
+          >
             <CircleHelp aria-hidden="true" />
           </button>
         </div>

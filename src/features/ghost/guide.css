@@ -1,41 +1,59 @@
 .ghost-toggle {
   border: 1px solid var(--border-control);
-  background: var(--surface-inset);
+  background: var(--surface-panel);
+  color: var(--text);
   padding: 0 12px;
   font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
+  border-radius: var(--radius-md);
+}
+.ghost-toggle:hover:not(:disabled) {
+  background: var(--surface-control);
 }
 .ghost-toggle svg {
   color: var(--viz-ice);
 }
 .ghost-toggle[aria-pressed='true'] {
-  color: var(--viz-ice-soft);
-  border-color: var(--viz-ice);
-  background: #64eaff14;
+  color: var(--info-text);
+  border-color: var(--info-border);
+  background: var(--info-surface);
 }
 .ghost-note {
-  background: #142226;
+  background: var(--info-surface);
   border: 1px solid var(--info-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 14px 16px;
   margin-bottom: 12px;
   font-size: 14px;
   line-height: 1.5;
+  color: var(--text);
 }
-.ghost-note .spread span:last-child {
-  color: var(--viz-ice-soft);
-  text-transform: uppercase;
-  font: bold 12px var(--display);
-  letter-spacing: 1px;
+.ghost-note .spread {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ghost-note .spread b {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.ghost-note .spread span {
+  color: var(--info-text);
+  font: 700 12px var(--font-num);
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-panel);
+  border: 1px solid var(--info-border);
 }
 .guide-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 17px;
-  font-size: 13px;
+  gap: 6px 16px;
+  font-size: 12px;
   font-weight: 600;
-  margin: 7px 0;
+  margin: 8px 0;
+  color: var(--text-body);
 }
 .guide-key span {
   display: inline-flex;
@@ -45,7 +63,7 @@
 .guide-key span:before {
   content: '';
   width: 18px;
-  border-top: 2px dashed var(--viz-object);
+  border-top: 2.5px dashed var(--viz-object);
 }
 .guide-key span + span:before {
   border-color: var(--viz-ice);
@@ -53,6 +71,7 @@
 .ghost-note p {
   margin: 0;
   font-size: 13px;
+  color: var(--text-body);
 }
 @media (max-width: 385px) {
   .ghost-toggle {

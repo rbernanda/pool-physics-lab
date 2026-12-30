@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { MoveUpRight, RotateCcw, Undo2 } from 'lucide-react'
+import { RotateCcw, Undo2 } from 'lucide-react'
 import type { Drill } from '@/domain/practice'
 import { validationMessage } from '@/domain/scoring'
 import { spinName } from '@/shared/format'
@@ -18,6 +18,15 @@ import { ShotControls } from './shot-controls'
 import './practice.css'
 
 const drillIds: readonly Drill[] = ['cut', 'draw', 'stop', 'follow', 'far']
+
+function StrikeMark() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+    </svg>
+  )
+}
 
 export function Practice() {
   const { t } = useTranslation('practice')
@@ -47,9 +56,15 @@ export function Practice() {
       <div className="intro">
         <div className="spread">
           <h1 className="practice-heading">{t('title')}</h1>
-          <div className="row">
+          <div className="row practice-actions">
             {setup && ready && (
-              <button type="button" aria-label={t('undo')} disabled={!canUndo} onClick={undo}>
+              <button
+                type="button"
+                aria-label={t('undo')}
+                title={t('undo')}
+                disabled={!canUndo}
+                onClick={undo}
+              >
                 <Undo2 aria-hidden="true" />
               </button>
             )}
@@ -73,13 +88,6 @@ export function Practice() {
           </select>
           {setup && <GhostToggle />}
         </div>
-        <div className="lab-grid">
-          <ShotLibrary />
-          <DeflectionLab />
-          {setup && <Validation setup={setup} />}
-          {setup && <VideoLab setup={setup} />}
-        </div>
-        {setup && ready && <ZoneControls />}
         {(!hasZone || !ready) && <p>{!setup ? guidedHint : ready ? aimHint : t('inspectHelp')}</p>}
       </div>
       <div className="controls">
@@ -87,12 +95,13 @@ export function Practice() {
         {error && <p role="alert">{validationMessage(error, locale)}</p>}
         {ready ? (
           <>
-            {hasBaseline && <p className="ice">{t('baselineSaved')}</p>}
+            {hasBaseline && <p className="baseline-banner">{t('baselineSaved')}</p>}
             <button type="button" className="primary" disabled={!!error} onClick={play}>
-              <MoveUpRight aria-hidden="true" />
+              <StrikeMark />
               {t('shoot')}
             </button>
             {setup && <ShotControls setup={setup} />}
+            {setup && <ZoneControls />}
           </>
         ) : (
           <>
@@ -100,6 +109,18 @@ export function Practice() {
             <Timeline />
           </>
         )}
+        <section className="lab-deck" aria-label={t('tools')}>
+          <p className="lab-deck-label">
+            <span aria-hidden="true">◆</span>
+            {t('tools')}
+          </p>
+          <div className="lab-grid">
+            <ShotLibrary />
+            <DeflectionLab />
+            {setup && <Validation setup={setup} />}
+            {setup && <VideoLab setup={setup} />}
+          </div>
+        </section>
       </div>
     </>
   )

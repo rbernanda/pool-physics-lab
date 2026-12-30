@@ -187,7 +187,7 @@ export function DebugView() {
     requestAnimationFrame(() => document.getElementById('open-debug')?.focus())
   }
   return (
-    <main className="debug">
+    <main id="workspace" className="debug">
       <div className="debug-head spread">
         <button type="button" ref={back} onClick={leave} aria-label={t('back')} title={t('back')}>
           <ArrowLeft aria-hidden="true" />

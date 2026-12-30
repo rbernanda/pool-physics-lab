@@ -15,7 +15,7 @@
   width: 100%;
   display: block;
   mask-image: linear-gradient(black 90%, transparent);
-  filter: drop-shadow(0 13px 18px #0006);
+  filter: var(--shadow-table);
 }
 .table.full canvas {
   mask-image: none;
@@ -60,8 +60,9 @@
 .side-ruler span {
   position: absolute;
   transform: translateY(-50%);
-  font: 700 14px var(--display);
-  color: var(--green);
+  font: 700 14px var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--viz-guess);
   width: 20px;
   text-align: center;
 }
@@ -72,7 +73,7 @@
   right: 0;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .table:not(.full) {
     max-width: min(100%, max(270px, calc(100svh - 460px)));
     margin: auto;

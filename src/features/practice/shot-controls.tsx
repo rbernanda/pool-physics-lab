@@ -62,8 +62,10 @@ export function ShotControls({ setup }: { setup: Setup }) {
       {range('angle', t('aim'), -180, 180, 0.1, '°', 180 / Math.PI)}
       {range('speed', t('power'), 0.2, 5, 0.1, ' m/s')}
       {range('slide', t('friction'), 0.1, 0.35, 0.01, '')}
-      <b>{t('tip')}</b>
-      <TipPad tip={setup.tip} />
+      <div className="tip-section">
+        <b>{t('tip')}</b>
+        <TipPad tip={setup.tip} />
+      </div>
       <details>
         <summary>
           {t('keyboard')} <ChevronDown aria-hidden="true" />

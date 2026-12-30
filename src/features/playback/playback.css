@@ -1,5 +1,5 @@
 .timer {
-  font-size: 12px;
+  font: 600 12px var(--font-num);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   margin-bottom: 6px;
@@ -10,26 +10,38 @@
 .eventrow {
   display: flex;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 12px;
   flex-wrap: wrap;
   gap: 6px;
 }
 .timeline .chosen {
-  border-color: var(--green);
+  color: var(--viz-guess);
+  border-color: var(--viz-guess-border);
+  background: var(--viz-guess-soft);
+  font-weight: 700;
+}
+.timeline details {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.timeline details[open] summary svg {
+  transform: rotate(180deg);
 }
 .timeline #open-debug {
   width: 100%;
   margin-top: 12px;
-  color: var(--green);
-  background: #bdf75d0f;
-  border-color: #7ea844;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 700;
 }
-#open-debug svg:last-child {
-  margin-left: auto;
-  width: 16px;
+.timeline #open-debug:hover:not(:disabled) {
+  background: var(--surface-control);
 }
 .inspector {
   font-size: 13px;
+  padding-top: 6px;
 }
 .inspector small {
   display: block;
@@ -39,18 +51,30 @@
 }
 .inspector td,
 .inspector th {
-  padding: 5px 0;
+  padding: 6px 2px;
+}
+.inspector .incoming-col {
+  color: var(--viz-ice);
+}
+.inspector .outgoing-col {
+  color: var(--viz-guess);
 }
 .contact-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 12px 0;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
 }
 .contact-head svg {
-  width: 86px;
-  height: 86px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
 }
 .contact-head p {
-  margin: 4px 0;
+  margin: 4px 0 0;
+  font-size: 13px;
 }
