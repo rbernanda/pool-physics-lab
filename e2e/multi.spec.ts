@@ -53,6 +53,19 @@ test('third rail supports both long rails, comparison, replay and independent pr
   await expect(slider).toHaveValue('4')
   await expect(page.locator('.results')).toHaveCount(0)
   await page.setViewportSize({ width: 320, height: 680 })
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const canvas = document.querySelector('.multi-table canvas')?.getBoundingClientRect()
+        const heading = document.querySelector('h1')?.getBoundingClientRect()
+        return (
+          window.innerWidth === 320 &&
+          document.documentElement.scrollWidth === 320 &&
+          Boolean(canvas && heading && heading.bottom <= canvas.top)
+        )
+      }),
+    )
+    .toBe(true)
   await choose('right', 1)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await button('Pukul').click()
