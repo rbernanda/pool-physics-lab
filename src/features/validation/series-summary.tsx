@@ -1,14 +1,32 @@
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { format, signed } from '@/shared/format'
-import type { Summary } from './analysis'
+import type { RailSeriesSummary, Summary } from './analysis'
 import { scalarFields, useScalarUnits } from './readings-table'
 
-export function SeriesSummary({ stats: s, ball }: { stats: Summary; ball: boolean }) {
+export function SeriesSummary({
+  stats: s,
+  ball,
+  rail,
+}: {
+  stats: Summary
+  ball: boolean
+  rail?: RailSeriesSummary
+}) {
   const { t } = useTranslation('validation')
   const locale = useLocale()
   const units = useScalarUnits(ball)
   const measured = scalarFields.filter((key) => s[key].n > 0)
+  const railRows =
+    rail && (rail.entry.n > 0 || rail.exit.n > 0)
+      ? (
+          [
+            ['railEntry', rail.entry],
+            ['railExit', rail.exit],
+          ] as const
+        ).filter(([, m]) => m.n > 0)
+      : []
+
   return (
     <section className="trial-series">
       <h3>
@@ -77,6 +95,47 @@ export function SeriesSummary({ stats: s, ball }: { stats: Summary; ball: boolea
             ))}
           </tbody>
         </table>
+      )}
+      {rail && rail.total > 0 && (
+        <div className="rail-series">
+          <h4>
+            {t('railStats')} · {rail.total}
+          </h4>
+          <p>{t('railGroupHint')}</p>
+          <div className="series-counts">
+            <span>
+              {t('matched')} <b>{rail.matched}</b>
+            </span>
+            <span>
+              {t('mismatched')} <b>{rail.mismatched}</b>
+            </span>
+            <span>
+              {t('missing')} <b>{rail.unavailable}</b>
+            </span>
+          </div>
+          {railRows.length > 0 && (
+            <table aria-label={t('railStats')}>
+              <thead>
+                <tr>
+                  <th>{t('field')}</th>
+                  <th>n</th>
+                  <th>{t('bias')}</th>
+                  <th>MAE</th>
+                </tr>
+              </thead>
+              <tbody>
+                {railRows.map(([key, m]) => (
+                  <tr key={key}>
+                    <th scope="row">{t(key)}</th>
+                    <td>{m.n}</td>
+                    <td>{signed(m.bias!, 2, locale)}</td>
+                    <td>{format(m.mae!, 2, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       )}
     </section>
   )

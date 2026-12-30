@@ -6,7 +6,13 @@ import { modelVersion } from '@/physics/model'
 import { practice } from '@/domain/practice'
 import { compareRail } from '@/domain/rail-comparison'
 import { format, formatDate } from '@/shared/format'
-import { compareReadings, predictions, reading, summarizeTrials } from './analysis'
+import {
+  compareReadings,
+  predictions,
+  reading,
+  summarizeTrials,
+  summarizeVideoRails,
+} from './analysis'
 import { contactLabel } from './labels'
 import { RailReport } from './rail-report'
 import { ReadingsTable } from './readings-table'
@@ -41,6 +47,7 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
     () => summarizeTrials(entries, trial, expected, error.marker),
     [entries, trial, expected, error.marker],
   )
+  const railStats = useMemo(() => summarizeVideoRails(entries, trial, shot), [entries, trial, shot])
 
   return (
     <div className="trial-layout">
@@ -125,7 +132,7 @@ export function Results({ trial, entries, select, repeat, remove }: Props) {
             comparison={shot ? compareRail(video.rail, shot, video.fps) : undefined}
           />
         )}
-        <SeriesSummary stats={stats} ball={model.key === 'ball'} />
+        <SeriesSummary stats={stats} ball={model.key === 'ball'} rail={railStats} />
         {confirm && <p role="alert">{t('erase')}</p>}
         <div className="trial-actions">
           {confirm ? (
