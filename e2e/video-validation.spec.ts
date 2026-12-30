@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
 import { protocolSetup } from '@/domain/protocols'
 import { lab, press, overlay, frame, mark, jump, checkSize } from './video-helpers'
+import { openPhysicsLab, openStudio } from './nav-helpers'
 
 // This independent UI fixture exercises the confirmation flow only in isolated
 // Playwright storage. Its motion supplies no physical validation measurements.
@@ -13,8 +14,9 @@ const purpose = (page: Page) => lab(page).getByLabel('Tujuan rekaman')
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await openStudio(page)
   await page.getByLabel('Pilih latihan').selectOption('stop')
+  await openPhysicsLab(page)
   await page.getByRole('button', { name: 'Analisis video', exact: true }).click()
 })
 
@@ -130,7 +132,9 @@ test('review a holdout offline, save one observed finish and audit the journal a
   await button('Close analysis').click()
   await page.context().setOffline(false)
   await page.reload()
-  await page.getByRole('button', { name: 'Free practice', exact: true }).click()
+  await openStudio(page)
+  await page.getByLabel('Choose drill').selectOption('stop')
+  await openPhysicsLab(page)
   await page.getByRole('button', { name: 'Video analysis', exact: true }).click()
   await lab(page)
     .locator('input[type=file]')
@@ -257,7 +261,7 @@ test('keeps the reviewed launch speed through later rest marks, holdout reload a
   expect(Math.abs(trial.setup.speed - 1.3)).toBeLessThan(0.15)
 
   await page.reload()
-  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await openPhysicsLab(page)
   await page.getByRole('button', { name: 'Validasi meja', exact: true }).click()
   await button('Hasil (1)').click()
   const evidence = dialog.locator('.trial-video')
@@ -332,7 +336,7 @@ test('preserves the observed rail across holdout review and reload when the mode
   })
 
   await page.reload()
-  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await openPhysicsLab(page)
   await page.getByRole('button', { name: 'Validasi meja', exact: true }).click()
   await button('Hasil (1)').click()
   await expect(comparison).toContainText('Urutan kontak berbeda')
@@ -428,7 +432,7 @@ test('reproduces ±0.5 frame timing sensitivity after journal reload and in jour
   if (isMobile) await page.setViewportSize({ width: 320, height: 680 })
   await page.reload()
   await page.getByRole('button', { name: 'Ubah ke mode terang', exact: true }).click()
-  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await openPhysicsLab(page)
   await page.getByRole('button', { name: 'Validasi meja', exact: true }).click()
   await button('Hasil (3)').click()
   const timing = dialog.locator('.rail-timing')

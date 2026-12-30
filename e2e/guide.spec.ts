@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openSidespinPrediction, openStudio } from './nav-helpers'
 
 test('toggle contact geometry, inspect a shot and reset it without leaking a prediction', async ({
   page,
@@ -12,7 +13,7 @@ test('toggle contact geometry, inspect a shot and reset it without leaking a pre
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(toggle).toHaveCount(0)
-  await button('Latihan bebas').click()
+  await openStudio(page)
   const table = page.locator('.table canvas')
   await expect(table).toBeVisible()
   const pixels = () => table.evaluate((el) => (el as HTMLCanvasElement).toDataURL())
@@ -62,8 +63,7 @@ test('toggle contact geometry, inspect a shot and reset it without leaking a pre
   await page.getByLabel('Choose drill').selectOption('far')
   await expect(toggle).toHaveCount(0)
   await expect(note).toHaveCount(0)
-  await button('Prediction').click()
-  await button('3rd rail').click()
+  await openSidespinPrediction(page, 3)
   await expect(toggle).toHaveCount(0)
   await expect(page.locator('.results,.timeline,.ghost-note')).toHaveCount(0)
   expect(errors).toEqual([])

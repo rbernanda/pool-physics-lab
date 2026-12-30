@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openStudio } from './nav-helpers'
 
 test('place, undo and score a bilingual target on a free shot', async ({
   page,
@@ -7,7 +8,7 @@ test('place, undo and score a bilingual target on a free shot', async ({
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await button('Latihan bebas').click()
+  await openStudio(page)
   await page.getByLabel('Pilih latihan').selectOption('stop')
   const toggle = page.getByRole('switch', { name: 'Zona target' })
   await expect(toggle).not.toBeChecked()

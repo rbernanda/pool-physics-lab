@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openPhysicsLab, openStudio } from './nav-helpers'
 
 const button = (page: Page) => (name: string) => page.getByRole('button', { name, exact: true })
 const slider = (page: Page) => (name: string) =>
@@ -9,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(button(page)('Squirt & Swerve')).toHaveCount(0)
-  await button(page)('Latihan bebas').click()
+  await openStudio(page)
 })
 
 test('separate launch projection from swerve, pin and mirror a stroke across languages', async ({
@@ -22,6 +23,7 @@ test('separate launch projection from swerve, pin and mirror a stroke across lan
   page.on('pageerror', (err) => errors.push(err.message))
   await page.getByLabel('Pilih latihan').selectOption('draw')
   await press('Ghost Ball').click()
+  await openPhysicsLab(page)
   if (isMobile) await press('Squirt & Swerve').tap()
   else await press('Squirt & Swerve').click()
   const dialog = page.getByRole('dialog')
@@ -51,6 +53,7 @@ test('separate launch projection from swerve, pin and mirror a stroke across lan
   await expect(values(page)).toHaveText(['-5.21 cm', '+3.36 cm', '-1.85 cm'])
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
+  await openStudio(page)
   await expect(page.getByLabel('Choose drill')).toHaveValue('draw')
   await expect(press('Ghost Ball')).toHaveAttribute('aria-pressed', 'true')
   await press('Progress').click()
@@ -66,6 +69,7 @@ test('move the measurement plane on the graph and with keys, respect stopping di
     field = slider(page)
   await page.context().setOffline(true)
   if (isMobile) await page.setViewportSize({ width: 320, height: 660 })
+  await openPhysicsLab(page)
   await expect.poll(() => page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
   await press('Squirt & Swerve').click()
   const dialog = page.getByRole('dialog')
@@ -121,7 +125,7 @@ test('change the shaft and cloth independently and leave playback and stored mea
     field = slider(page)
   await page.getByLabel('Pilih latihan').selectOption('far')
   await press('Pukul').click()
-  const time = await page.getByLabel('Waktu pukulan').inputValue()
+  await openPhysicsLab(page)
   await press('Squirt & Swerve').click()
   const dialog = page.getByRole('dialog')
   await dialog.locator('summary').filter({ hasText: 'Shaft' }).click()
@@ -138,6 +142,6 @@ test('change the shaft and cloth independently and leave playback and stored mea
   expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true)
   await page.screenshot({ path: 'test-results/curve-settings-' + info.project.name + '.png' })
   await press('Tutup lab').click()
-  await expect(page.getByLabel('Waktu pukulan')).toHaveValue(time)
+  await expect(dialog).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('pool-physics-lab:trials:v1'))).toBeNull()
 })

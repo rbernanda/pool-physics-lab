@@ -1,5 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import {
+  enablePhysicsDebug,
+  openCurriculum,
+  openSidespinPrediction,
+  openStudio,
+} from './nav-helpers'
 
 const libraryKey = 'pool-physics-lab:library:v1'
 const button = (page: Page) => (name: string) => page.getByRole('button', { name, exact: true })
@@ -24,6 +30,8 @@ test('trace both sides of a contact and export identical data across languages a
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
+  await enablePhysicsDebug(page)
+  await openSidespinPrediction(page, 2)
   await expect(press('Debug fisika')).toHaveCount(0)
   await expect(press('Unduh CSV')).toHaveCount(0)
   await press('Pukul').click()
@@ -88,7 +96,11 @@ test('trace both sides of a contact and export identical data across languages a
   await expect(press('Physics debug')).toHaveCount(0)
   await press('Progress').click()
   await expect(
-    page.getByRole('row').filter({ hasText: 'All' }).getByRole('cell').nth(1),
+    page
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: 'All', exact: true }) })
+      .getByRole('cell')
+      .nth(1),
   ).toHaveText('1')
   expect(errors).toEqual([])
 })
@@ -99,7 +111,8 @@ test('store a free shot with a target, manage copies and reproduce its exact CSV
 }, info) => {
   const press = button(page)
   await page.goto('/')
-  await press('Latihan bebas').click()
+  await enablePhysicsDebug(page)
+  await openStudio(page)
   await page.getByLabel('Pilih latihan').selectOption('draw')
   await page.getByRole('switch').click()
   await press('8 cm').click()
@@ -129,7 +142,7 @@ test('store a free shot with a target, manage copies and reproduce its exact CSV
   expect(csv).not.toContain('Draw 02')
   await page.reload()
   await page.locator('.language select').selectOption('en')
-  await press('Free practice').click()
+  await openStudio(page)
   await page.getByLabel('Choose drill').selectOption('far')
   if (isMobile) await page.setViewportSize({ width: 320, height: 680 })
   await press('Shot library').click()
@@ -159,7 +172,7 @@ test('reject corrupt entries and ask before recalculating on a different model',
 }) => {
   const press = button(page)
   await page.goto('/')
-  await press('Latihan bebas').click()
+  await openStudio(page)
   await press('Koleksi pukulan').click()
   await page.getByLabel('Nama pukulan').fill('Earlier model')
   await press('Simpan').click()
@@ -189,14 +202,14 @@ test('retain session shots with storage disabled', async ({ page }) => {
   })
   const press = button(page)
   await page.goto('/')
-  await press('Latihan bebas').click()
+  await openStudio(page)
   await press('Koleksi pukulan').click()
   await expect(page.getByRole('alert')).toContainText('hilang')
   await page.getByLabel('Nama pukulan').fill('Local')
   await press('Simpan').click()
   await press('Tutup').click()
-  await press('Prediksi').click()
-  await press('Latihan bebas').click()
+  await openCurriculum(page)
+  await openStudio(page)
   await press('Koleksi pukulan').click()
   await press('Buka Local').click()
   await expect(press('Pukul')).toBeEnabled()
