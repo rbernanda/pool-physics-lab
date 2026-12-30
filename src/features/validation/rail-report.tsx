@@ -155,6 +155,62 @@ export function RailReport({
               </b>
             )}
             <p>{t('explain')}</p>
+            {m.timing && (
+              <div className="rail-timing">
+                <h4>{t('timingTitle')}</h4>
+                <p>{t('timingNote')}</p>
+                <table className="rail-timing-table" aria-label={t('timingTitle')}>
+                  <thead>
+                    <tr>
+                      <th>{t('timingOffset')}</th>
+                      <th>{t('entry')}</th>
+                      <th>{t('exit')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {m.timing.map((row) => (
+                      <tr key={row.offset} data-nominal={row.offset === 0 ? 'true' : undefined}>
+                        <th scope="row">
+                          {row.offset === 0
+                            ? t('timingNominal')
+                            : t('timingFrame', { offset: signed(row.offset, 1, locale) })}
+                        </th>
+                        <td>
+                          {row.status === 'match' ? (
+                            <>
+                              <span className="timing-val">{angle(row.entry!)}</span>
+                              <small className="timing-delta">Δ {diff(row.deltaEntry)}</small>
+                            </>
+                          ) : (
+                            '–'
+                          )}
+                        </td>
+                        <td>
+                          {row.status === 'match' ? (
+                            <>
+                              <span className="timing-val">{angle(row.exit!)}</span>
+                              <small className="timing-delta">Δ {diff(row.deltaExit)}</small>
+                            </>
+                          ) : (
+                            '–'
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {m.timing
+                  .filter((row) => row.status !== 'match')
+                  .map((row) => (
+                    <p key={row.offset} className="timing-note">
+                      {t('timingUnavailable', {
+                        offset: signed(row.offset, 1, locale),
+                        reason: t(row.status === 'direction' ? 'timingDirection' : 'timingWindow'),
+                      })}
+                    </p>
+                  ))}
+              </div>
+            )}
           </>
         ))}
     </section>
