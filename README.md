@@ -27,6 +27,8 @@ bunx wrangler login
 bun run deploy
 ```
 
+Automatic deploys on pushes to `main` (and manual runs via `workflow_dispatch`) are defined in [.github/workflows/deploy.yml](.github/workflows/deploy.yml). Add `CLOUDFLARE_API_TOKEN` (with **Edit Cloudflare Workers** permissions) and `CLOUDFLARE_ACCOUNT_ID` under GitHub **Settings -> Secrets and variables -> Actions**.
+
 ## Language and theme
 
 Use the globe button in the header to switch between Bahasa Indonesia (`id`, default) and English (`en`), and the sun/moon button to toggle between dark (default) and light themes. Both choices are saved locally (`pool-physics-lab:language`, `pool-physics-lab:theme`) and update table labels, coaching, inspector readouts, and surfaces in place without resetting the active shot, comparison, or progress.
