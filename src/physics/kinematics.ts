@@ -1,4 +1,5 @@
 import { add, defaults, dot, norm, perp, sub, unit, type Contact, type Point } from './model'
+import { ballById, type MultiBallContact } from './multi-model'
 
 /** Angular speed about the axis of forward roll, in rad/s for this heading. */
 export function forwardSpin(w: Point, v: Point) {
@@ -8,6 +9,15 @@ export function forwardSpin(w: Point, v: Point) {
 /** Signed deflection of the impulse on the object ball, positive to the left of the normal. */
 export function throwDegrees({ before, after, normal }: Contact) {
   const impulse = sub(after.object.v, before.object.v)
+  return (Math.atan2(dot(impulse, perp(normal)), dot(impulse, normal)) * 180) / Math.PI
+}
+
+/** Signed deflection of the impulse on struck ball `b`, positive to the left of `normal` (`a -> b`). */
+export function throwDegreesMulti({ a, b, before, after, normal }: MultiBallContact) {
+  const beforeB = ballById(before, b)
+  const afterB = ballById(after, b)
+  if (!beforeB || !afterB) throw new RangeError(`Missing ball ${b} in contact with ${a}`)
+  const impulse = sub(afterB.v, beforeB.v)
   return (Math.atan2(dot(impulse, perp(normal)), dot(impulse, normal)) * 180) / Math.PI
 }
 

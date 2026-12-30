@@ -5,6 +5,8 @@ export const R = 0.028575,
   inertia = (2 * mass * R * R) / 5
 export const modelVersion = 'planar-1'
 export const defaults = {
+  tableWidth: W,
+  tableLength: L,
   gravity: 9.81,
   slide: 0.2,
   rolling: 0.014,

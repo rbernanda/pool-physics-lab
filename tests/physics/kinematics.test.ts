@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest'
 import { ball, vec, type Contact } from '@/physics/model'
-import { closestOnSegment, forwardSpin, incidence, rpm, throwDegrees } from '@/physics/kinematics'
+import { multiBall, type MultiBallContact } from '@/physics/multi-model'
+import {
+  closestOnSegment,
+  forwardSpin,
+  incidence,
+  rpm,
+  throwDegrees,
+  throwDegreesMulti,
+} from '@/physics/kinematics'
 
 it('computes forward spin, rpm, and incidence angles accurately', () => {
   expect(rpm(2 * Math.PI)).toBeCloseTo(60, 10)
@@ -29,4 +37,14 @@ it('computes signed throw angle and closest point on a segment', () => {
   const clamped = closestOnSegment(vec(-5, 0), vec(0, 0), vec(2, 0))
   expect(clamped.point).toEqual(vec(0, 0))
   expect(clamped.distance).toBeCloseTo(5, 10)
+
+  const multiContact: MultiBallContact = {
+    kind: 'ball',
+    a: 'cue',
+    b: '2',
+    normal: vec(0, 1),
+    before: { time: 0, balls: [multiBall('cue', vec()), multiBall('2', vec())] },
+    after: { time: 0, balls: [multiBall('cue', vec()), multiBall('2', vec(), vec(-1, 1))] },
+  }
+  expect(throwDegreesMulti(multiContact)).toBeCloseTo(45, 10)
 })
