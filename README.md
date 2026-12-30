@@ -6,18 +6,18 @@ All fonts, artwork, physics, and coaching run locally in the browser with no acc
 
 ## Local setup
 
-Requires Node 22.12+ or 24 and npm.
+Requires [Bun](https://bun.sh) 1.2+ (tested with Bun 1.5).
 
 ```sh
-npm ci
-npm run dev
+bun install
+bun run dev
 ```
 
 Open the local URL printed by Vite. To build and preview a production bundle locally:
 
 ```sh
-npm run build
-npx vite preview
+bun run build
+bunx vite preview
 ```
 
 ## Language
@@ -126,15 +126,15 @@ See [AGENTS.md](AGENTS.md) for coding conventions and [docs/physics.md](docs/phy
 ## Verification and testing
 
 ```sh
-npm run typecheck
-npm run lint
-npm test
-npx playwright install chromium
-npm run e2e
-npm run build
+bun run typecheck
+bun run lint
+bun run test
+bunx playwright install chromium
+bun run e2e
+bun run build
 ```
 
-If Chromium is already installed, skip the browser download and pass `CHROMIUM_PATH=/usr/bin/chromium npm run e2e` on Linux (Playwright starts Vite on port 3000 or reuses an active instance; traces and screenshots go to `test-results/`).
+Use `bun run test` (not `bun test`) so Vitest runs with the Vite alias config. If Chromium is already installed, skip the browser download and pass `CHROMIUM_PATH=/usr/bin/chromium bun run e2e` on Linux (Playwright starts Vite on port 3000 or reuses an active instance; traces and screenshots go to `test-results/`).
 
 ## Documentation and backlog
 

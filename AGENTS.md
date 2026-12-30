@@ -74,10 +74,10 @@ src/
 
 - Before committing, run:
   ```sh
-  npm run typecheck
-  npm run lint
-  npm test
-  npm run build
+  bun run typecheck
+  bun run lint
+  bun run test
+  bun run build
   ```
-- Run Playwright E2E (`npm run e2e` or `CHROMIUM_PATH=<path> npm run e2e`) when changing UI flows, storage, video analysis, or localization.
-- Keep `package-lock.json` in sync with `package.json` whenever dependencies change, and avoid committing duplicate lockfiles (such as `pnpm-lock.yaml`).
+- Run Playwright E2E (`bun run e2e` or `CHROMIUM_PATH=<path> bun run e2e`) when changing UI flows, storage, video analysis, or localization.
+- Keep `bun.lock` in sync with `package.json` whenever dependencies change, and avoid committing duplicate lockfiles (such as `package-lock.json` or `pnpm-lock.yaml`).
