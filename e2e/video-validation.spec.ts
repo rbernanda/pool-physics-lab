@@ -339,6 +339,8 @@ test('preserves the observed rail across holdout review and reload when the mode
   await expect(comparison).toContainText('Bola 1')
   await expect(comparison.locator('table')).toHaveCount(0)
   await expect(comparison.locator('.rail-timing')).toHaveCount(0)
+  await expect(dialog.locator('.rail-series')).toContainText('Berbeda 1')
+  await expect(dialog.locator('.rail-series table')).toHaveCount(0)
   await checkSize(page)
   const pending = page.waitForEvent('download')
   await button('Ekspor CSV').click()
@@ -369,51 +371,54 @@ test('reproduces ±0.5 frame timing sensitivity after journal reload and in jour
 }) => {
   const button = press(page),
     dialog = lab(page)
-  // Seed a saved v1 holdout trial with a matched right-rail rebound (same schema as older entries).
+  // Seed two saved v1 holdout trials plus one calibration trial to verify reload and series isolation.
   const leftSetup = protocolSetup('left')
   await page.evaluate(
     ({ storageKey, setup }) => {
+      const makeEntry = (id: string, clipChar: string, sample: 'holdout' | 'calibration') => ({
+        id,
+        dateMs: 1700000000000,
+        modelVersion: 'planar-1',
+        protocol: 'left',
+        setup,
+        equipment: 'House cue',
+        surface: 'Slow cloth',
+        sample,
+        uncertaintyCm: 1,
+        contacts: [],
+        cueRest: { x: 0.976, y: 2.186 },
+        video: {
+          source: 'user_clip',
+          clipId: clipChar.repeat(64),
+          fps: 30,
+          strikeFrame: 15,
+          frames: [
+            { frame: 121, position: { x: 0.975, y: 2.186 } },
+            { frame: 124, position: { x: 0.976, y: 2.185 } },
+            { frame: 127, position: { x: 0.976, y: 2.186 } },
+          ],
+          rail: {
+            rail: 'right',
+            frame: 36,
+            frames: [30, 35, 38, 43],
+            points: [
+              { x: 1.12, y: 1.635 },
+              { x: 1.215, y: 1.689 },
+              { x: 1.221, y: 1.722 },
+              { x: 1.184, y: 1.776 },
+            ],
+            previous: [],
+          },
+        },
+      })
       localStorage.setItem(
         storageKey,
         JSON.stringify({
           schemaVersion: 1,
           entries: [
-            {
-              id: 'rail-reload-1',
-              dateMs: 1700000000000,
-              modelVersion: 'planar-1',
-              protocol: 'left',
-              setup,
-              equipment: 'House cue',
-              surface: 'Slow cloth',
-              sample: 'holdout',
-              uncertaintyCm: 1,
-              contacts: [],
-              cueRest: { x: 0.976, y: 2.186 },
-              video: {
-                source: 'user_clip',
-                clipId: 'd'.repeat(64),
-                fps: 30,
-                strikeFrame: 15,
-                frames: [
-                  { frame: 121, position: { x: 0.975, y: 2.186 } },
-                  { frame: 124, position: { x: 0.976, y: 2.185 } },
-                  { frame: 127, position: { x: 0.976, y: 2.186 } },
-                ],
-                rail: {
-                  rail: 'right',
-                  frame: 36,
-                  frames: [30, 35, 38, 43],
-                  points: [
-                    { x: 1.12, y: 1.635 },
-                    { x: 1.215, y: 1.689 },
-                    { x: 1.221, y: 1.722 },
-                    { x: 1.184, y: 1.776 },
-                  ],
-                  previous: [],
-                },
-              },
-            },
+            makeEntry('rail-reload-1', 'd', 'holdout'),
+            makeEntry('rail-reload-2', 'e', 'holdout'),
+            makeEntry('rail-reload-cal', 'f', 'calibration'),
           ],
         }),
       )
@@ -425,23 +430,28 @@ test('reproduces ±0.5 frame timing sensitivity after journal reload and in jour
   await page.getByRole('button', { name: 'Ubah ke mode terang', exact: true }).click()
   await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
   await page.getByRole('button', { name: 'Validasi meja', exact: true }).click()
-  await button('Hasil (1)').click()
+  await button('Hasil (3)').click()
   const timing = dialog.locator('.rail-timing')
   await expect(timing).toBeVisible()
   await expect(timing).toContainText('Sensitivitas waktu kontak (±0,5 frame)')
   await expect(timing.locator('tbody tr')).toHaveCount(3)
   await expect(timing.locator('tr[data-nominal="true"]')).toContainText('58,0°')
+  const railSeries = dialog.locator('.rail-series')
+  await expect(railSeries).toContainText('Sudut rail video (interval) · 2')
+  await expect(railSeries.locator('tbody tr')).toHaveCount(2)
   await button('EN').click()
   await expect(timing).toContainText('Contact timing (±0.5 frame)')
   await expect(timing.locator('tr[data-nominal="true"]')).toContainText('58.0°')
-  await timing.scrollIntoViewIfNeeded()
-  if (!isMobile) await page.screenshot({ path: 'test-results/rail-timing-light-desktop.png' })
+  await expect(railSeries).toContainText('Video rail angles (interval) · 2')
+  await expect(railSeries).toContainText('Video rebound (°)')
+  await railSeries.scrollIntoViewIfNeeded()
+  if (!isMobile) await page.screenshot({ path: 'test-results/rail-series-light-desktop.png' })
   expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true)
   const pending = page.waitForEvent('download')
   await button('Export CSV').click()
   const csv = await readFile(await (await pending).path(), 'utf8')
   const [header, ...rows] = csv.trim().split('\r\n')
-  expect(rows).toHaveLength(1)
+  expect(rows).toHaveLength(3)
   const row = rows[0].split(',')
   const col = (name: string) => row[header.split(',').indexOf(name)]
   expect(col('rail_status')).toBe('match')

@@ -8,10 +8,12 @@ import {
   predictions,
   sameSeries,
   summarizeTrials,
+  summarizeVideoRails,
   withinUncertainty,
 } from '@/features/validation/analysis'
 import type { Observations, Trial } from '@/features/validation/types'
 import { fittedTrial } from '../../fixtures/fitted-speed'
+import { railTrial } from '../../fixtures/rail-trial'
 
 const trial = (id: string, changes: Partial<Trial> = {}): Trial => ({
   id,
@@ -238,4 +240,57 @@ it('leaves absent metrics undefined even for a successful pocket prediction', ()
   expect(summary.biasXCm).toBeUndefined()
   expect(summary.biasYCm).toBeUndefined()
   expect(summary.exitAngle).toEqual({ n: 0 })
+})
+
+it('summarizes repeated video rail interval angles separately from manual instantaneous contacts', () => {
+  const first = railTrial()
+  const second = railTrial()
+  second.id = 'rail-2'
+  second.video.clipId = 'e'.repeat(64)
+  second.video.rail = {
+    ...second.video.rail,
+    entry: { ...second.video.rail.entry, angle: second.video.rail.entry.angle + 2 },
+    exit: { ...second.video.rail.exit, angle: second.video.rail.exit.angle + 4 },
+  }
+  const wrongRail = railTrial()
+  wrongRail.id = 'rail-mismatch'
+  wrongRail.video.clipId = 'f'.repeat(64)
+  wrongRail.video.rail = { ...wrongRail.video.rail, rail: 'left' }
+
+  const differentSplit = railTrial()
+  differentSplit.id = 'rail-cal'
+  differentSplit.sample = 'calibration'
+
+  const manual = {
+    ...first,
+    id: 'manual-contact',
+    video: undefined,
+    contacts: [{ order: 1, key: 'cue:rail:right' as const, exitAngle: 40 }],
+  }
+
+  const shot = practice(first.setup)
+  const all = [first, first, second, wrongRail, differentSplit, manual]
+  const railSummary = summarizeVideoRails(all, first, shot)
+  expect(railSummary.total).toBe(3)
+  expect(railSummary.matched).toBe(2)
+  expect(railSummary.mismatched).toBe(1)
+  expect(railSummary.unavailable).toBe(0)
+  expect(railSummary.entry.n).toBe(2)
+  expect(railSummary.exit.n).toBe(2)
+
+  // Manual instantaneous contact summary stays completely isolated from video interval angles.
+  const contactSummary = summarizeTrials(all, manual, predictions(shot), 1)
+  expect(contactSummary.exitAngle.n).toBe(1)
+
+  // Missing shot (different model version) leaves all video rail trials unavailable with blank metrics.
+  const archived = summarizeVideoRails(all, first, undefined)
+  expect(archived).toEqual({
+    total: 3,
+    matched: 0,
+    mismatched: 0,
+    unavailable: 3,
+    entry: { n: 0 },
+    exit: { n: 0 },
+  })
+  expect(summarizeVideoRails(all, manual, shot).total).toBe(0)
 })

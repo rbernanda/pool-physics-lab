@@ -1,6 +1,7 @@
 import { incidence, rpm, throwDegrees } from '@/physics/kinematics'
 import { defaults, norm, sub, type Ball, type Point, type Result } from '@/physics/model'
 import { sameSetup, withinUncertainty } from '@/domain/measurement'
+import { compareRail } from '@/domain/rail-comparison'
 import type { ContactReading, Observations, Rest, Trial } from './types'
 
 export { sameSetup, withinUncertainty }
@@ -16,6 +17,14 @@ export type Comparison = {
 } & Pick<ContactReading, Field>
 
 export type Metric = { n: number; bias?: number; mae?: number }
+export type RailSeriesSummary = {
+  total: number
+  matched: number
+  mismatched: number
+  unavailable: number
+  entry: Metric
+  exit: Metric
+}
 export type Summary = {
   total: number
   matched: number
@@ -178,6 +187,51 @@ export function summarizeTrials(
     entryAngle: metric(values.entryAngle),
     spinZ: metric(values.spinZ),
     exitAngle: metric(values.exitAngle),
+  }
+}
+
+/** Summarize nominal (0-frame) video rail interval errors separately from instantaneous contacts. */
+export function summarizeVideoRails(
+  trials: Trial[],
+  reference: Trial,
+  shot?: Result,
+): RailSeriesSummary {
+  if (!reference.video?.rail) {
+    return {
+      total: 0,
+      matched: 0,
+      mismatched: 0,
+      unavailable: 0,
+      entry: { n: 0 },
+      exit: { n: 0 },
+    }
+  }
+  const targetOrder = reference.video.rail.previous.length
+  const seen = new Set<string>()
+  const entry: number[] = []
+  const exit: number[] = []
+  let matched = 0,
+    mismatched = 0
+  for (const trial of trials) {
+    const rail = trial.video?.rail
+    if (!rail || rail.previous.length !== targetOrder) continue
+    if (!sameSeries(trial, reference) || seen.has(trial.id)) continue
+    seen.add(trial.id)
+    if (!shot) continue
+    const compared = compareRail(rail, shot, trial.video!.fps)
+    if (compared.status === 'mismatch') mismatched++
+    if (compared.status !== 'match') continue
+    matched++
+    if (compared.deltaEntry !== undefined) entry.push(compared.deltaEntry)
+    if (compared.deltaExit !== undefined) exit.push(compared.deltaExit)
+  }
+  return {
+    total: seen.size,
+    matched,
+    mismatched,
+    unavailable: seen.size - matched - mismatched,
+    entry: metric(entry),
+    exit: metric(exit),
   }
 }
 

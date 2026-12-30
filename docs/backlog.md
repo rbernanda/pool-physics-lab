@@ -24,7 +24,7 @@ The [validation toolkit](guides/validation.md) is available. Real table measurem
 
 ## 3. Evaluate calibration on held-out shots
 
-- [ ] Summarize repeated trials by setup, conditions, speed source, model version and dataset. Report finish errors in cm and angular errors in degrees with their own sample counts. Keep video angles measured over a time interval separate from instantaneous contact readings.
+- [x] Summarize repeated trials by setup, conditions, speed source, model version and dataset. Report finish errors in cm and angular errors in degrees with their own sample counts. Keep video angles measured over a time interval separate from instantaneous contact readings.
 - [ ] Compare the current model and a candidate on identical inputs. Fit only on calibration shots, then freeze the parameters and evaluation criteria before opening the holdout results.
 - [ ] Record the coefficients, assumptions, uncertainty, improvements and regressions across all six protocols. Repeat the deterministic physics and mirrored drill checks before adopting any change. Retain the current model if the evidence is inconclusive.
 
