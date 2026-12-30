@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { useLocale } from '@/shared/i18n'
 import { format } from '@/shared/format'
 import { modelVersion } from '@/physics/model'
@@ -119,7 +119,6 @@ export function ShotRow({
             }
           >
             {t('load')}
-            <ChevronRight aria-hidden="true" />
           </button>
           <button
             type="button"

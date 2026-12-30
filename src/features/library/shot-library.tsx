@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookMarked, ChevronRight, X } from 'lucide-react'
+import { BookMarked, X } from 'lucide-react'
 import { pause, useLab } from '@/state/lab-store'
 import { LibraryContents } from './library-contents'
 
@@ -24,7 +24,6 @@ export function ShotLibrary() {
       >
         <BookMarked aria-hidden="true" />
         <span>{t('title')}</span>
-        <ChevronRight aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}

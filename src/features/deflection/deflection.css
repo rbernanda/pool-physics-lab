@@ -1,6 +1,6 @@
 .curve-lab {
-  --pad: clamp(14px, 1.6vw, 20px);
-  width: min(930px, 96vw);
+  --pad: clamp(14px, 1.8vw, 22px);
+  width: min(940px, 96vw);
   max-width: 96vw;
   max-height: 94dvh;
   overscroll-behavior: contain;
@@ -10,9 +10,9 @@
 }
 .curve-lab p {
   margin: 0;
-  color: #b9c0c9;
+  color: var(--text-body);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 .curve-lab small {
   color: var(--muted);
@@ -21,13 +21,13 @@
 .curve-head {
   position: sticky;
   top: 0;
-  z-index: 1;
-  background: #171a1e;
+  z-index: 2;
+  background: var(--surface-header);
   border-bottom: 1px solid var(--line);
-  padding: 10px var(--pad);
+  padding: 12px var(--pad);
 }
 .curve-head .spread {
-  gap: 5px;
+  gap: 6px;
 }
 .curve-head .spread > div {
   margin-right: auto;
@@ -35,11 +35,11 @@
 .curve-head button {
   width: 44px;
   flex-shrink: 0;
-  color: #dfe6ed;
+  color: var(--text);
 }
 .curve-head h2 {
-  font: bold 24px var(--display);
-  letter-spacing: -0.9px;
+  font: 700 23px / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
   margin: 0 0 2px;
 }
 .curve-result,
@@ -52,40 +52,42 @@
   display: grid;
   align-items: center;
   min-height: 66px;
-  background: #101316;
-  margin-top: 9px;
-  border-radius: 12px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  margin-top: 10px;
+  border-radius: var(--radius-md);
 }
 .curve-result div {
-  padding: 0 18px;
+  padding: 6px 16px;
 }
 .curve-result div + div {
   border-left: 1px solid var(--line);
 }
 .curve-lab dt {
-  color: #c6cdd6;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
 .curve-lab dd {
   margin: 2px 0 0;
-  font: bold 22px var(--display);
-  letter-spacing: -0.7px;
+  font: 800 21px var(--font-num);
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 .curve-result div:first-child dd {
-  color: #ffd162;
+  color: var(--viz-object);
 }
 .curve-result div:last-child dd {
-  color: var(--green);
+  color: var(--viz-guess);
 }
 .curve-head .curve-compare {
-  margin-top: 9px;
+  margin-top: 8px;
 }
 .curve-compare b {
-  color: #64eaff;
+  color: var(--viz-ice);
 }
 .curve-lab [role='status'] {
-  color: #ffbf9b;
+  color: var(--status-alert);
   padding: 0 12px;
   font-weight: 700;
   text-align: center;
@@ -98,9 +100,9 @@
   align-items: start;
 }
 .curve-view {
-  background: #111619;
-  border-radius: 16px;
-  border: 1px solid var(--line);
+  background: var(--surface-inset);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
   padding: 14px;
 }
 .curve-key,
@@ -115,9 +117,14 @@
 .curve-key {
   font-size: 12px;
   flex-wrap: wrap;
-  gap: 5px 13px;
+  gap: 6px 13px;
   justify-content: center;
   font-weight: 600;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--felt-key-bg);
+  border: 1px solid var(--felt-key-border);
+  color: var(--felt-key-text);
 }
 .curve-key span {
   gap: 5px;
@@ -131,14 +138,14 @@
   border-top: 2px dashed #ffd162;
 }
 .curve-key span:nth-child(3):before {
-  border-top: 3px solid var(--green);
+  border-top: 3px solid #bdf266;
 }
 .curve-key span:nth-child(4):before {
-  border-top: 3px dashed #64eaff;
+  border-top: 3px dashed #68e6f8;
 }
 .curve-plot {
   display: block;
-  margin: 6px auto 0;
+  margin: 8px auto 0;
   width: 100%;
   height: auto;
   max-height: 38dvh;
@@ -147,49 +154,54 @@
   cursor: ns-resize;
 }
 .curve-ticks {
-  font: bold 14px var(--display);
+  font: 700 13px var(--font-num);
+  fill: var(--muted);
 }
 .curve-scale {
   color: var(--muted);
   font-size: 12px;
-  gap: 3px;
+  gap: 5px;
+  margin-top: 6px;
 }
 .curve-scale span {
   margin-right: auto;
+  font-weight: 600;
 }
 .curve-scale button {
   padding: 0 11px;
   border: 1px solid var(--border-control);
   background: var(--surface-control);
+  color: var(--text);
 }
 .curve-scale button[aria-pressed='true'] {
-  color: var(--green);
-  border-color: var(--green);
-  background: #bdf75d12;
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  font-weight: 700;
 }
 .curve-info {
-  margin-top: 9px;
+  margin-top: 10px;
   grid-template-columns: 1fr 1.45fr 1fr;
   text-align: center;
   gap: 6px;
-  padding-top: 11px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 .curve-info dd {
   font-size: 16px;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.01em;
 }
 .curve-info div:nth-child(2) dt:before {
   content: '◆ ';
-  color: var(--green);
+  color: var(--viz-guess);
 }
 .curve-lab .curve-coach {
-  min-height: 87px;
-  background: #64eaff0b;
-  border-left: 3px solid #64eaff;
-  border-radius: 2px 10px 10px 2px;
+  min-height: 82px;
+  background: var(--info-surface);
+  border: 1px solid var(--info-border);
+  border-radius: var(--radius-md);
   padding: 12px 14px;
-  color: #d5e5e9;
+  color: var(--info-text);
   font-size: 14px;
 }
 .curve-slider {
@@ -201,37 +213,47 @@
   font-weight: 700;
   min-height: 22px;
   flex-wrap: wrap;
-  gap: 1px 6px;
+  gap: 2px 6px;
+  color: var(--text);
 }
 .curve-slider b {
-  color: var(--green);
-  font: bold 15px var(--display);
+  color: var(--accent);
+  font: 700 14px var(--font-num);
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 2px 8px;
 }
 .curve-buttons button,
 .curve-pin {
   background: var(--surface-control);
   border: 1px solid var(--border-control);
+  color: var(--text);
   font-size: 13px;
-  padding: 0 8px;
+  padding: 0 10px;
   flex: 1;
 }
+.curve-buttons button:hover:not(:disabled) {
+  background: var(--surface-control-hover);
+}
 .curve-lab button:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 .curve-pin {
   width: 100%;
   margin: 14px 0 8px;
-  color: var(--viz-ice);
+  color: var(--info-text);
   border-color: var(--info-border);
   background: var(--info-surface);
 }
 .curve-settings details {
   border-top: 1px solid var(--line);
-  margin-top: 8px;
+  margin-top: 10px;
+  padding-top: 4px;
 }
 .curve-settings summary:after {
   content: '+';
-  font-size: 20px;
+  font-size: 19px;
   color: var(--muted);
 }
 .curve-settings details[open] summary:after {
@@ -260,11 +282,10 @@
     padding: 9px var(--pad);
   }
   .curve-head .spread {
-    gap: 0;
+    gap: 2px;
   }
   .curve-head h2 {
     font-size: 19px;
-    letter-spacing: -0.75px;
   }
   .curve-head small {
     font-size: 11px;
@@ -277,14 +298,13 @@
     grid-template-columns: 1fr 0.9fr 1.15fr;
   }
   .curve-result div {
-    padding: 0 8px;
+    padding: 5px 8px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
   .curve-result dd {
     font-size: clamp(14px, 4.2vw, 19px);
-    letter-spacing: -0.45px;
   }
   .curve-lab dt {
     font-size: 11px;
@@ -330,7 +350,7 @@
     font-size: 10px;
   }
   .curve-result div {
-    padding: 0 5px;
+    padding: 4px 5px;
   }
   .curve-scale button {
     padding: 0 6px;

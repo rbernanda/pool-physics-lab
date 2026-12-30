@@ -8,14 +8,14 @@
   gap: 4px;
 }
 .rail-picks .clip-alt {
-  color: #7feefa;
+  color: var(--viz-ice);
   padding: 0 4px;
 }
 .rail-picks div:nth-child(n + 3) .clip-alt {
-  color: #ffd375;
+  color: var(--viz-object);
 }
 .rail-contacts summary {
-  color: #c1d7df;
+  color: var(--info-text);
 }
 .rail-contacts summary:after {
   content: '+';
@@ -38,12 +38,14 @@
   font-size: 13px;
   background: var(--surface-control);
   border: 1px solid var(--border-control);
+  color: var(--text);
 }
 .rail-shortcuts button[data-marked='true'] {
-  color: var(--green);
-  border-color: var(--green);
+  color: var(--viz-guess);
+  border-color: var(--viz-guess-border);
 }
 .rail-shortcuts button[aria-current='true'] {
-  color: #091519;
-  background: #86f1ff;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: transparent;
 }
