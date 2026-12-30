@@ -20,6 +20,13 @@ bun run build
 bunx vite preview
 ```
 
+To deploy the static bundle to Cloudflare Workers Static Assets (configured in [wrangler.jsonc](wrangler.jsonc) with edge headers in [public/_headers](public/_headers)):
+
+```sh
+bunx wrangler login
+bun run deploy
+```
+
 ## Language and theme
 
 Use the globe button in the header to switch between Bahasa Indonesia (`id`, default) and English (`en`), and the sun/moon button to toggle between dark (default) and light themes. Both choices are saved locally (`pool-physics-lab:language`, `pool-physics-lab:theme`) and update table labels, coaching, inspector readouts, and surfaces in place without resetting the active shot, comparison, or progress.

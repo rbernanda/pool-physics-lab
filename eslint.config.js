@@ -2,7 +2,7 @@ import js from '@eslint/js'
 import ts from 'typescript-eslint'
 import hooks from 'eslint-plugin-react-hooks'
 export default ts.config(
-  { ignores: ['dist', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', '.wrangler', 'playwright-report', 'test-results'] },
   js.configs.recommended,
   ts.configs.recommended,
   {
