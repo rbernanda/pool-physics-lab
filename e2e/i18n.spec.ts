@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openSidespinPrediction, openStudio } from './nav-helpers'
 
 test('switch languages in a round and retain the choice and score after reload', async ({
   page,
@@ -8,6 +9,7 @@ test('switch languages in a round and retain the choice and score after reload',
   const lang = (value: 'id' | 'en') => page.locator('.language select').selectOption(value)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
+  await openSidespinPrediction(page, 2)
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
   await button('Tambah tebakan').click()
   await expect(page.locator('.reading')).toContainText('2,1')
@@ -33,14 +35,18 @@ test('switch languages in a round and retain the choice and score after reload',
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await button('Progress').click()
   await expect(
-    page.getByRole('row').filter({ hasText: 'All' }).getByRole('cell').nth(1),
+    page
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: 'All', exact: true }) })
+      .getByRole('cell')
+      .nth(1),
   ).toHaveText('1')
   await button('Close').click()
   await button('How to play').click()
   await expect(page.getByText('Spin at contact', { exact: true })).toBeVisible()
   await button('Close').click()
   if (isMobile) await page.setViewportSize({ width: 320, height: 680 })
-  await button('Free practice').click()
+  await openStudio(page)
   await page.getByLabel('Power').press('ArrowRight')
   await expect(page.getByText('2.9 m/s')).toBeVisible()
   await lang('id')

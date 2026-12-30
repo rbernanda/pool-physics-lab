@@ -12,7 +12,7 @@ import './playback.css'
 export function Timeline() {
   const { t } = useTranslation(['playback', 'debug'])
   const locale = useLocale()
-  const { phase, speed, shot, hasSetup, inspect, revealed } = useLab(
+  const { phase, speed, shot, hasSetup, inspect, revealed, debugEnabled } = useLab(
     useShallow((s) => ({
       phase: s.phase,
       speed: s.speed,
@@ -20,6 +20,7 @@ export function Timeline() {
       hasSetup: !!s.setup,
       inspect: s.inspect,
       revealed: s.revealed,
+      debugEnabled: s.debugEnabled,
     })),
   )
   const slider = useRef<HTMLInputElement>(null)
@@ -99,7 +100,7 @@ export function Timeline() {
           <Inspector event={shot.events[inspect]} guided={!hasSetup} />
         </details>
       )}
-      {revealed && (
+      {revealed && debugEnabled && (
         <button type="button" id="open-debug" onClick={openDebug}>
           <Activity aria-hidden="true" />
           {t('debug:title')}

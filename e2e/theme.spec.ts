@@ -1,4 +1,10 @@
 import { expect, test } from '@playwright/test'
+import {
+  enablePhysicsDebug,
+  openPhysicsLab,
+  openSidespinPrediction,
+  openStudio,
+} from './nav-helpers'
 
 test('switch between dark and light themes, persist across reload, and keep all views legible without overflow', async ({
   page,
@@ -51,14 +57,8 @@ test('switch between dark and light themes, persist across reload, and keep all 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
-  // Switch to Free practice in light mode, shoot, inspect, open Debug and Deflection modal.
-  await page.getByRole('button', { name: 'Free practice', exact: true }).click()
-  await page.getByRole('button', { name: 'Ghost Ball', exact: true }).click()
-  await page.screenshot({
-    path: 'test-results/light-free-' + info.project.name + '.png',
-    fullPage: true,
-  })
-
+  // Switch to Studio in light mode, test Ghost Ball and shoot, then test Physics Lab and Debug.
+  await enablePhysicsDebug(page)
   await page.getByRole('button', { name: 'Squirt & Swerve', exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.screenshot({
@@ -66,6 +66,13 @@ test('switch between dark and light themes, persist across reload, and keep all 
   })
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await openStudio(page)
+  await page.getByRole('button', { name: 'Ghost Ball', exact: true }).click()
+  await page.screenshot({
+    path: 'test-results/light-free-' + info.project.name + '.png',
+    fullPage: true,
+  })
 
   await page.getByRole('button', { name: 'Shoot', exact: true }).click()
   await page.getByText('Contact details').click()
@@ -82,12 +89,18 @@ test('switch between dark and light themes, persist across reload, and keep all 
     await page.setViewportSize({ width: 320, height: 680 })
   } else {
     await page.setViewportSize({ width: 820, height: 960 })
-    await page.getByRole('button', { name: 'Prediction', exact: true }).click()
+    await openSidespinPrediction(page, 2)
     await page.screenshot({
       path: 'test-results/light-tablet-820.png',
       fullPage: true,
     })
   }
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    .toBe(true)
+
+  // Verify Physics Lab fits cleanly too.
+  await openPhysicsLab(page)
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     .toBe(true)

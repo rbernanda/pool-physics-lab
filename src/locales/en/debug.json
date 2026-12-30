@@ -1,5 +1,6 @@
 {
   "title": "Physics debug",
+  "ballLabel": "Ball {{id}}",
   "back": "Back to results",
   "download": "Download CSV",
   "earlier": "Previous frame",

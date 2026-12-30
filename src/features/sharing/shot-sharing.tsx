@@ -28,7 +28,11 @@ export function ShareShot() {
   const [link, setLink] = useState('')
   const [status, setStatus] = useState<'copied' | 'manual'>()
   const free = useLab((s) => !!s.setup)
+  const shareable = useLab(
+    (s) => s.workspace === 'studio' || (s.workspace === 'curriculum' && !s.curriculumSession),
+  )
   const local = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].includes(location.hostname)
+  if (!shareable) return null
   function open() {
     const { setup, drill, zone, layout } = useLab.getState()
     setStatus(undefined)

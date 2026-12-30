@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { checkSize, frame, jump, lab, mark, overlay, press } from './video-helpers'
+import { openPhysicsLab } from './nav-helpers'
 
 const panel = (page: Page) => lab(page).locator('details.clip-rail')
 const comparison = (page: Page) => lab(page).locator('.rail-comparison')
@@ -16,7 +17,7 @@ const centers = [
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await openPhysicsLab(page)
   await page.getByRole('button', { name: 'Analisis video', exact: true }).click()
 })
 

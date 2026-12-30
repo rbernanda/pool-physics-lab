@@ -1,5 +1,6 @@
 {
   "title": "Debug fisika",
+  "ballLabel": "Bola {{id}}",
   "back": "Kembali ke hasil",
   "download": "Unduh CSV",
   "earlier": "Frame sebelumnya",

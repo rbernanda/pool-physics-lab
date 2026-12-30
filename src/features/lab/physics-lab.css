@@ -1,0 +1,120 @@
+main.physics-lab-page {
+  display: flex;
+  flex-direction: column;
+  width: min(94%, 860px);
+  margin: clamp(24px, 4vh, 44px) auto 36px;
+  gap: 24px;
+}
+.physics-lab-head {
+  border: 0;
+  background: none;
+  position: static;
+  z-index: auto;
+}
+.physics-lab-head h1 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.physics-lab-head p {
+  margin: 8px 0 0;
+  max-width: 64ch;
+  font-size: 14px;
+}
+.physics-lab-tools {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.lab-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
+  align-items: center;
+  gap: 16px 28px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lab-item-copy h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.lab-item-copy p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.lab-item-action {
+  display: flex;
+  justify-content: flex-end;
+}
+.physics-lab-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  border: 1px solid var(--line-strong);
+}
+.lab-setting-copy h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+}
+.lab-setting-copy h2 svg {
+  color: var(--brass);
+}
+.lab-setting-copy p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.lab-switch {
+  flex-shrink: 0;
+  min-width: 96px;
+  padding: 6px 12px 6px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-control);
+  background: var(--surface-control);
+  color: var(--text);
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 13px;
+}
+.lab-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background-color 140ms ease;
+}
+.lab-switch.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.lab-switch.on .lab-switch-thumb {
+  background: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .lab-item {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .lab-item-action {
+    justify-content: stretch;
+  }
+  .physics-lab-setting {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .lab-switch {
+    width: 100%;
+    justify-content: center;
+  }
+}

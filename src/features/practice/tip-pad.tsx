@@ -10,11 +10,21 @@ import { edit } from '@/state/lab-store'
 
 const rotations = [-45, 0, 45, -90, 0, 90, -135, 180, 135]
 
-export function TipPad({ tip }: { tip: Point }) {
+export function TipPad({
+  tip,
+  onChange,
+}: {
+  tip: Point
+  onChange?: (tip: Point, start: boolean) => void
+}) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
   const tips = t('tips', { returnObjects: true })
   const start = useRef(false)
+  const update = (value: Point, isStart = true) => {
+    if (onChange) onChange(value, isStart)
+    else edit({ tip: value }, isStart)
+  }
 
   function point(e: React.PointerEvent<HTMLDivElement>) {
     if (e.type === 'pointerdown') {
@@ -26,7 +36,7 @@ export function TipPad({ tip }: { tip: Point }) {
     const value = tipPoint(
       vec((2 * (e.clientX - b.left)) / b.width - 1, 1 - (2 * (e.clientY - b.top)) / b.height),
     )
-    edit({ tip: value }, start.current)
+    update(value, start.current)
     start.current = false
   }
 
@@ -43,7 +53,7 @@ export function TipPad({ tip }: { tip: Point }) {
           onKeyDown={(e) => {
             if (arrowSteps[e.key]) {
               e.preventDefault()
-              edit({ tip: tipPoint(add(tip, arrowSteps[e.key], 0.025)) })
+              update(tipPoint(add(tip, arrowSteps[e.key], 0.025)))
             }
           }}
         >
@@ -61,7 +71,7 @@ export function TipPad({ tip }: { tip: Point }) {
             aria-label={name}
             title={name}
             onClick={() =>
-              edit({ tip: tipPoint(vec(((i % 3) - 1) * 0.36, (1 - Math.floor(i / 3)) * 0.36)) })
+              update(tipPoint(vec(((i % 3) - 1) * 0.36, (1 - Math.floor(i / 3)) * 0.36)))
             }
           >
             {i === 4 ? (

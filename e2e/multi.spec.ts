@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openSidespinPrediction } from './nav-helpers'
 
 test('third rail supports both long rails, comparison, replay and independent progress', async ({
   page,
@@ -25,7 +26,7 @@ test('third rail supports both long rails, comparison, replay and independent pr
     await expect(slider).toHaveValue(String(guess))
   }
   await page.goto('/')
-  await button('Rail ke-3').click()
+  await openSidespinPrediction(page, 3)
   await expect(slider).toHaveAttribute('max', '8')
   await expect(page.locator('h1')).toContainText(/rail kanan.*rail depan.*rail kiri/)
   await choose('left', 5.5)

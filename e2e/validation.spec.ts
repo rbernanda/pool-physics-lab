@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { openPhysicsLab, openStudio } from './nav-helpers'
 
 const button = (page: Page) => (name: string) => page.getByRole('button', { name, exact: true })
 const select = (page: Page) => (name: string) =>
@@ -12,7 +13,7 @@ const journalKey = 'pool-physics-lab:trials:v1'
 
 async function open(page: Page) {
   await page.goto('/')
-  await button(page)('Latihan bebas').click()
+  await openPhysicsLab(page)
   await button(page)('Validasi meja').click()
   await expect(select(page)('Protokol')).toHaveValue('custom')
 }
@@ -78,9 +79,10 @@ test('record independent trials, switch language, repeat, export and delete with
   await expect(dialog).toContainText('Different contact or outcome')
   await expect(dialog).toContainText('Series summary · 1')
   await press('Close validation').click()
+  await openStudio(page)
   await expect(page.getByLabel('Choose drill')).toHaveValue('cut')
   await page.reload()
-  await press('Free practice').click()
+  await openPhysicsLab(page)
   await press('Table validation').click()
   await press('Results (3)').click()
   await expect(dialog).toContainText('Different contact or outcome')
@@ -205,7 +207,7 @@ test('distinguish throw from position checks and keep raw data on a model change
     localStorage.setItem(key, JSON.stringify(data))
   }, journalKey)
   await page.reload()
-  await button(page)('Latihan bebas').click()
+  await openPhysicsLab(page)
   await press('Validasi meja').click()
   await press('Hasil (1)').click()
   await expect(dialog).toContainText('Versi model berbeda')

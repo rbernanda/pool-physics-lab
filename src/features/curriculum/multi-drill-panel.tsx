@@ -1,0 +1,428 @@
+import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
+import {
+  Activity,
+  ArrowLeftRight,
+  ChevronRight,
+  Lightbulb,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+} from 'lucide-react'
+import { vec } from '@/physics/model'
+import { clock } from '@/domain/playback'
+import { speedBand } from '@/domain/multi-setup'
+import { drillById } from '@/domain/curriculum'
+import { drillStatus, recommendedNextDrill } from '@/domain/curriculum-progress'
+import { activeStep } from '@/state/curriculum-session'
+import {
+  advanceCurriculumStep,
+  changeSpeed,
+  editCurriculumShot,
+  openCurriculumDrill,
+  openDebug,
+  pause,
+  play,
+  restartCurriculumDrill,
+  retryCurriculumStep,
+  revealCurriculumHint,
+  scrub,
+  toggleCurriculumMirror,
+  useLab,
+} from '@/state/lab-store'
+import { format, railName } from '@/shared/format'
+import { useLocale } from '@/shared/i18n'
+import { TipPad } from '@/features/practice/tip-pad'
+
+function StrikeMark() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+    </svg>
+  )
+}
+
+function MultiTimeline() {
+  const { t } = useTranslation(['playback', 'debug'])
+  const locale = useLocale()
+  const { phase, speed, outcome, inspect, revealed, debugEnabled } = useLab(
+    useShallow((s) => ({
+      phase: s.phase,
+      speed: s.speed,
+      outcome: s.curriculumSession?.lastOutcome,
+      inspect: s.inspect,
+      revealed: s.revealed,
+      debugEnabled: s.debugEnabled,
+    })),
+  )
+  const slider = useRef<HTMLInputElement>(null)
+  const timer = useRef<HTMLOutputElement>(null)
+
+  useEffect(() => {
+    const sync = () => {
+      const time = format(clock.time, 2, locale) + ' s'
+      if (slider.current) {
+        slider.current.value = String(clock.time)
+        slider.current.setAttribute('aria-valuetext', time)
+      }
+      if (timer.current) timer.current.value = time
+    }
+    sync()
+    clock.listeners.add(sync)
+    return () => {
+      clock.listeners.delete(sync)
+    }
+  }, [locale])
+
+  if (!outcome) return null
+  const result = outcome.result
+
+  return (
+    <section className="timeline">
+      <div className="spread timer">
+        <output ref={timer} aria-live="off" />
+        <span>{format(clock.end, 2, locale)} s</span>
+      </div>
+      <div className="row">
+        <button
+          type="button"
+          aria-label={
+            phase === 'playing' ? t('pause') : phase === 'done' ? t('replay') : t('resume')
+          }
+          onClick={phase === 'playing' ? pause : play}
+        >
+          {phase === 'playing' ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+        </button>
+        <input
+          ref={slider}
+          aria-label={t('time')}
+          type="range"
+          min={0}
+          step="any"
+          max={clock.end}
+          onInput={(e) => scrub(+e.currentTarget.value)}
+        />
+        <button
+          type="button"
+          onClick={() => changeSpeed(speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1)}
+          aria-label={t('slow')}
+        >
+          {format(speed, speed === 1 ? 0 : 2, locale)}×
+        </button>
+      </div>
+      <div className="eventrow">
+        {result.events.map(
+          (e, i) =>
+            e.before.time <= clock.end && (
+              <button
+                type="button"
+                key={i}
+                className={inspect === i ? 'chosen' : ''}
+                onClick={() => scrub(e.after.time, i)}
+              >
+                {e.kind === 'ball'
+                  ? `${e.a === 'cue' ? t('cue') : e.a} × ${e.b}`
+                  : e.kind === 'rail'
+                    ? (e.id === 'cue' ? '' : `${e.id} · `) + railName(e.rail, locale)
+                    : `${e.id === 'cue' ? t('cue') : e.id} · ${t('pocket')}`}
+              </button>
+            ),
+        )}
+      </div>
+      {revealed && debugEnabled && (
+        <button type="button" id="open-debug" onClick={openDebug}>
+          <Activity aria-hidden="true" />
+          {t('debug:title')}
+        </button>
+      )}
+    </section>
+  )
+}
+
+export function MultiDrillPanel() {
+  const { t } = useTranslation(['curriculum', 'practice'])
+  const locale = useLocale()
+  const { session, phase, revealed, curriculumRecords, attempts } = useLab(
+    useShallow((s) => ({
+      session: s.curriculumSession,
+      phase: s.phase,
+      revealed: s.revealed,
+      curriculumRecords: s.curriculumRecords,
+      attempts: s.attempts,
+    })),
+  )
+
+  if (!session) return null
+  const step = activeStep(session)
+  const ready = phase === 'ready'
+  const totalSteps = session.drill.steps.length
+  const hasMoreSteps = session.stepIndex < totalSteps - 1
+  const drillDef = drillById(session.drillId)!
+  const status = drillStatus(drillDef, curriculumRecords, attempts)
+  const record = curriculumRecords[session.drillId]
+  const otherSideDone = session.mirrored ? record?.originalPassedClean : record?.mirrorPassedClean
+  const nextRecommended = recommendedNextDrill(curriculumRecords, attempts)
+
+  const angleDeg = (session.shotInput.angle * 180) / Math.PI
+  const speedReading = format(session.shotInput.speed, 1, locale) + ' m/s'
+  const bandLabel = t(`curriculum:realTable.speedBands.${speedBand(session.shotInput.speed)}`)
+  const verticalPresets = [
+    { key: 'draw', y: -0.38 },
+    { key: 'stop', y: -0.25 },
+    { key: 'center', y: 0 },
+    { key: 'follow', y: 0.25 },
+  ] as const
+
+  function failureExplanation() {
+    const ev = session?.lastEval
+    if (!ev || ev.passed) return ''
+    if (ev.failureCode === 'bad-shape' && ev.shape?.reasons.length) {
+      const firstReason = ev.shape.reasons[0]
+      return t(`curriculum:shapeReasons.${firstReason}`, {
+        cut: format(ev.shape.cutDeg, 1, locale),
+      })
+    }
+    if (ev.failureCode === 'outside-zone' && ev.zone) {
+      return t('curriculum:failures.outside-zone', {
+        cm: format(ev.zone.distanceMeters * 100, 1, locale),
+      })
+    }
+    return t(`curriculum:failures.${ev.failureCode ?? 'unfinished'}`)
+  }
+
+  return (
+    <div className="controls">
+      {ready ? (
+        <>
+          <button type="button" className="primary" onClick={play}>
+            <StrikeMark />
+            {t('curriculum:shoot')}
+          </button>
+
+          {session.hintRevealed ? (
+            <div className="drill-hint-box" role="note">
+              <Lightbulb aria-hidden="true" />
+              <p>{t(`curriculum:${step.hintKey}`)}</p>
+            </div>
+          ) : (
+            <button type="button" className="hint-trigger" onClick={revealCurriculumHint}>
+              <Lightbulb aria-hidden="true" />
+              {t('curriculum:showHint')}
+            </button>
+          )}
+
+          <section className="panel drill-controls-panel">
+            {step.aimMode !== 'locked' && (
+              <div className="aim-control">
+                <span className="spread">
+                  <span>{t('practice:aim')}</span>
+                  <b>{format(angleDeg, 1, locale)}°</b>
+                </span>
+                <div className="aim-row">
+                  <button
+                    type="button"
+                    aria-label={t('curriculum:nudgeLeft')}
+                    onClick={() =>
+                      editCurriculumShot({ angle: session.shotInput.angle - (0.1 * Math.PI) / 180 })
+                    }
+                  >
+                    <Minus aria-hidden="true" />
+                  </button>
+                  <input
+                    type="range"
+                    aria-label={t('practice:aim')}
+                    aria-valuetext={`${format(angleDeg, 1, locale)}°`}
+                    min={-180}
+                    max={180}
+                    step={0.1}
+                    value={angleDeg}
+                    onChange={(e) =>
+                      editCurriculumShot({ angle: (+e.target.value * Math.PI) / 180 })
+                    }
+                  />
+                  <button
+                    type="button"
+                    aria-label={t('curriculum:nudgeRight')}
+                    onClick={() =>
+                      editCurriculumShot({ angle: session.shotInput.angle + (0.1 * Math.PI) / 180 })
+                    }
+                  >
+                    <Plus aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <label>
+              <span className="spread">
+                <span>{t('practice:power')}</span>
+                <b>
+                  {speedReading} · {bandLabel}
+                </b>
+              </span>
+              <input
+                type="range"
+                aria-label={t('practice:power')}
+                aria-valuetext={speedReading}
+                min={0.5}
+                max={4.5}
+                step={0.1}
+                value={session.shotInput.speed}
+                onChange={(e) => editCurriculumShot({ speed: +e.target.value })}
+              />
+            </label>
+
+            {step.tipMode === 'vertical' && (
+              <div className="vertical-tip">
+                <label>
+                  <span className="spread">
+                    <span>{t('curriculum:verticalTip')}</span>
+                    <b>{format(session.shotInput.tip.y, 2, locale)} R</b>
+                  </span>
+                  <input
+                    type="range"
+                    aria-label={t('curriculum:verticalTip')}
+                    aria-valuetext={`${format(session.shotInput.tip.y, 2, locale)} R`}
+                    min={-0.5}
+                    max={0.5}
+                    step={0.05}
+                    value={session.shotInput.tip.y}
+                    onChange={(e) => editCurriculumShot({ tip: vec(0, +e.target.value) })}
+                  />
+                </label>
+                <div className="tip-preset-row">
+                  {verticalPresets.map((preset) => (
+                    <button
+                      type="button"
+                      key={preset.key}
+                      aria-pressed={Math.abs(session.shotInput.tip.y - preset.y) < 0.03}
+                      onClick={() => editCurriculumShot({ tip: vec(0, preset.y) })}
+                    >
+                      {t(`curriculum:tipPresets.${preset.key}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step.tipMode === 'full' && (
+              <div className="tip-section">
+                <b>{t('practice:tip')}</b>
+                <TipPad
+                  tip={session.shotInput.tip}
+                  onChange={(tip) => editCurriculumShot({ tip })}
+                />
+              </div>
+            )}
+          </section>
+        </>
+      ) : (
+        <>
+          {revealed && session.lastEval && (
+            <section
+              className={session.lastEval.passed ? 'results drill-pass' : 'results drill-fail'}
+              aria-live="polite"
+            >
+              <div className="spread">
+                <b>
+                  {session.lastEval.passed
+                    ? hasMoreSteps
+                      ? t('curriculum:stepPassed', { step: session.stepIndex + 1 })
+                      : session.runClean
+                        ? status === 'mastered'
+                          ? t('curriculum:drillMastered')
+                          : t('curriculum:drillPassedClean')
+                        : t('curriculum:drillPassedPracticed')
+                    : t('curriculum:shotMissed')}
+                </b>
+                {session.lastEval.zone && (
+                  <strong className={session.lastEval.zone.inside ? 'chosen' : ''}>
+                    {format(session.lastEval.zone.distanceMeters * 100, 1, locale)} cm
+                  </strong>
+                )}
+                {session.lastEval.shape && (
+                  <strong className={session.lastEval.shape.passed ? 'chosen' : ''}>
+                    {format(session.lastEval.shape.cutDeg, 1, locale)}°
+                  </strong>
+                )}
+              </div>
+
+              <p>
+                {session.lastEval.passed
+                  ? hasMoreSteps
+                    ? t('curriculum:readyForNextShot', { next: session.stepIndex + 2 })
+                    : session.runClean
+                      ? t('curriculum:cleanPassNote')
+                      : t('curriculum:assistedPassNote')
+                  : failureExplanation()}
+              </p>
+
+              <div className="row drill-result-actions">
+                {session.lastEval.passed && hasMoreSteps && (
+                  <button type="button" className="primary" onClick={advanceCurriculumStep}>
+                    {t('curriculum:nextShot', { next: session.stepIndex + 2 })}
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                )}
+
+                {!session.lastEval.passed && (
+                  <>
+                    <button type="button" className="primary" onClick={retryCurriculumStep}>
+                      <RotateCcw aria-hidden="true" />
+                      {t('curriculum:retryShot')}
+                    </button>
+                    {(session.stepIndex > 0 || session.retriedInRun || session.usedHintInRun) && (
+                      <button type="button" onClick={restartCurriculumDrill}>
+                        {t('curriculum:restartClean')}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {session.lastEval.passed && !hasMoreSteps && (
+                  <>
+                    {!session.runClean && (
+                      <button type="button" className="primary" onClick={restartCurriculumDrill}>
+                        <RotateCcw aria-hidden="true" />
+                        {t('curriculum:restartClean')}
+                      </button>
+                    )}
+                    {session.drill.mirrorable && !otherSideDone && (
+                      <button
+                        type="button"
+                        className={session.runClean ? 'primary' : ''}
+                        onClick={toggleCurriculumMirror}
+                      >
+                        <ArrowLeftRight aria-hidden="true" />
+                        {t('curriculum:tryMirrored')}
+                      </button>
+                    )}
+                    {nextRecommended !== session.drillId && (
+                      <button
+                        type="button"
+                        className={session.runClean && otherSideDone ? 'primary' : ''}
+                        onClick={() => openCurriculumDrill(nextRecommended, false)}
+                      >
+                        {t('curriculum:nextDrill')}
+                        <ChevronRight aria-hidden="true" />
+                      </button>
+                    )}
+                    <button type="button" onClick={restartCurriculumDrill}>
+                      <RotateCcw aria-hidden="true" />
+                      {t('curriculum:replayDrill')}
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+          <MultiTimeline />
+        </>
+      )}
+    </div>
+  )
+}

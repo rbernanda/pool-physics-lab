@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { modelVersion } from '@/physics/model'
+import { enablePhysicsDebug, openSidespinPrediction, openStudio } from './nav-helpers'
 
 const button = (page: Page) => (name: string) => page.getByRole('button', { name, exact: true })
 
@@ -26,7 +27,7 @@ test('share a mirrored third rail without sharing the guess, results or progress
   })
   await page.goto('/?private=sender')
   const send = button(page)
-  await send('Rail ke-3').click()
+  await openSidespinPrediction(page, 3)
   await send('Posisi lain').click()
   await send('Tambah tebakan').click()
   await expect(page.getByLabel('Tebakan diamond')).toHaveValue('4.1')
@@ -85,7 +86,8 @@ test('manual copy restores the same free-shot trace via hash navigation across l
   const press = button(page)
   const language = page.locator('.language select')
   await language.selectOption('en')
-  await press('Free practice').click()
+  await enablePhysicsDebug(page)
+  await openStudio(page)
   await page.getByLabel('Choose drill').selectOption('follow')
   await page.getByLabel('Cloth friction').press('ArrowRight')
   await page.getByRole('switch', { name: 'Target zone' }).click()
@@ -131,7 +133,7 @@ test('manual copy restores the same free-shot trace via hash navigation across l
 
 test('invalid, incompatible and outdated links leave the active setup intact', async ({ page }) => {
   await page.goto('/')
-  await button(page)('Latihan bebas').click()
+  await openStudio(page)
   const power = page.getByRole('slider', { name: 'Kekuatan' })
   await power.press('ArrowRight')
   const notice = page.getByRole('alert')

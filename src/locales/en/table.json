@@ -2,5 +2,6 @@
   "debugCanvas": "Full table trajectory. The dashed line marks the contact normal.",
   "longCanvas": "Tap or drag on the numbered long rail to predict the diamond.",
   "freeCanvas": "Drag either ball or tap the cloth to aim",
+  "curriculumCanvas": "Pool drill table, tap or drag the cloth to adjust aim",
   "canvas": "Pool table, tap the far rail to choose a diamond"
 }

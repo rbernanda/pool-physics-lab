@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { openSidespinPrediction, openStudio } from './nav-helpers'
+
 test('predict, reveal once, compare, mirror and reload', async ({ page, isMobile }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
+  await openSidespinPrediction(page, 2)
   const canvas = page.locator('.table canvas')
   await expect(canvas).toBeVisible()
   await expect(page.getByText(/Bola tiba/)).toHaveCount(0)
@@ -52,7 +55,7 @@ test('edit, save, compare and scrub free play without grading', async ({ page },
   page.on('pageerror', (e) => errors.push(e.message))
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await button('Latihan bebas').click()
+  await openStudio(page)
   await expect(page.locator('.full canvas')).toBeVisible()
   await page.screenshot({ path: 'test-results/free-' + info.project.name + '.png', fullPage: true })
   await page.getByRole('slider', { name: 'Kekuatan' }).press('ArrowRight')
@@ -96,11 +99,12 @@ test('edit, save, compare and scrub free play without grading', async ({ page },
 
 test('cancel playback, edit ball positions, keep a usable narrow viewport', async ({ page }) => {
   await page.goto('/')
+  await openSidespinPrediction(page, 2)
   await page.setViewportSize({ width: 320, height: 680 })
   await page.getByText('Pukul', { exact: true }).click()
   await page.getByText('Posisi lain').click()
   await expect(page.getByLabel('Tebakan diamond')).toHaveValue('2')
-  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await openStudio(page)
   const canvas = page.locator('.full canvas')
   await expect(canvas).toBeVisible()
   await canvas.scrollIntoViewIfNeeded()

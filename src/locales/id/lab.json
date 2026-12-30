@@ -1,0 +1,25 @@
+{
+  "title": "Lab Fisika",
+  "subtitle": "Alat kalibrasi meja nyata, analisis video frame demi frame, dan eksperimen defleksi stik yang terpisah dari latihan rutin.",
+  "toolsHeading": "Instrumen kalibrasi dan eksperimen",
+  "deflection": {
+    "title": "Squirt & Swerve",
+    "desc": "Uji efek defleksi awal dan lengkungan swerve saat elevasi stik berubah pada model terpisah deflection-1."
+  },
+  "validation": {
+    "title": "Validasi meja nyata",
+    "desc": "Catat hasil pukulan dari meja asli pada enam protokol pengukuran dengan pemisahan kalibrasi dan holdout."
+  },
+  "video": {
+    "title": "Analisis video",
+    "desc": "Kalibrasi homografi meja, tandai pusat bola per frame, ukur laju luncur, dan bandingkan sudut pantulan rail (±½ frame)."
+  },
+  "debugSetting": {
+    "heading": "Diagnostik lanjutan",
+    "title": "Tampilkan Debug fisika di tinjauan pukulan",
+    "desc": "Aktifkan tombol Debug fisika setelah pukulan selesai di Kurikulum dan Studio untuk melangkah per frame dan mengunduh CSV (planar-1 dan planar-2).",
+    "toggleLabel": "Aktifkan tombol Debug fisika di tinjauan pukulan",
+    "on": "Aktif",
+    "off": "Nonaktif"
+  }
+}

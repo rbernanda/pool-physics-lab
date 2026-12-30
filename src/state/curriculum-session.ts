@@ -1,0 +1,148 @@
+import { vec } from '@/physics/model'
+import { tipPoint, type Setup } from '@/domain/practice'
+import type { FreeInputs } from '@/domain/inputs'
+import {
+  drillById,
+  initialShotForStep,
+  isMultiDrill,
+  mirrorDrill,
+  type DrillStep,
+  type MultiDrillDef,
+  type MultiDrillId,
+  type StepEvaluation,
+} from '@/domain/curriculum'
+import {
+  legalMultiSetup,
+  setupModel,
+  type MultiShotInput,
+  type TableSetup,
+} from '@/domain/multi-setup'
+import type { MultiShotOutcome } from '@/domain/multi-shot'
+
+export type CurriculumStepRecord = {
+  setup: TableSetup
+  shotInput: MultiShotInput
+  outcome: MultiShotOutcome
+  evaluation: StepEvaluation
+}
+
+export type CurriculumSession = {
+  drillId: MultiDrillId
+  mirrored: boolean
+  drill: MultiDrillDef
+  stepIndex: number
+  currentSetup: TableSetup
+  shotInput: MultiShotInput
+  hintRevealed: boolean
+  usedHintInRun: boolean
+  retriedInRun: boolean
+  lastOutcome?: MultiShotOutcome
+  lastEval?: StepEvaluation
+  runFinished: boolean
+  runPassed: boolean
+  runClean: boolean
+  stepHistory: CurriculumStepRecord[]
+}
+
+export function activeStep(session: CurriculumSession): DrillStep {
+  return session.drill.steps[session.stepIndex]
+}
+
+export function createCurriculumSession(
+  drillId: string,
+  mirrored = false,
+): CurriculumSession | undefined {
+  const base = drillById(drillId)
+  if (!base || !isMultiDrill(base)) return undefined
+  const useMirror = mirrored && base.mirrorable
+  const drill = useMirror ? mirrorDrill(base) : base
+  const firstStep = drill.steps[0]
+  return {
+    drillId: base.id,
+    mirrored: useMirror,
+    drill,
+    stepIndex: 0,
+    currentSetup: drill.setup,
+    shotInput: initialShotForStep(firstStep, drill.setup),
+    hintRevealed: !!firstStep.showGuideInitially,
+    usedHintInRun: false,
+    retriedInRun: false,
+    runFinished: false,
+    runPassed: false,
+    runClean: false,
+    stepHistory: [],
+  }
+}
+
+export function applyShotPatch(
+  session: CurriculumSession,
+  patch: Partial<MultiShotInput>,
+): MultiShotInput | undefined {
+  const step = activeStep(session)
+  const angle =
+    patch.angle !== undefined && step.aimMode !== 'locked' ? patch.angle : session.shotInput.angle
+  const speed =
+    patch.speed !== undefined ? Math.max(0.2, Math.min(5, patch.speed)) : session.shotInput.speed
+  let tip = session.shotInput.tip
+  if (patch.tip !== undefined && step.tipMode !== 'locked') {
+    const raw = step.tipMode === 'vertical' ? vec(0, patch.tip.y) : patch.tip
+    tip = tipPoint(raw)
+  }
+  const next: MultiShotInput = { angle, speed, tip }
+  return legalMultiSetup(session.currentSetup, next) ? next : undefined
+}
+
+export function advanceSessionStep(session: CurriculumSession): CurriculumSession | undefined {
+  const nextIndex = session.stepIndex + 1
+  if (
+    !session.lastOutcome ||
+    !session.lastEval?.passed ||
+    nextIndex >= session.drill.steps.length
+  ) {
+    return undefined
+  }
+  const nextSetup = session.lastOutcome.nextSetup
+  const nextStep = session.drill.steps[nextIndex]
+  const shotInput = initialShotForStep(nextStep, nextSetup)
+  if (!legalMultiSetup(nextSetup, shotInput)) return undefined
+  return {
+    ...session,
+    stepIndex: nextIndex,
+    currentSetup: nextSetup,
+    shotInput,
+    hintRevealed: !!nextStep.showGuideInitially,
+    lastOutcome: undefined,
+    lastEval: undefined,
+    stepHistory: [
+      ...session.stepHistory,
+      {
+        setup: session.currentSetup,
+        shotInput: session.shotInput,
+        outcome: session.lastOutcome,
+        evaluation: session.lastEval,
+      },
+    ],
+  }
+}
+
+/** Map a 2-ball curriculum drill into a planar-1 Practice Studio setup. */
+export function studioInputsFromSession(session: CurriculumSession): FreeInputs | undefined {
+  if (!session.drill.studioHandoff) return undefined
+  const cue = session.currentSetup.balls.find((b) => b.role === 'cue')
+  const target = session.currentSetup.balls.find((b) => b.role === 'target')
+  if (!cue || !target || session.currentSetup.balls.length !== 2) return undefined
+  const m = setupModel(session.currentSetup)
+  const setup: Setup = {
+    cue: { ...cue.p },
+    object: { ...target.p },
+    angle: session.shotInput.angle,
+    speed: session.shotInput.speed,
+    tip: { ...session.shotInput.tip },
+    slide: m.slide,
+  }
+  const step = activeStep(session)
+  const zone = step.zone
+    ? { center: { ...step.zone.center }, radius: Math.max(0.08, Math.min(0.24, step.zone.radius)) }
+    : undefined
+  return { drill: 'cut', setup, zone }
+}

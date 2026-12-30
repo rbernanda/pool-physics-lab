@@ -2,16 +2,16 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Globe,
-  Target,
+  BookOpen,
   SlidersHorizontal,
+  FlaskConical,
   ChartNoAxesColumn,
   CircleHelp,
   Sun,
   Moon,
   X,
 } from 'lucide-react'
-import { initial } from '@/domain/scenarios'
-import { useLab, changeLayout, closeDebug, selectDrill } from '@/state/lab-store'
+import { useLab, setWorkspace, type Workspace } from '@/state/lab-store'
 import { useLocale, setLocale } from '@/shared/i18n'
 import { useTheme, toggleTheme } from '@/shared/theme'
 import { ShareShot } from '@/features/sharing/shot-sharing'
@@ -53,7 +53,7 @@ export function Header() {
   const { t } = useTranslation('app')
   const locale = useLocale()
   const theme = useTheme()
-  const drill = useLab((s) => s.drill)
+  const workspace = useLab((s) => s.workspace)
   const dialog = useRef<HTMLDialogElement>(null)
   const [modal, setModal] = useState<'progress' | 'help'>()
   const [session, setSession] = useState(0)
@@ -64,6 +64,12 @@ export function Header() {
     dialog.current?.showModal()
   }
 
+  const navItems: { id: Workspace; icon: React.ReactNode; label: string }[] = [
+    { id: 'curriculum', icon: <BookOpen aria-hidden="true" />, label: t('navCurriculum') },
+    { id: 'studio', icon: <SlidersHorizontal aria-hidden="true" />, label: t('navStudio') },
+    { id: 'lab', icon: <FlaskConical aria-hidden="true" />, label: t('navLab') },
+  ]
+
   return (
     <header>
       <a href="#workspace" className="skip-link">
@@ -73,30 +79,18 @@ export function Header() {
         <Logo />
         <div className="nav-cluster">
           <nav aria-label={t('nav')}>
-            <button
-              type="button"
-              className={!drill ? 'active' : ''}
-              aria-current={!drill ? 'page' : undefined}
-              onClick={() => {
-                if (drill) changeLayout(initial)
-                else closeDebug()
-              }}
-            >
-              <Target aria-hidden="true" />
-              {t('predict')}
-            </button>
-            <button
-              type="button"
-              className={drill ? 'active' : ''}
-              aria-current={drill ? 'page' : undefined}
-              onClick={() => {
-                if (!drill) selectDrill('cut')
-                else closeDebug()
-              }}
-            >
-              <SlidersHorizontal aria-hidden="true" />
-              {t('practice')}
-            </button>
+            {navItems.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className={workspace === item.id ? 'active' : ''}
+                aria-current={workspace === item.id ? 'page' : undefined}
+                onClick={() => setWorkspace(item.id)}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
           </nav>
           <div className="session-actions">
             <ShareShot />

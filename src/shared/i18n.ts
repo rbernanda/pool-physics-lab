@@ -15,6 +15,8 @@ import idSharing from '@/locales/id/sharing.json'
 import idDeflection from '@/locales/id/deflection.json'
 import idValidation from '@/locales/id/validation.json'
 import idVideo from '@/locales/id/video.json'
+import idCurriculum from '@/locales/id/curriculum.json'
+import idLab from '@/locales/id/lab.json'
 import enCommon from '@/locales/en/common.json'
 import enApp from '@/locales/en/app.json'
 import enTable from '@/locales/en/table.json'
@@ -29,6 +31,8 @@ import enSharing from '@/locales/en/sharing.json'
 import enDeflection from '@/locales/en/deflection.json'
 import enValidation from '@/locales/en/validation.json'
 import enVideo from '@/locales/en/video.json'
+import enCurriculum from '@/locales/en/curriculum.json'
+import enLab from '@/locales/en/lab.json'
 
 export type Locale = 'id' | 'en'
 const storageKey = 'pool-physics-lab:language'
@@ -50,6 +54,8 @@ export const resources = {
     deflection: idDeflection,
     validation: idValidation,
     video: idVideo,
+    curriculum: idCurriculum,
+    lab: idLab,
   },
   en: {
     common: enCommon,
@@ -66,6 +72,8 @@ export const resources = {
     deflection: enDeflection,
     validation: enValidation,
     video: enVideo,
+    curriculum: enCurriculum,
+    lab: enLab,
   },
 } as const
 

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 import { lab, press, overlay, frame, mark, jump, checkSize } from './video-helpers'
+import { openPhysicsLab, openStudio } from './nav-helpers'
 async function download(page: Page, name: string) {
   const pending = page.waitForEvent('download')
   await press(page)(name).click()
@@ -14,7 +15,7 @@ async function download(page: Page, name: string) {
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Latihan bebas', exact: true }).click()
+  await openPhysicsLab(page)
   await page.getByRole('button', { name: 'Analisis video', exact: true }).click()
 })
 
@@ -79,6 +80,7 @@ test('freeze and sketch, mark real decoded sample frames, compare and export wit
   expect(col('drawing_distance_cm').every(Boolean)).toBeTruthy()
   expect(col('model_distance_cm').every((v) => !!v && Number(v) < 1)).toBe(true)
   await button('Close analysis').click()
+  await openStudio(page)
   await expect(page.getByLabel('Choose drill')).toHaveValue('cut')
   await page.getByRole('button', { name: 'Progress', exact: true }).click()
   await expect(lab(page)).toContainText('No guesses yet')
