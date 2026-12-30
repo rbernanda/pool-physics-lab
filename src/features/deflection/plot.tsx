@@ -84,7 +84,7 @@ export function Plot({ shot, reference, distance, zoom, onDistance }: Props) {
           <path key={i} d={`M38 ${32 + i * 37.5}h300 M${38 + i * 37.5} 32v300`} />
         ))}
       </g>
-      <g className="curve-ticks" fill="#c1cbcf" textAnchor="middle">
+      <g className="curve-ticks" textAnchor="middle">
         {ticks.map((tick) => (
           <text key={tick} x={center + tick * 75} y="20">
             {tick > 0 ? '+' : ''}
@@ -155,7 +155,16 @@ export function Plot({ shot, reference, distance, zoom, onDistance }: Props) {
       )}
       <path d={`M38 ${line}h318`} stroke={read ? '#f7ffff' : '#ffb799'} strokeOpacity=".7" />
       <g transform={`translate(361 ${line})`}>
-        <rect x="-5" y="-14" width="19" height="28" rx="6" fill="#f0f6f5" />
+        <rect
+          x="-5"
+          y="-14"
+          width="19"
+          height="28"
+          rx="6"
+          fill="#f0f6f5"
+          stroke="#4d5c55"
+          strokeWidth="1.2"
+        />
         <path d="M0 -2h9M0 2h9" stroke="#162220" strokeWidth="1.6" />
       </g>
       {prior && (

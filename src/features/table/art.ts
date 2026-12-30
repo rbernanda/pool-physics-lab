@@ -1,4 +1,5 @@
 import { W, L, R, vec, type Point } from '@/physics/model'
+import type { Theme } from '@/shared/theme'
 export const scale = 1000 / W,
   rim = 88,
   top = 150,
@@ -52,9 +53,9 @@ function rail(c: C, start: number, end: number, side: boolean) {
   ])
   rect(c, start, -rim, end - start, rim, 3, sheen)
   // Inlaid sights and a fine brass edge.
-  rect(c, start, -79, end - start, 1, 0, '#f6cc8d55')
+  rect(c, start, -79, end - start, 1, 0, '#f0ca7566')
   rect(c, start, -41, end - start, 2, 0, '#131318')
-  rect(c, start, -39, end - start, 1, 0, '#dfc18c77')
+  rect(c, start, -39, end - start, 1, 0, '#e6ba5c88')
   for (let x = start + 250; x < end; x += 250) {
     c.save()
     c.translate(x, -59)
@@ -114,9 +115,10 @@ function pocket(c: C, x: number, y: number, corner: boolean) {
   )
   circle(c, p, r, '#0009', 3)
 }
-let cachedTable: HTMLCanvasElement | undefined
-export function tableArt() {
-  if (cachedTable) return cachedTable
+const cachedTables: Partial<Record<Theme, HTMLCanvasElement>> = {}
+export function tableArt(theme: Theme = 'dark') {
+  const existing = cachedTables[theme]
+  if (existing) return existing
   const canvas = surface(width, height(true)),
     c = canvas.getContext('2d')!
   c.translate(rim, top)
@@ -192,10 +194,10 @@ export function tableArt() {
   }
   c.textAlign = 'center'
   c.textBaseline = 'middle'
-  c.font = 'bold 41px Manrope, sans-serif'
-  c.fillStyle = '#c6ccd1'
+  c.font = 'bold 41px "Manrope Variable", Manrope, sans-serif'
+  c.fillStyle = theme === 'light' ? '#232b27' : '#d8ddd8'
   for (let i = 0; i <= 4; i++) c.fillText(String(i), i * 250, -119)
-  cachedTable = canvas
+  cachedTables[theme] = canvas
   return canvas
 }
 let cachedCueBall: HTMLCanvasElement | undefined

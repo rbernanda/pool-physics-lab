@@ -1,7 +1,7 @@
 import { useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { Pause, Play, ChevronDown, Activity, ArrowUpRight } from 'lucide-react'
+import { Pause, Play, ChevronDown, Activity } from 'lucide-react'
 import { useLab, pause, play, changeSpeed, scrub, openDebug } from '@/state/lab-store'
 import { clock } from '@/domain/playback'
 import { format, railName } from '@/shared/format'
@@ -103,7 +103,6 @@ export function Timeline() {
         <button type="button" id="open-debug" onClick={openDebug}>
           <Activity aria-hidden="true" />
           {t('debug:title')}
-          <ArrowUpRight aria-hidden="true" />
         </button>
       )}
     </section>

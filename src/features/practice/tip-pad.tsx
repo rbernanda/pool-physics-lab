@@ -32,7 +32,7 @@ export function TipPad({ tip }: { tip: Point }) {
 
   return (
     <div className="tip-control">
-      <div>
+      <div className="tip-ball-col">
         <div
           className="sphere"
           tabIndex={0}

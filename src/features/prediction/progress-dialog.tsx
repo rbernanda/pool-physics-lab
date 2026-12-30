@@ -45,7 +45,7 @@ export function ProgressDialog() {
           })}
         </tbody>
       </table>
-      <p>
+      <p className={rows.length ? undefined : 'empty-note'}>
         {rows.length ? t('counted') : t('noGuesses')} {t('local')}
       </p>
     </>

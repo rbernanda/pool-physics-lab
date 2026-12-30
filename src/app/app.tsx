@@ -26,7 +26,10 @@ export function App() {
       {hasDebug ? (
         <DebugView />
       ) : (
-        <main className={hasSetup ? 'free' : !drill && railCount === 3 ? 'multi' : ''}>
+        <main
+          id="workspace"
+          className={hasSetup ? 'free' : !drill && railCount === 3 ? 'multi' : ''}
+        >
           <div className="board">
             <Table />
             <Legend />
@@ -35,7 +38,8 @@ export function App() {
         </main>
       )}
       <footer>
-        {t('table')} <b>·</b> {hasSetup ? t('launch') : t('guided')} <b>·</b> {t('estimate')}
+        {t('table')} <b aria-hidden="true">◆</b> {hasSetup ? t('launch') : t('guided')}{' '}
+        <b aria-hidden="true">◆</b> {t('estimate')}
       </footer>
     </>
   )

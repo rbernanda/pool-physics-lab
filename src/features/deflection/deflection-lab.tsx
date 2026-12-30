@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Route } from 'lucide-react'
+import { Route } from 'lucide-react'
 import { pause, useLab } from '@/state/lab-store'
 import { DeflectionDialog } from './deflection-dialog'
 
@@ -21,7 +21,6 @@ export function DeflectionLab() {
       >
         <Route aria-hidden="true" />
         <span>{t('title')}</span>
-        <ChevronRight aria-hidden="true" />
       </button>
       {visible && createPortal(<DeflectionDialog close={() => setVisible(false)} />, document.body)}
     </>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Ruler } from 'lucide-react'
+import { Ruler } from 'lucide-react'
 import type { Setup } from '@/domain/practice'
 import { pause, useLab } from '@/state/lab-store'
 import { ValidationDialog } from './validation-dialog'
@@ -22,7 +22,6 @@ export function Validation({ setup }: { setup: Setup }) {
       >
         <Ruler aria-hidden="true" />
         <span>{t('title')}</span>
-        <ChevronRight aria-hidden="true" />
       </button>
       {visible &&
         createPortal(
