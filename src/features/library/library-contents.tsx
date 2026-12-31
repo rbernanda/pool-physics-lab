@@ -19,8 +19,13 @@ type Notice = 'invalid' | 'saved' | 'renamed' | 'duplicated' | 'deleted'
 
 export function LibraryContents({ close }: { close: () => void }) {
   const { t } = useTranslation('library')
-  const { drill, setup, zone } = useLab(
-    useShallow((s) => ({ drill: s.drill, setup: s.setup, zone: s.zone })),
+  const { drill, setup, zone, isMultiStudio } = useLab(
+    useShallow((s) => ({
+      drill: s.drill,
+      setup: s.setup,
+      zone: s.zone,
+      isMultiStudio: !!s.multiStudio,
+    })),
   )
   const [library, setLibrary] = useState(loadLibrary)
   const [name, setName] = useState('')
@@ -107,7 +112,7 @@ export function LibraryContents({ close }: { close: () => void }) {
           </div>
         </form>
       ) : (
-        <p>{t('guided')}</p>
+        <p>{isMultiStudio ? t('multiPending') : t('guided')}</p>
       )}
       <div role="status" className="library-status">
         {notice && t(notice)}

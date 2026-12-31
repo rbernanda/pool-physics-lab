@@ -4,20 +4,23 @@ import { useShallow } from 'zustand/react/shallow'
 import { Pause, Play, ChevronDown, Activity } from 'lucide-react'
 import { useLab, pause, play, changeSpeed, scrub, openDebug } from '@/state/lab-store'
 import { clock } from '@/domain/playback'
+import { setupModel } from '@/domain/multi-setup'
+import { slideToRollPoints } from '@/domain/cut-geometry'
 import { format, railName } from '@/shared/format'
 import { useLocale } from '@/shared/i18n'
 import { Inspector } from './inspector'
 import './playback.css'
 
 export function Timeline() {
-  const { t } = useTranslation(['playback', 'debug'])
+  const { t } = useTranslation(['playback', 'debug', 'curriculum'])
   const locale = useLocale()
-  const { phase, speed, shot, hasSetup, inspect, revealed, debugEnabled } = useLab(
+  const { phase, speed, shot, hasSetup, multiStudio, inspect, revealed, debugEnabled } = useLab(
     useShallow((s) => ({
       phase: s.phase,
       speed: s.speed,
       shot: s.shot,
       hasSetup: !!s.setup,
+      multiStudio: s.multiStudio,
       inspect: s.inspect,
       revealed: s.revealed,
       debugEnabled: s.debugEnabled,
@@ -40,6 +43,14 @@ export function Timeline() {
       clock.listeners.delete(sync)
     }
   }, [locale])
+
+  const multiResult = multiStudio?.outcome?.result
+  const hasTransitions =
+    !!multiStudio &&
+    !!multiResult &&
+    revealed &&
+    slideToRollPoints(multiResult, setupModel(multiStudio.setup)).length > 0
+
   return (
     <section className="timeline">
       <div className="spread timer">
@@ -74,25 +85,49 @@ export function Timeline() {
         </button>
       </div>
       <div className="eventrow">
-        {shot.events.map(
-          (e, i) =>
-            e.before.time <= clock.end && (
-              <button
-                type="button"
-                key={i}
-                className={inspect === i ? 'chosen' : ''}
-                onClick={() => scrub(e.after.time, i)}
-              >
-                {e.kind === 'ball'
-                  ? t('contact')
-                  : e.kind === 'rail'
-                    ? (e.id === 'object' ? '1 · ' : '') + railName(e.rail!, locale)
-                    : t(e.id)}
-              </button>
-            ),
-        )}
+        {multiResult
+          ? multiResult.events.map(
+              (e, i) =>
+                e.before.time <= clock.end && (
+                  <button
+                    type="button"
+                    key={i}
+                    className={inspect === i ? 'chosen' : ''}
+                    onClick={() => scrub(e.after.time, i)}
+                  >
+                    {e.kind === 'ball'
+                      ? `${e.a === 'cue' ? t('cue') : e.a} × ${e.b}`
+                      : e.kind === 'rail'
+                        ? (e.id === 'cue' ? '' : `${e.id} · `) + railName(e.rail, locale)
+                        : `${e.id === 'cue' ? t('cue') : e.id} · ${t('pocket')}`}
+                  </button>
+                ),
+            )
+          : shot.events.map(
+              (e, i) =>
+                e.before.time <= clock.end && (
+                  <button
+                    type="button"
+                    key={i}
+                    className={inspect === i ? 'chosen' : ''}
+                    onClick={() => scrub(e.after.time, i)}
+                  >
+                    {e.kind === 'ball'
+                      ? t('contact')
+                      : e.kind === 'rail'
+                        ? (e.id === 'object' ? '1 · ' : '') + railName(e.rail!, locale)
+                        : t(e.id)}
+                  </button>
+                ),
+            )}
       </div>
-      {inspect !== undefined && shot.events[inspect] && (
+      {hasTransitions && (
+        <p className="slide-roll-note">
+          <span className="s2r-mark" aria-hidden="true" />
+          {t('curriculum:readout.slideToRollKey')}
+        </p>
+      )}
+      {!multiResult && inspect !== undefined && shot.events[inspect] && (
         <details>
           <summary>
             {t('details')} <ChevronDown aria-hidden="true" />

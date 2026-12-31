@@ -120,11 +120,51 @@
       "prompt": "Pocket the 1 ball into the gold corner and hold the cue ball on the right side of the 2 ball (8°–45° cut).",
       "hint": "Center or high hits run past the 2 ball. Hit about 1 tip below center at 2.2 m/s to hold inside the shape wedge."
     },
+    "shape-angle-out": {
+      "title": "2-rail angle-out with running English",
+      "prompt": "Pocket the 1 ball and come off the far and left rails into the left-side shape window on the 2 ball.",
+      "hint": "Center follow sticks near the far corner. Add running left English (-0.35 R) with follow at 2.5 m/s to swing off two rails."
+    },
+    "shape-hold-cut": {
+      "title": "Hold back a cut for natural shape",
+      "prompt": "Pocket the 1 ball and hold the cue ball back on the left side of the 2 ball instead of overrunning.",
+      "hint": "Firm follow runs past the 2 ball's cut plane. Ease off to 1.9 m/s with low draw (-0.30 R) to settle around a 16° cut."
+    },
+    "traffic-draw-around": {
+      "title": "Draw underneath a mid-table blocker",
+      "prompt": "Pocket the 1 ball without touching the charcoal blocker and pull the cue ball back into a clear shot on the 2 ball.",
+      "hint": "Stun leaves the blocker directly between the cue ball and the 2 ball. Draw firmly (2.5 m/s, -0.40 R) underneath the obstacle."
+    },
+    "traffic-rail-escape": {
+      "title": "2-rail escape around a blocker",
+      "prompt": "Stun runs directly into the charcoal blocker. Route the cue ball off the far and left rails around it onto the 2 ball.",
+      "hint": "Combine high follow (+0.35 R) with running left English (-0.25 R) at 2.4 m/s to clear the blocker and rebound into shape."
+    },
+    "cit-overcut-compensation": {
+      "title": "Compensate for cut-induced throw (CIT)",
+      "prompt": "Center tip is locked on a long 36° cut. The geometric ghost line misses from throw; over-cut slightly to pocket the 1 ball.",
+      "hint": "Slow center-ball cuts throw the 1 ball offline toward the near jaw. Nudge aim 0.3° to 0.4° thinner to beat cut-induced throw."
+    },
+    "gearing-outside-english": {
+      "title": "Cancel throw with gearing outside English",
+      "prompt": "Aim is locked on the exact geometric ghost line where center ball misses from throw. Add outside spin to gear the 1 ball in.",
+      "hint": "Outside left English (around -0.20 R, about 3/4 tip) matches the balls' tangential speed at contact, cancelling cut-induced throw."
+    },
+    "sit-throw-pocket": {
+      "title": "Throw a straight ball in with sidespin (SIT)",
+      "prompt": "Aim is locked slightly left of the pocket so center ball misses. Apply sidespin to throw the 1 ball into the gold corner.",
+      "hint": "Left English (-0.40 R) drags the 1 ball rightward on contact through spin-induced throw."
+    },
     "sidespin-2rail": {
       "title": "2nd-rail sidespin prediction"
     },
     "sidespin-3rail": {
       "title": "3rd-rail sidespin prediction"
+    },
+    "sidespin-running-vs-check": {
+      "title": "Swing off two rails with running English",
+      "prompt": "Pocket the 1 ball and use sidespin off the far and left rails to reach the green mid-table zone.",
+      "hint": "Center follow stalls near the rail. Apply running left English (-0.40 R) with follow at 2.5 m/s to widen off the cushions."
     },
     "two-ball-runout": {
       "title": "Far-corner 2-ball runout",
@@ -174,6 +214,11 @@
     "noContact": "No contact",
     "shortOfBall": "Stops short",
     "slideToRollKey": "Cyan diamond marks where sliding becomes pure roll",
+    "throwLabel": "Object throw",
+    "throwValue": "{{angle}}° {{dir}}",
+    "throwLeft": "left",
+    "throwRight": "right",
+    "throwNone": "0.00° (geared)",
     "arrival": {
       "draw": "Draw",
       "stun": "Stun",

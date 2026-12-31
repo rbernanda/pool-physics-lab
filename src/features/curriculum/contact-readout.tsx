@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { predictCueContactState } from '@/domain/cut-geometry'
+import { multiGhostContact, predictCueContactState } from '@/domain/cut-geometry'
 import { activeStep, type CurriculumSession } from '@/state/curriculum-session'
 import { format } from '@/shared/format'
 import { useLocale } from '@/shared/i18n'
@@ -21,6 +21,11 @@ export function ContactReadout({
     [session.currentSetup, session.shotInput, step.targetBall],
   )
 
+  const revealedContact = useMemo(() => {
+    if (!revealed || !session.lastOutcome) return undefined
+    return multiGhostContact(session.currentSetup, session.shotInput, session.lastOutcome).contact
+  }, [revealed, session.currentSetup, session.shotInput, session.lastOutcome])
+
   if (!step.targetBall) return null
 
   const showOverlap =
@@ -31,10 +36,19 @@ export function ContactReadout({
     session.drill.kind === 'predict-cloth' ||
     session.hintRevealed ||
     revealed
+  const showThrow =
+    revealed &&
+    revealedContact !== undefined &&
+    (step.guideOverlay === 'throw' || Math.abs(revealedContact.throwDeg) >= 0.05)
 
-  if (!showOverlap && !showArrival) return null
+  if (!showOverlap && !showArrival && !showThrow) return null
 
   const cueShift = (preview.signedOverlapOffset ?? 0) * 22
+  const throwAbs = revealedContact ? format(Math.abs(revealedContact.throwDeg), 2, locale) : '0'
+  const throwDir =
+    revealedContact && Math.abs(revealedContact.throwDeg) >= 0.05
+      ? t(revealedContact.throwDeg > 0 ? 'readout.throwLeft' : 'readout.throwRight')
+      : t('readout.throwNone')
 
   return (
     <section className="contact-readout" aria-label={t('readout.label')}>
@@ -74,6 +88,17 @@ export function ContactReadout({
               : !preview.reachesTarget
                 ? t('readout.shortOfBall')
                 : t(`readout.arrival.${preview.arrivalRoll ?? 'follow'}`)}
+          </strong>
+        </div>
+      )}
+
+      {showThrow && revealedContact && (
+        <div className="readout-throw">
+          <span>{t('readout.throwLabel')}</span>
+          <strong className="throw-pill">
+            {Math.abs(revealedContact.throwDeg) >= 0.05
+              ? t('readout.throwValue', { angle: throwAbs, dir: throwDir })
+              : throwDir}
           </strong>
         </div>
       )}

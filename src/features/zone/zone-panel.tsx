@@ -12,7 +12,9 @@ import './zone.css'
 export function ZoneControls() {
   const { t } = useTranslation('zone')
   const locale = useLocale()
-  const { zone, placing } = useLab(useShallow((s) => ({ zone: s.zone, placing: s.placing })))
+  const { zone, placing } = useLab(
+    useShallow((s) => ({ zone: s.zone ?? s.multiStudio?.zone, placing: s.placing })),
+  )
   return (
     <div className="zone-picker">
       <div className="spread">

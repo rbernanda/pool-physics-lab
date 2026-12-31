@@ -7,16 +7,25 @@ import {
   type MultiResult,
 } from '@/physics/multi-model'
 import { multiFrameAt, sampleMulti } from '@/domain/multi-playback'
-import { pocketCenter, setupModel, type PocketId } from '@/domain/multi-setup'
-import { naturalFollowDeflectionDeg, slideToRollPoints } from '@/domain/cut-geometry'
+import { pocketCenter, setupModel, type PocketId, type TableSetup } from '@/domain/multi-setup'
+import {
+  multiGhostContact,
+  naturalFollowDeflectionDeg,
+  slideToRollPoints,
+  type MultiGhostContact,
+} from '@/domain/cut-geometry'
+import { bestPocketForNextBall } from '@/domain/studio'
+import { evaluateZone } from '@/domain/shape'
 import { activeStep, type CurriculumSession } from '@/state/curriculum-session'
-import { useLab } from '@/state/lab-store'
+import { useLab, type MultiStudioSession } from '@/state/lab-store'
 import { circle, gold, ice, lime, rim, top, white } from './art'
 import { projectFor, radiusFor, scaleFor } from './multi-art'
 
 type C = CanvasRenderingContext2D
 type State = ReturnType<typeof useLab.getState>
 const mint = '#5ef2c0'
+const coral = '#ff7a7a'
+const pink = '#ff9bcb'
 
 function line(c: C, points: Point[], color: string, w = 4, dash: number[] = []) {
   if (points.length < 2) return
@@ -87,7 +96,15 @@ function drawPocketHalo(c: C, pocket: PocketId, m: Model, color = gold) {
   c.restore()
 }
 
-function drawMultiPath(c: C, r: MultiResult, time: number, id: BallId, m: Model, color: string) {
+function drawMultiPath(
+  c: C,
+  r: MultiResult,
+  time: number,
+  id: BallId,
+  m: Model,
+  color: string,
+  dashed = false,
+) {
   const t = Math.min(time, r.duration)
   const points: Point[] = []
   for (const f of r.frames) {
@@ -97,7 +114,7 @@ function drawMultiPath(c: C, r: MultiResult, time: number, id: BallId, m: Model,
   }
   const sampled = ballById(sampleMulti(r, t), id)
   if (sampled && !sampled.gone) points.push(projectFor(sampled.p, m))
-  line(c, points, color, id === 'cue' ? 4 : 3.5)
+  line(c, points, color, dashed ? 5.5 : id === 'cue' ? 4 : 3.5, dashed ? [7, 11] : [])
 }
 
 function drawZoneCircle(
@@ -311,12 +328,73 @@ function drawShapeOverlay(
   c.restore()
 }
 
-function drawMultiDebug(c: C, s: State, session: CurriculumSession, time: number, m: Model) {
-  const result = session.lastOutcome!.result
+function drawThrowVector(c: C, hit: MultiGhostContact, m: Model) {
+  if (Math.abs(hit.throwDeg) < 0.05) return
+  c.save()
+  c.beginPath()
+  c.rect(rim, top, 1000, 2000)
+  c.clip()
+  const oPx = projectFor(hit.object, m)
+  const geoEnd = projectFor(add(hit.object, hit.normal, 0.52), m)
+  const thrownEnd = projectFor(add(hit.object, hit.thrownDir, 0.52), m)
+  line(c, [oPx, geoEnd], gold, 4, [16, 10])
+  arrow(c, oPx, thrownEnd, coral)
+  c.restore()
+}
+
+function drawStudioGhostContact(c: C, hit: MultiGhostContact, m: Model, showThrow: boolean) {
+  const { ghost, normal, tangent, full, cutDeg } = hit
+  const at = (n: number, t: number) => projectFor(add(add(ghost, normal, n), tangent, t), m)
+  const gPx = projectFor(ghost, m)
+  const r = radiusFor(m)
+
+  c.save()
+  c.beginPath()
+  c.rect(rim, top, 1000, 2000)
+  c.clip()
+  circle(c, gPx, r, '#ffffff38')
+  line(c, [at(-0.14, 0), at(0.55, 0)], gold, 4.5, [16, 10])
+  line(c, [at(0, full ? -0.35 : -0.14), at(0, full ? 0.35 : 0.55)], ice, 5, [24, 10])
+
+  if (!full && cutDeg > 2 && cutDeg < 85) {
+    const approach = unit(
+      add(
+        add(vec(), normal, Math.cos((cutDeg * Math.PI) / 180)),
+        tangent,
+        Math.sin((cutDeg * Math.PI) / 180),
+      ),
+    )
+    const deflRad = (naturalFollowDeflectionDeg(cutDeg) * Math.PI) / 180
+    const perpApp = perp(approach)
+    const signTowardTangent = dot(perpApp, tangent) >= 0 ? 1 : -1
+    const followDir = add(
+      add(vec(), approach, Math.cos(deflRad)),
+      perpApp,
+      signTowardTangent * Math.sin(deflRad),
+    )
+    line(c, [gPx, projectFor(add(ghost, followDir, 0.58), m)], mint, 5, [18, 10])
+  }
+
+  if (showThrow) drawThrowVector(c, hit, m)
+
+  circle(c, gPx, r, white, 3.5)
+  circle(c, gPx, 4.5, white)
+  c.restore()
+}
+
+function drawMultiDebugGeneric(
+  c: C,
+  s: State,
+  setup: TableSetup,
+  result: MultiResult,
+  time: number,
+  m: Model,
+  zone?: { center: Point; radius: number },
+) {
   const index = s.phase === 'playing' ? multiFrameAt(result, time) : s.debug!.index
   const frame = result.frames[index]
-  drawStepZone(c, session, m, false)
-  for (const spec of session.currentSetup.balls) {
+  if (zone) drawZoneCircle(c, zone.center, zone.radius, m, lime, false)
+  for (const spec of setup.balls) {
     const color = spec.role === 'cue' ? white : spec.role === 'blocker' ? '#9aa4a9' : gold
     drawMultiPath(c, result, frame.time, spec.id, m, color)
   }
@@ -343,6 +421,18 @@ function drawMultiDebug(c: C, s: State, session: CurriculumSession, time: number
     }
   }
   return frame
+}
+
+function drawMultiDebug(c: C, s: State, session: CurriculumSession, time: number, m: Model) {
+  return drawMultiDebugGeneric(
+    c,
+    s,
+    session.currentSetup,
+    session.lastOutcome!.result,
+    time,
+    m,
+    activeStep(session).zone,
+  )
 }
 
 export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined {
@@ -379,6 +469,10 @@ export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined 
   if (!ready && outcome) {
     if (showGuides) {
       drawGhostAndGuides(c, cue.p, target.p, step.targetPocket!, m, includeFollow30, false)
+    }
+    if (done && step.guideOverlay === 'throw') {
+      const hit = multiGhostContact(session.currentSetup, session.shotInput, outcome).contact
+      if (hit) drawThrowVector(c, hit, m)
     }
     const result = outcome.result
     for (const spec of session.currentSetup.balls) {
@@ -426,5 +520,132 @@ export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined 
   return {
     time: 0,
     balls: session.currentSetup.balls.map((spec) => multiBall(spec.id, spec.p)),
+  }
+}
+
+/** Render Multi-Ball Practice Studio (planar-2) with Route A compare, contextual guides, and selection halo. */
+export function drawStudioMulti(c: C, s: State, ms: MultiStudioSession, time: number): MultiFrame {
+  const m = setupModel(ms.setup)
+  const ready = s.phase === 'ready'
+  const done = s.phase === 'done'
+  c.clearRect(0, 0, c.canvas.width, c.canvas.height)
+
+  if (s.debug && ms.outcome) {
+    return drawMultiDebugGeneric(c, s, ms.setup, ms.outcome.result, time, m, ms.zone)
+  }
+
+  const cueEnd = ms.outcome?.nextSetup.balls.find((b) => b.role === 'cue')?.p
+
+  if (ms.zone) {
+    const inside =
+      done && cueEnd ? evaluateZone(cueEnd, ms.zone.center, ms.zone.radius, m).inside : undefined
+    drawZoneCircle(
+      c,
+      ms.zone.center,
+      ms.zone.radius,
+      m,
+      inside === false ? gold : lime,
+      s.placing || s.studioMode === 'target',
+      done ? cueEnd : undefined,
+    )
+  }
+
+  // Pinned Route A dimmed dashed overlay underneath live Route B
+  if (ms.routeA) {
+    const rA = ms.routeA.outcome.result
+    for (const spec of ms.setup.balls) {
+      const color = spec.role === 'cue' ? ice : spec.role === 'blocker' ? '#7b878c' : pink
+      drawMultiPath(c, rA, rA.duration, spec.id, m, color, true)
+    }
+    const cueA = ms.routeA.outcome.nextSetup.balls.find((b) => b.role === 'cue')?.p
+    if (cueA) {
+      circle(c, projectFor(cueA, m), radiusFor(m) + 6, ice, 3.5)
+    }
+  }
+
+  const hit = ms.guide ? ms.guideData?.contact : undefined
+
+  // Contextual next-ball shape guide when Ghost Ball is ON and 2+ targets exist
+  if (ms.guide) {
+    const activeBalls = !ready && done && ms.outcome ? ms.outcome.nextSetup.balls : ms.setup.balls
+    const refCue =
+      (!ready && done && cueEnd) || hit?.ghost || ms.setup.balls.find((b) => b.role === 'cue')?.p
+    const nextTargets = activeBalls
+      .filter((b) => b.role === 'target' && b.id !== hit?.targetId)
+      .sort((a, b) => (a.number ?? 99) - (b.number ?? 99))
+    const nextTarget = nextTargets[0]
+    if (refCue && nextTarget) {
+      const others = activeBalls
+        .filter((b) => b.id !== 'cue' && b.id !== nextTarget.id)
+        .map((b) => b.p)
+      const best = bestPocketForNextBall(refCue, nextTarget.p, others, m)
+      if (best) {
+        const pocketPos = pocketCenter(best.pocket, m)
+        const shotDir = unit(sub(pocketPos, nextTarget.p))
+        const nextGhost = add(nextTarget.p, shotDir, -2 * R)
+        const gPx = projectFor(nextGhost, m)
+        const pPx = projectFor(pocketPos, m)
+        const tailPx = projectFor(add(nextGhost, shotDir, -0.7), m)
+        c.save()
+        c.beginPath()
+        c.rect(rim, top, 1000, 2000)
+        c.clip()
+        line(c, [tailPx, pPx], ice + 'aa', 3, [12, 10])
+        circle(c, gPx, radiusFor(m), '#64eaff26')
+        circle(c, gPx, radiusFor(m), ice, 2.5)
+        drawPocketHalo(c, best.pocket, m, ice)
+        c.restore()
+      }
+    }
+  }
+
+  if (!ready && ms.outcome) {
+    if (hit) drawStudioGhostContact(c, hit, m, s.revealed)
+    const result = ms.outcome.result
+    for (const spec of ms.setup.balls) {
+      const color =
+        spec.role === 'cue'
+          ? white
+          : spec.role === 'blocker'
+            ? '#9aa4a9'
+            : spec.id === '1'
+              ? gold
+              : ice
+      drawMultiPath(c, result, time, spec.id, m, color)
+    }
+    if (done) drawSlideToRollMarkers(c, result, m)
+    return sampleMulti(result, time)
+  }
+
+  const cue = ms.setup.balls.find((b) => b.role === 'cue')
+  const r = radiusFor(m)
+  if (cue) {
+    const cuePx = projectFor(cue.p, m)
+    stick(c, cuePx, ms.shotInput.angle, r)
+    if (hit && ms.guideData) {
+      drawMultiPath(c, ms.guideData.outcome.result, hit.contactTime, 'cue', m, white)
+      drawStudioGhostContact(c, hit, m, false)
+    } else {
+      c.save()
+      c.beginPath()
+      c.rect(rim, top, 1000, 2000)
+      c.clip()
+      const aim = vec(Math.sin(ms.shotInput.angle), -Math.cos(ms.shotInput.angle))
+      line(c, [cuePx, add(cuePx, aim, 2400)], '#ffffffa8', 3.5, [12, 10])
+      c.restore()
+    }
+  }
+
+  if (s.studioMode === 'move') {
+    for (const spec of ms.setup.balls) {
+      const p = projectFor(spec.p, m)
+      const selected = spec.id === s.selectedBallId
+      circle(c, p, r + (selected ? 10 : 6), selected ? gold : '#ffffff55', selected ? 5 : 2)
+    }
+  }
+
+  return {
+    time: 0,
+    balls: ms.setup.balls.map((spec) => multiBall(spec.id, spec.p)),
   }
 }

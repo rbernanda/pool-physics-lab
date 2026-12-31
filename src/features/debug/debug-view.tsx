@@ -35,6 +35,15 @@ function download() {
     downloadCsv(csv, `pool-${multiModelVersion}-${state.curriculumSession.drillId}.csv`)
     return
   }
+  if (state.multiStudio?.outcome) {
+    const csv = shotCsvMulti(state.multiStudio.outcome.result, {
+      setup: state.multiStudio.setup,
+      shotInput: state.multiStudio.shotInput,
+      drillId: 'studio-multi',
+    })
+    downloadCsv(csv, `pool-${multiModelVersion}-studio.csv`)
+    return
+  }
   const csv = shotCsv(state.shot, state)
   downloadCsv(csv, 'pool-' + modelVersion + '-' + (state.setup ? 'free' : 'guided') + '.csv')
 }
@@ -213,7 +222,7 @@ function useReadings(legacyRows: TraceRow[] | null, multiRows: MultiTraceRow[] |
       debug: s.debug,
       phase: s.phase,
       shot: s.shot,
-      multiResult: s.curriculumSession?.lastOutcome?.result,
+      multiResult: s.curriculumSession?.lastOutcome?.result ?? s.multiStudio?.outcome?.result,
     })),
   )
   const fields = useRef(new Map<string, HTMLOutputElement>())
@@ -283,7 +292,7 @@ function useReadings(legacyRows: TraceRow[] | null, multiRows: MultiTraceRow[] |
 export function DebugView() {
   const { t } = useTranslation(['debug', 'playback'])
   const locale = useLocale()
-  const { debug, phase, speed, shot, setup, layout, zone, curriculumSession } = useLab(
+  const { debug, phase, speed, shot, setup, layout, zone, curriculumSession, multiStudio } = useLab(
     useShallow((s) => ({
       debug: s.debug,
       phase: s.phase,
@@ -293,9 +302,10 @@ export function DebugView() {
       layout: s.layout,
       zone: s.zone,
       curriculumSession: s.curriculumSession,
+      multiStudio: s.multiStudio,
     })),
   )
-  const multiResult = curriculumSession?.lastOutcome?.result
+  const multiResult = curriculumSession?.lastOutcome?.result ?? multiStudio?.outcome?.result
   const legacyRows = useMemo(
     () => (multiResult ? null : trace(shot, { setup, layout, zone })),
     [multiResult, shot, setup, layout, zone],

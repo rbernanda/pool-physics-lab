@@ -68,6 +68,9 @@
 .guide-key span + span:before {
   border-color: var(--viz-ice);
 }
+.guide-key span + span + span:before {
+  border-color: var(--viz-guess);
+}
 .ghost-note p {
   margin: 0;
   font-size: 13px;

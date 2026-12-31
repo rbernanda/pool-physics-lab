@@ -1,6 +1,7 @@
 {
   "centers": "Line of centers",
   "tangent": "Tangent line",
+  "follow30": "30° follow",
   "first": "Rail first",
   "full": "Full hit",
   "noCut": "On a full hit the cue ball has zero speed along the tangent at contact.",

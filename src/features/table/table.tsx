@@ -2,7 +2,15 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sub, norm, type Id } from '@/physics/model'
 import { clock } from '@/domain/playback'
-import { adjustZone, placeZone, edit, useLab, setGuess, finish } from '@/state/lab-store'
+import {
+  adjustZone,
+  placeZone,
+  edit,
+  useLab,
+  setGuess,
+  finish,
+  selectStudioBall,
+} from '@/state/lab-store'
 import { getLocale, subscribeLocale } from '@/shared/i18n'
 import { getTheme, subscribeTheme } from '@/shared/theme'
 import { tableArt, ballArt, project, surface, rim, top, width, height, unproject } from './art'
@@ -105,20 +113,30 @@ export function Table() {
     const box = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - box.left) * width) / box.width
     const y = ((e.clientY - box.top) * width) / box.width
-    const { setup, phase } = useLab.getState()
+    const { setup, phase, studioMode } = useLab.getState()
     if (phase !== 'ready') return
     if (setup) {
       const point = unproject(x, y),
         cue = sub(point, setup.cue),
         object = sub(point, setup.object)
       if (e.type === 'pointerdown') {
-        const nearest = norm(cue) < norm(object) ? 'cue' : 'object'
-        const ballDistance = Math.min(norm(cue), norm(object))
-        const key = ballDistance < Math.max(0.05, 28 / box.width) ? nearest : 'angle'
-        const grabTarget =
-          target &&
-          (placing || norm(sub(point, target.center)) < Math.min(ballDistance, 26 / box.width))
-        gesture.current = { key: grabTarget ? 'zone' : key, started: false }
+        let key: Id | 'angle' | 'zone' = 'angle'
+        if (placing || studioMode === 'target') {
+          key = target ? 'zone' : 'angle'
+        } else if (studioMode === 'move') {
+          const nearest = norm(cue) < norm(object) ? 'cue' : 'object'
+          const ballDistance = Math.min(norm(cue), norm(object))
+          if (ballDistance < Math.max(0.08, 36 / box.width)) {
+            key = nearest
+            selectStudioBall(nearest === 'cue' ? 'cue' : '1')
+          } else {
+            return
+          }
+        } else {
+          // Aim mode: never accidentally drag balls when tapping near them
+          key = 'angle'
+        }
+        gesture.current = { key, started: false }
         e.currentTarget.setPointerCapture(e.pointerId)
         if (gesture.current.key !== 'angle') return
       }

@@ -1,6 +1,8 @@
 import { R, vec, type Point } from '@/physics/model'
 import { tipPoint, type Setup } from '@/domain/practice'
 import type { FreeInputs } from '@/domain/inputs'
+import type { Zone } from '@/domain/zone'
+import { practiceFromTableSetup } from '@/domain/studio'
 import {
   drillById,
   initialShotForStep,
@@ -141,24 +143,35 @@ export function defaultDropPoint(setup: TableSetup): Point {
   return clampPredictionPoint(vec(m.tableWidth / 2, m.tableLength * 0.65), setup)
 }
 
-/** Map a 2-ball curriculum drill into a planar-1 Practice Studio setup. */
-export function studioInputsFromSession(session: CurriculumSession): FreeInputs | undefined {
+export type StudioHandoff =
+  | { kind: 'planar-1'; inputs: FreeInputs }
+  | { kind: 'planar-2'; setup: TableSetup; shot: MultiShotInput; zone?: Zone }
+
+/** Map any multi-ball curriculum drill (2-ball, 3-ball, blockers, lag, or active runout lie) into Studio. */
+export function studioHandoffFromSession(session: CurriculumSession): StudioHandoff | undefined {
   if (!session.drill.studioHandoff) return undefined
-  const cue = session.currentSetup.balls.find((b) => b.role === 'cue')
-  const target = session.currentSetup.balls.find((b) => b.role === 'target')
-  if (!cue || !target || session.currentSetup.balls.length !== 2) return undefined
-  const m = setupModel(session.currentSetup)
-  const setup: Setup = {
-    cue: { ...cue.p },
-    object: { ...target.p },
-    angle: session.shotInput.angle,
-    speed: session.shotInput.speed,
-    tip: { ...session.shotInput.tip },
-    slide: m.slide,
-  }
   const step = activeStep(session)
-  const zone = step.zone
+  const zone: Zone | undefined = step.zone
     ? { center: { ...step.zone.center }, radius: Math.max(0.08, Math.min(0.24, step.zone.radius)) }
     : undefined
-  return { drill: 'cut', setup, zone }
+
+  const planar1: Setup | undefined = practiceFromTableSetup(session.currentSetup, session.shotInput)
+  if (planar1) {
+    return { kind: 'planar-1', inputs: { drill: 'cut', setup: planar1, zone } }
+  }
+
+  return {
+    kind: 'planar-2',
+    setup: {
+      ...session.currentSetup,
+      balls: session.currentSetup.balls.map((b) => ({ ...b, p: { ...b.p } })),
+      overrides: session.currentSetup.overrides ? { ...session.currentSetup.overrides } : undefined,
+    },
+    shot: {
+      angle: session.shotInput.angle,
+      speed: session.shotInput.speed,
+      tip: { ...session.shotInput.tip },
+    },
+    zone,
+  }
 }

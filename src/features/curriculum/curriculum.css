@@ -319,6 +319,30 @@
   border-color: var(--line-strong);
   color: var(--muted);
 }
+.readout-throw {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+}
+.readout-throw span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.throw-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-surface);
+  color: var(--status-danger);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
 /* Predict-on-cloth panel */
 .predict-cloth-panel {
