@@ -3,6 +3,7 @@ import { vec } from '@/physics/model'
 import {
   cutFractionId,
   cutOverlapFraction,
+  multiGhostContact,
   naturalFollowDeflectionDeg,
   predictCueContactState,
   slideToRollPoints,
@@ -110,5 +111,27 @@ describe('cut geometry and pre-shot contact readout', () => {
     const outcome = runMultiShot(drill.setup, { ...init, tip: vec(0, 0.3) })
     const transitions = slideToRollPoints(outcome.result, setupModel(drill.setup))
     expect(transitions.length).toBeGreaterThan(0)
+  })
+
+  it('measures CIT, gearing outside-English cancellation, and SIT via multiGhostContact', () => {
+    const gearing = drillById('gearing-outside-english')!
+    if (!isMultiDrill(gearing)) throw new Error('expected multi drill')
+    const init = initialShotForStep(gearing.steps[0], gearing.setup)
+
+    const centerHit = multiGhostContact(gearing.setup, init).contact!
+    expect(centerHit).toBeDefined()
+    expect(Math.abs(centerHit.throwDeg)).toBeGreaterThan(1.5)
+
+    const outsideHit = multiGhostContact(gearing.setup, { ...init, tip: vec(-0.2, 0) }).contact!
+    expect(Math.abs(outsideHit.throwDeg)).toBeLessThan(1.0)
+    expect(Math.abs(outsideHit.throwDeg)).toBeLessThan(Math.abs(centerHit.throwDeg))
+
+    const sit = drillById('sit-throw-pocket')!
+    if (!isMultiDrill(sit)) throw new Error('expected multi drill')
+    const sitInit = initialShotForStep(sit.steps[0], sit.setup)
+    const sitCenter = multiGhostContact(sit.setup, sitInit).contact!
+    const sitSpin = multiGhostContact(sit.setup, { ...sitInit, tip: vec(-0.4, 0) }).contact!
+    expect(Math.abs(sitCenter.throwDeg)).toBeLessThan(0.1)
+    expect(Math.abs(sitSpin.throwDeg)).toBeGreaterThan(1.5)
   })
 })
