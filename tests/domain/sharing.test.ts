@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest'
 import { modelVersion, vec } from '@/physics/model'
+import { multiModelVersion } from '@/physics/multi-model'
 import { freeStart, practice, straight } from '@/domain/practice'
+import { runMultiShot } from '@/domain/multi-shot'
+import type { MultiShotInput, TableSetup } from '@/domain/multi-setup'
 import { initial, guided } from '@/domain/scenarios'
 import { readShotLink, shotLink, type SharedShot } from '@/domain/sharing'
 import { zoneFor } from '@/domain/zone'
@@ -109,11 +112,17 @@ it('distinguishes unrelated fragments, invalid data, unsupported schema and inco
     '#shot=' + '0'.repeat(600),
   ])
     expect(readShotLink(hash)).toEqual(invalid)
-  expect(readShotLink('#shot=2~' + modelVersion + '~guided~2~0~0~right')).toEqual({
+  expect(readShotLink('#shot=3~' + modelVersion + '~guided~2~0~0~right')).toEqual({
     ok: false,
     error: 'version',
   })
   expect(readShotLink('#shot=1~old~guided~2~0~0~right')).toEqual({ ok: false, error: 'model' })
+  expect(readShotLink('#shot=2~' + modelVersion + '~multi~9ft-club~-~0~2~0~0~-~c:0.5:0.5')).toEqual(
+    {
+      ok: false,
+      error: 'model',
+    },
+  )
 })
 
 it('rejects unknown and non-selectable layouts or extra fields', () => {
@@ -167,4 +176,65 @@ it('rejects malformed, partial, overlapping and out-of-range editable shots with
   for (const count of [1, 10, 12, 13])
     expect(readShotLink(prefix + fields.slice(0, count).join('~'))).toEqual(invalid)
   expect(readShotLink(prefix + fields.join('~') + '~secret')).toEqual(invalid)
+})
+
+it('round-trips #shot=2 multi-ball layouts across presets, blockers, slide overrides, and zones with exact replay', () => {
+  const setup: TableSetup = {
+    preset: '7ft-bar',
+    overrides: { slide: 0.22 },
+    balls: [
+      { id: 'cue', role: 'cue', p: vec(0.52, 0.72) },
+      { id: '1', role: 'target', number: 1, p: vec(0.72, 1.42) },
+      { id: '2', role: 'target', number: 2, p: vec(0.28, 1.54) },
+      { id: 'b1', role: 'blocker', p: vec(0.5, 1.18) },
+    ],
+  }
+  const shot: MultiShotInput = { angle: 0.24, speed: 2.4, tip: vec(-0.25, 0.15) }
+  const zone = { center: vec(0.45, 1.1), radius: 0.16 }
+
+  const decoded = roundTrip({ kind: 'multi', setup, shot, zone })
+  if (decoded.kind !== 'multi') throw Error('Expected multi shot')
+  expect(runMultiShot(decoded.setup, decoded.shot).result.events).toEqual(
+    runMultiShot(setup, shot).result.events,
+  )
+
+  // Also works without zone or slide override (e.g. 9ft-tournament)
+  const simple: TableSetup = {
+    preset: '9ft-tournament',
+    balls: [
+      { id: 'cue', role: 'cue', p: vec(0.45, 0.55) },
+      { id: '1', role: 'target', number: 1, p: vec(0.9, 1.8) },
+    ],
+  }
+  roundTrip({ kind: 'multi', setup: simple, shot: { angle: 0.3, speed: 1.9, tip: vec(0, -0.2) } })
+
+  // Extra runtime fields do not leak into #shot=2 URLs
+  const leaky = {
+    kind: 'multi' as const,
+    setup: { ...setup, routeA: 'secret' },
+    shot,
+    zone,
+    history: ['private'],
+  }
+  expect(shotLink(base + '?token=abc', leaky)).toBe(
+    shotLink(base, { kind: 'multi', setup, shot, zone }),
+  )
+})
+
+it('rejects malformed, overlapping, out-of-range, or oversized #shot=2 links', () => {
+  const v2Prefix = `#shot=2~${multiModelVersion}~multi~`
+  for (const bad of [
+    `#shot=2~${multiModelVersion}~free~cut`,
+    v2Prefix + 'unknown-preset~-~0~2~0~0~-~c:0.5:0.5',
+    v2Prefix + '9ft-club~0.5~0~2~0~0~-~c:0.5:0.5',
+    v2Prefix + '9ft-club~-~0~2~0~0~-~c:0.5:0.5,t:1:0.5:0.5',
+    v2Prefix + '9ft-club~-~0~2~0~0~0.5:1:0.4~c:0.5:0.5,t:1:0.8:1.5',
+    v2Prefix + '9ft-club~-~0~2~0~0~-~t:1:0.8:1.5',
+    v2Prefix + '9ft-club~-~0~2~0~0~-~c:0.5:0.5,x:1:0.8:1.5',
+    v2Prefix + '9ft-club~-~0~2~0~0~-~' + 'c:0.5:0.5,'.repeat(9).slice(0, -1),
+    v2Prefix + '9ft-club~-~0~2~0~0~-~c:0.5:0.5~extra',
+    '#shot=2~' + 'a'.repeat(1250),
+  ]) {
+    expect(readShotLink(bad), bad).toEqual(invalid)
+  }
 })

@@ -31,6 +31,7 @@ export type MultiShotOutcome = {
   firstHit: BallId | null
   cueRailsBeforeHit: Rail[]
   cueRailsAfterHit: Rail[]
+  objectRailsBeforePot: Partial<Record<BallId, Rail[]>>
   blockerContacts: BallId[]
   nextSetup: TableSetup
 }
@@ -56,8 +57,11 @@ export function runMultiShot(setup: TableSetup, shot: MultiShotInput): MultiShot
   const blockerIds = new Set(setup.balls.filter((b) => b.role === 'blocker').map((b) => b.id))
   const blockerContactSet = new Set<BallId>()
   const potted: PottedBall[] = []
+  const pottedIds = new Set<BallId>()
   const cueRailsBeforeHit: Rail[] = []
   const cueRailsAfterHit: Rail[] = []
+  const objectRails = new Map<BallId, Rail[]>()
+  const lastObjectRail = new Map<BallId, { rail: Rail; time: number }>()
   let scratched = false
   let firstHit: BallId | null = null
   let lastCueRail: { rail: Rail; time: number } | undefined
@@ -77,6 +81,7 @@ export function runMultiShot(setup: TableSetup, shot: MultiShotInput): MultiShot
       if (event.id === 'cue') {
         scratched = true
       } else if (beforeBall) {
+        pottedIds.add(event.id)
         potted.push({
           id: event.id,
           pocket: classifyPocket(beforeBall.p, event.rail, m),
@@ -96,8 +101,21 @@ export function runMultiShot(setup: TableSetup, shot: MultiShotInput): MultiShot
         else cueRailsAfterHit.push(event.rail)
         lastCueRail = { rail: event.rail, time: event.before.time }
       }
+    } else if (!pottedIds.has(event.id)) {
+      const prev = lastObjectRail.get(event.id)
+      const duplicate =
+        prev && prev.rail === event.rail && event.before.time - prev.time <= m.epsilon
+      if (!duplicate) {
+        const list = objectRails.get(event.id) ?? []
+        list.push(event.rail)
+        objectRails.set(event.id, list)
+        lastObjectRail.set(event.id, { rail: event.rail, time: event.before.time })
+      }
     }
   }
+
+  const objectRailsBeforePot: Partial<Record<BallId, Rail[]>> = {}
+  for (const [id, rails] of objectRails) objectRailsBeforePot[id] = rails
 
   const finalFrame = result.frames.at(-1)!
   const survivingBalls = setup.balls.flatMap((spec) => {
@@ -120,6 +138,7 @@ export function runMultiShot(setup: TableSetup, shot: MultiShotInput): MultiShot
     firstHit,
     cueRailsBeforeHit,
     cueRailsAfterHit,
+    objectRailsBeforePot,
     blockerContacts: [...blockerContactSet],
     nextSetup,
   }

@@ -116,4 +116,24 @@ describe('multi-shot runner and sequencing', () => {
     expect(seq.shots).toHaveLength(1)
     expect(seq.finalSetup.balls.find((b) => b.id === 'cue')).toBeUndefined()
   })
+
+  it('records object-ball rail contacts before pocketing on a 1-rail bank shot', () => {
+    const setup: TableSetup = {
+      preset: '7ft-bar',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.62, 1.16) },
+        { id: '1', role: 'target', number: 1, p: vec(0.32, 1.32) },
+      ],
+    }
+
+    const banked = runMultiShot(setup, {
+      angle: (-60.4 * Math.PI) / 180,
+      speed: 2.7,
+      tip: vec(0, 0),
+    })
+    expect(banked.status).toBe('rest')
+    expect(banked.scratched).toBe(false)
+    expect(banked.potted.map((p) => [p.id, p.pocket])).toEqual([['1', 'far-right']])
+    expect(banked.objectRailsBeforePot['1']).toEqual(['left'])
+  })
 })
