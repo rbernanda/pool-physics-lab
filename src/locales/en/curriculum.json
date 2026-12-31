@@ -166,11 +166,76 @@
       "prompt": "Pocket the 1 ball and use sidespin off the far and left rails to reach the green mid-table zone.",
       "hint": "Center follow stalls near the rail. Apply running left English (-0.40 R) with follow at 2.5 m/s to widen off the cushions."
     },
+    "kick-1rail-midpoint": {
+      "title": "1-rail midpoint escape kick",
+      "prompt": "The blocker guards the direct line. Kick off the left cushion first to make legal contact with the 1 ball without touching the blocker.",
+      "hint": "Start from the mirror/midpoint rail line, then aim slightly shorter toward you (around -56.6°) because rail grip shortens a zero-spin rebound."
+    },
+    "kick-1rail-mirror": {
+      "title": "1-rail mirror kick-pot on a hanger",
+      "prompt": "Two blockers screen the 1 ball sitting in the far-right jaws. Kick off the left cushion and drive the hanger into the gold corner.",
+      "hint": "Use the mirror line across the left cushion (around -55°) with firm center ball so the cue ball meets the hanger cleanly."
+    },
+    "kick-1rail-spin-adjust": {
+      "title": "1-rail kick with running English around traffic",
+      "prompt": "A second blocker guards the natural zero-spin rebound lane. Aim lower on the left cushion and add running English to bend around it into the 1 ball.",
+      "hint": "No zero-spin line clears both blockers. Aim deeper down the left rail (around -58°) and add right running English (+0.42 R) to widen off the cushion."
+    },
+    "kick-2rail-corner": {
+      "title": "2-rail corner snooker escape",
+      "prompt": "Escaping straight or 1-rail is blocked. Send the cue ball off the far rail then the right rail to contact the 1 ball cleanly.",
+      "hint": "Aim near 28.5° into the far cushion with light follow (+0.10 R) so the 2-rail track drops cleanly onto the 1 ball."
+    },
+    "kick-3rail-corner5": {
+      "title": "3-rail Corner-5 diamond kick",
+      "prompt": "Two blockers trap the cue ball near the corner. Use the Corner-5 system off the right, far, and left rails to contact the 1 ball.",
+      "hint": "Read the Corner-5 rail numbers (Cue 50 minus 1st rail around 20-25). Aim near 38° with running left English (-0.35 R) at 3.2 m/s."
+    },
+    "kick-2rail-plus": {
+      "title": "2-rail Plus system kick",
+      "prompt": "Two mid-table blockers screen the 1 ball. Use the Plus system off the left then far cushion to reach the target ball.",
+      "hint": "Aim near -42.5° into the left cushion with light running English (-0.25 R) at 3.0 m/s to carry around the corner into the 1 ball."
+    },
+    "bank-cross-side": {
+      "title": "Natural 1-rail cross-side bank",
+      "prompt": "Bank the 1 ball off the right cushion into the left side pocket without scratching.",
+      "hint": "Rail bounce and grip shorten the rebound compared to a pure mirror line. Aim around 125.0° at 2.5 m/s. On a real table, harder speed compresses cushions and shortens banks further."
+    },
+    "bank-cross-corner-transfer": {
+      "title": "Cross-corner bank with transfer spin",
+      "prompt": "Aim is locked slightly short of the pocket with center ball. Apply sidespin to transfer running spin onto the 1 ball and widen the bank into the gold corner.",
+      "hint": "Right English (+0.25 to +0.45 R) transfers left running spin onto the 1 ball at contact, grabbing the left cushion to carry it into the far-right pocket."
+    },
+    "bank-bar-cushion": {
+      "title": "7ft Bar-box cross-corner bank",
+      "prompt": "Compact 7ft bar cushions have lower bounce and higher grip than a 9ft tournament table. Adjust off the mirror line to bank the 1 ball into the gold corner.",
+      "hint": "Aiming on the pure mirror line (-61.9°) misses short on bar cushions. Adjust fuller toward -60.4° at 2.7 m/s to drop it cleanly."
+    },
     "two-ball-runout": {
       "title": "Far-corner 2-ball runout",
       "prompt": "Run the 1 ball then the 2 ball consecutively. Shot 2 starts from wherever your cue ball actually stops.",
       "hint1": "Hit slightly below center on the 1 ball so the cue ball holds back behind the 2 ball shot line.",
       "hint2": "The 2 ball is lined up for the opposite corner. A smooth center stroke finishes the pattern."
+    },
+    "runout-bih-two-ball": {
+      "title": "Ball-in-hand 2-ball pattern around a blocker",
+      "prompt": "Start with ball-in-hand on Shot 1. Place the cue ball to create an easy angle on the 1 ball around the blocker, then run the 2 ball.",
+      "hint1": "Place the cue ball slightly right and below the 1 ball (around 2.6 across, 4.6 up) and use soft draw (-0.35 R at 2.0 m/s) to drop into a clean line on the 2 ball.",
+      "hint2": "With the blocker clear, stroke the 2 ball smoothly into the far-left corner."
+    },
+    "runout-three-ball-bar": {
+      "title": "7ft Bar-box 3-ball runout",
+      "prompt": "Clear the 1, 2, and 3 balls in order on heavier bar-box cloth. Shorter distances reward compact draw control.",
+      "hint1": "Firm follow overruns on a 7ft table. Use medium draw (-0.35 R at 2.1 m/s) to hold cleanly for the 2 ball.",
+      "hint2": "Pocket the 2 ball with draw (-0.35 R at 2.0 m/s) to pull back into line for the 3 ball in the side pocket.",
+      "hint3": "Play a calm center-ball stroke to finish the 3 ball in the side pocket."
+    },
+    "runout-bih-tournament": {
+      "title": "9ft Tournament ball-in-hand 3-ball runout",
+      "prompt": "Start with ball-in-hand on slick tournament cloth. Place the cue ball for gentle angles and control speed across all three shots.",
+      "hint1": "Place the cue ball near (2.3 across, 4.6 up) and stroke gently with draw (-0.35 R at 1.7 m/s) so fast cloth does not carry you past the 2 ball.",
+      "hint2": "Use controlled draw (-0.35 R at 1.7 m/s) on the 2 ball to glide into a comfortable side-pocket cut on the 3 ball.",
+      "hint3": "Pocket the 3 ball smoothly at 1.6 m/s to finish the 3-ball runout."
     }
   },
   "stepPassed": "Shot {{step}} cleared",
@@ -191,7 +256,9 @@
     "unfinished": "The simulation stopped before all balls came to rest.",
     "scratch": "Scratch: the cue ball went into a pocket.",
     "missed-pot": "The target ball did not drop.",
+    "missed-contact": "The cue ball did not make legal first contact with the target ball.",
     "wrong-pocket": "The target ball went into the wrong pocket.",
+    "wrong-bank-rail": "The target ball must bank off the required cushion before dropping.",
     "hit-blocker": "A ball contacted a blocker.",
     "wrong-rails": "The cue ball did not rebound off the required rail sequence.",
     "outside-zone": "The cue ball stopped {{cm}} cm from the target zone center.",
@@ -224,6 +291,20 @@
       "stun": "Stun",
       "follow": "Rolling"
     }
+  },
+  "bih": {
+    "label": "Ball-in-hand cue placement",
+    "heading": "Ball-in-hand",
+    "modeGroup": "Table action before shot",
+    "placeCue": "Place cue",
+    "aimShot": "Aim shot",
+    "placeHelp": "Tap or drag anywhere on the felt to position the cue ball, or use the nudge buttons.",
+    "aimHelp": "Cue position is set. Tap the cloth or adjust sliders to fine-tune your shot, or switch back to Place cue anytime.",
+    "nudgeGroup": "Nudge cue ball position",
+    "nudgeLeft": "Move cue ball left",
+    "nudgeUp": "Move cue ball up",
+    "nudgeDown": "Move cue ball down",
+    "nudgeRight": "Move cue ball right"
   },
   "predictCloth": {
     "label": "Cloth prediction marker",

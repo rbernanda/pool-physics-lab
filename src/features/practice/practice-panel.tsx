@@ -21,7 +21,7 @@ import {
 import { ZoneControls } from '@/features/zone/zone-panel'
 import { Timeline } from '@/features/playback/timeline'
 import { ShotLibrary } from '@/features/library/shot-library'
-import { GhostGuide, GhostToggle } from '@/features/ghost/ghost-guide'
+import { DiamondToggle, GhostGuide, GhostToggle } from '@/features/ghost/ghost-guide'
 import { RealTableDialog } from '@/features/table/real-table-dialog'
 import { PracticeResult } from './practice-result'
 import { ShotControls } from './shot-controls'
@@ -128,7 +128,12 @@ export function Practice() {
               </option>
             ))}
           </select>
-          {editable && <GhostToggle />}
+          {editable && (
+            <div className="overlay-toggles">
+              <GhostToggle />
+              <DiamondToggle />
+            </div>
+          )}
         </div>
         {editable && <StudioModeBar />}
         {(!hasZone || !ready) && (
@@ -176,7 +181,6 @@ export function Practice() {
             <ShotLibrary />
             <RealTableDialog data={realTableData} variant="launcher" />
           </div>
-          {multiStudio && <p className="multi-phase-note">{t('multiPhase5Note')}</p>}
         </section>
       </div>
     </>

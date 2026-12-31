@@ -1,5 +1,16 @@
 import type { Locale } from '@/shared/i18n'
-import { add, ball, sub, unit, perp, vec, type Point, type Result, type Id } from '@/physics/model'
+import {
+  defaults,
+  add,
+  ball,
+  sub,
+  unit,
+  perp,
+  vec,
+  type Point,
+  type Result,
+  type Id,
+} from '@/physics/model'
 import { positions, contacts, type RailCount } from '@/domain/scenarios'
 import { useLab } from '@/state/lab-store'
 import { frameAt, sample } from '@/domain/playback'
@@ -7,6 +18,8 @@ import { format } from '@/shared/format'
 import { evaluateZone } from '@/domain/zone'
 import type { GhostContact } from '@/domain/ghost'
 import { naturalFollowDeflectionDeg } from '@/domain/cut-geometry'
+import { diamondRailLabels, liveStudioReflection } from '@/domain/diamond-systems'
+import { tableSetupFromPractice } from '@/domain/studio'
 import { project, scale, circle, gold, white, radius, rim, top, lime, ice } from './art'
 
 const mint = '#5ef2c0'
@@ -201,6 +214,65 @@ function drawDebug(c: C, s: State, time: number) {
   }
   return frame
 }
+function drawPracticeDiamondLines(c: C, s: State, ready: boolean) {
+  if (!s.setup || !s.diamondLines) return
+  const labels = diamondRailLabels('standard', defaults, false)
+  c.save()
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.font = '700 28px "Manrope Variable", Manrope, sans-serif'
+  for (const label of labels) {
+    const p = project(label.p)
+    const atSidePocket =
+      (label.rail === 'left' || label.rail === 'right') &&
+      Math.abs(label.p.y - defaults.tableLength / 2) < 1e-3
+    const sideOffset = atSidePocket ? 64 : 56
+    const x =
+      label.rail === 'left'
+        ? rim - sideOffset
+        : label.rail === 'right'
+          ? rim + 1000 + sideOffset
+          : p.x
+    const y = label.rail === 'far' ? top - 56 : label.rail === 'near' ? top + 2056 : p.y
+    c.fillStyle = '#10161add'
+    c.strokeStyle = '#7a948c'
+    c.lineWidth = 1.5
+    c.beginPath()
+    c.roundRect(x - 17, y - 17, 34, 34, 9)
+    c.fill()
+    c.stroke()
+    c.fillStyle = '#e4ede9'
+    c.fillText(label.text, x, y + 1)
+  }
+  c.restore()
+
+  if (!ready) return
+  const { tableSetup, shotInput } = tableSetupFromPractice(s.setup)
+  const refl = liveStudioReflection(tableSetup, shotInput, defaults)
+  if (!refl) return
+  c.save()
+  c.beginPath()
+  c.rect(rim, top, 1000, 2000)
+  c.clip()
+  const color = refl.kind === 'kick' ? gold : ice
+  const start = project(refl.kind === 'kick' ? refl.cueStart : refl.objectStart)
+  const cush = project(refl.cushionPoint)
+  const end = project(refl.bounceEnd)
+  line(c, [start, cush, end], color, 4, [16, 10])
+  c.save()
+  c.translate(cush.x, cush.y)
+  c.rotate(Math.PI / 4)
+  c.fillStyle = color
+  c.strokeStyle = '#07241e'
+  c.lineWidth = 3
+  c.beginPath()
+  c.rect(-10, -10, 20, 20)
+  c.fill()
+  c.stroke()
+  c.restore()
+  c.restore()
+}
+
 export function draw(c: C, s: State, time: number, locale: Locale) {
   const { shot, guess, phase, layout, baseline } = s
   const ready = phase === 'ready'
@@ -208,6 +280,7 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
   if (s.debug) return drawDebug(c, s, time)
   if (s.setup) {
     const hit = s.guide?.contact
+    drawPracticeDiamondLines(c, s, ready)
     drawZone(c, s)
     if (baseline) {
       path(c, baseline, baseline.duration, 'cue', true)

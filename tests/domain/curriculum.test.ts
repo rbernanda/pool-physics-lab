@@ -13,7 +13,7 @@ import {
   trackIds,
 } from '@/domain/curriculum'
 import { predictCueContactState } from '@/domain/cut-geometry'
-import { legalMultiSetup } from '@/domain/multi-setup'
+import { legalMultiSetup, setupModel, type TableSetup } from '@/domain/multi-setup'
 import { runMultiShot } from '@/domain/multi-shot'
 
 describe('curriculum catalog and drill solvability', () => {
@@ -29,6 +29,12 @@ describe('curriculum catalog and drill solvability', () => {
     const track2Modules = modules.filter((m) => m.track === 'track-2')
     expect(track2Modules.every((m) => m.status === 'active')).toBe(true)
     expect(drills.filter((d) => d.track === 'track-2')).toHaveLength(11)
+
+    const track3Modules = modules.filter((m) => m.track === 'track-3')
+    expect(track3Modules.every((m) => m.status === 'active')).toBe(true)
+    expect(drills.filter((d) => d.track === 'track-3')).toHaveLength(13)
+    expect(drills).toHaveLength(34)
+    expect(modules.every((m) => m.status === 'active')).toBe(true)
 
     for (const drill of drills) {
       if (isMultiDrill(drill)) {
@@ -355,6 +361,180 @@ describe('curriculum catalog and drill solvability', () => {
       const outcome2 = runMultiShot(outcome1.nextSetup, shot2)
       const eval2 = evaluateDrillStep(step2, outcome1.nextSetup, outcome2)
       expect(eval2.passed).toBe(true)
+    }
+  })
+
+  it('proves all 9 Track 3 kick and bank drills fail on default and pass cleanly on both sides', () => {
+    const rad = (deg: number) => (deg * Math.PI) / 180
+    const singleStepCases = [
+      {
+        id: 'kick-1rail-midpoint' as const,
+        solve: (mir: boolean) => ({ angle: rad(mir ? 56.6 : -56.6), speed: 2.3, tip: vec(0, 0) }),
+        expectKickWindow: true,
+      },
+      {
+        id: 'kick-1rail-mirror' as const,
+        solve: (mir: boolean) => ({ angle: rad(mir ? 54.9 : -54.9), speed: 2.8, tip: vec(0, 0) }),
+        expectKickWindow: true,
+      },
+      {
+        id: 'kick-1rail-spin-adjust' as const,
+        solve: (mir: boolean) => ({
+          angle: rad(mir ? 58.1 : -58.1),
+          speed: 2.6,
+          tip: vec(mir ? -0.42 : 0.42, 0),
+        }),
+        expectKickWindow: true,
+      },
+      {
+        id: 'kick-2rail-corner' as const,
+        solve: (mir: boolean) => ({ angle: rad(mir ? -28.5 : 28.5), speed: 2.8, tip: vec(0, 0.1) }),
+        expectKickWindow: true,
+      },
+      {
+        id: 'kick-3rail-corner5' as const,
+        solve: (mir: boolean) => ({
+          angle: rad(mir ? -38.0 : 38.0),
+          speed: 3.2,
+          tip: vec(mir ? 0.35 : -0.35, 0.1),
+        }),
+        expectKickWindow: true,
+      },
+      {
+        id: 'kick-2rail-plus' as const,
+        solve: (mir: boolean) => ({
+          angle: rad(mir ? 42.5 : -42.5),
+          speed: 3.0,
+          tip: vec(mir ? 0.25 : -0.25, 0.1),
+        }),
+        expectKickWindow: true,
+      },
+      {
+        id: 'bank-cross-side' as const,
+        solve: (mir: boolean) => ({ angle: rad(mir ? -125.0 : 125.0), speed: 2.5, tip: vec(0, 0) }),
+        expectKickWindow: false,
+      },
+      {
+        id: 'bank-cross-corner-transfer' as const,
+        solve: (mir: boolean) => ({
+          angle: rad(mir ? 62.05 : -62.05),
+          speed: 2.8,
+          tip: vec(mir ? -0.3 : 0.3, 0),
+        }),
+        expectKickWindow: false,
+      },
+      {
+        id: 'bank-bar-cushion' as const,
+        solve: (mir: boolean) => ({ angle: rad(mir ? 60.4 : -60.4), speed: 2.7, tip: vec(0, 0) }),
+        expectKickWindow: false,
+      },
+    ]
+
+    for (const c of singleStepCases) {
+      const base = drillById(c.id)!
+      if (!isMultiDrill(base)) throw new Error(`expected multi drill ${c.id}`)
+      for (const [mir, drill] of [
+        [false, base],
+        [true, mirrorDrill(base)],
+      ] as const) {
+        const step = drill.steps[0]
+        if (c.expectKickWindow) {
+          const win = aimWindowForStep(step, drill.setup)
+          expect(win.maxDeg - win.minDeg).toBeCloseTo(90, 5)
+        }
+        const defShot = initialShotForStep(step, drill.setup)
+        const defEval = evaluateDrillStep(step, drill.setup, runMultiShot(drill.setup, defShot))
+        expect(defEval.passed, `${c.id} default (mir=${mir})`).toBe(false)
+
+        const solEval = evaluateDrillStep(
+          step,
+          drill.setup,
+          runMultiShot(drill.setup, c.solve(mir)),
+        )
+        expect(solEval.passed, `${c.id} solution (mir=${mir})`).toBe(true)
+      }
+    }
+
+    // Verify bank drill rejects potting directly without hitting the required bank cushion
+    const bankDrill = drillById('bank-bar-cushion')!
+    if (!isMultiDrill(bankDrill)) throw new Error('expected bank drill')
+    const fakeDirectOutcome = {
+      ...runMultiShot(bankDrill.setup, initialShotForStep(bankDrill.steps[0], bankDrill.setup)),
+      potted: [{ id: '1', pocket: 'far-right' as const, time: 0.4 }],
+      objectRailsBeforePot: {},
+      scratched: false,
+    }
+    const directEval = evaluateDrillStep(bankDrill.steps[0], bankDrill.setup, fakeDirectOutcome)
+    expect(directEval.passed).toBe(false)
+    expect(directEval.failureCode).toBe('wrong-bank-rail')
+  })
+
+  it('proves all 3 new Track 3 mini-runouts (BIH 2-ball, 7ft Bar 3-ball, 9ft Tournament BIH 3-ball) fail on default and pass cleanly on both sides', () => {
+    const runoutCases = [
+      {
+        id: 'runout-bih-two-ball' as const,
+        preset: '9ft-club' as const,
+        bihCue: vec(0.84, 1.46),
+        steps: [
+          { speed: 2.0, tip: vec(0, -0.35) },
+          { speed: 2.0, tip: vec(0, 0) },
+        ],
+      },
+      {
+        id: 'runout-three-ball-bar' as const,
+        preset: '7ft-bar' as const,
+        steps: [
+          { speed: 2.1, tip: vec(0, -0.35) },
+          { speed: 2.0, tip: vec(0, -0.35) },
+          { speed: 1.8, tip: vec(0, 0) },
+        ],
+      },
+      {
+        id: 'runout-bih-tournament' as const,
+        preset: '9ft-tournament' as const,
+        bihCue: vec(0.74, 1.46),
+        steps: [
+          { speed: 1.7, tip: vec(0, -0.35) },
+          { speed: 1.7, tip: vec(0, -0.35) },
+          { speed: 1.6, tip: vec(0, 0) },
+        ],
+      },
+    ]
+
+    for (const c of runoutCases) {
+      const base = drillById(c.id)!
+      if (!isMultiDrill(base)) throw new Error(`expected multi drill ${c.id}`)
+      expect(base.setup.preset).toBe(c.preset)
+
+      for (const [mir, drill] of [
+        [false, base],
+        [true, mirrorDrill(base)],
+      ] as const) {
+        const m = setupModel(drill.setup)
+        const defShot = initialShotForStep(drill.steps[0], drill.setup)
+        expect(
+          evaluateDrillStep(drill.steps[0], drill.setup, runMultiShot(drill.setup, defShot)).passed,
+        ).toBe(false)
+
+        let curSetup: TableSetup = drill.setup
+        if (c.bihCue) {
+          const cuePos = mir ? vec(m.tableWidth - c.bihCue.x, c.bihCue.y) : c.bihCue
+          curSetup = {
+            ...curSetup,
+            balls: curSetup.balls.map((b) => (b.role === 'cue' ? { ...b, p: cuePos } : b)),
+          }
+        }
+
+        for (let i = 0; i < drill.steps.length; i++) {
+          const step = drill.steps[i]
+          const init = initialShotForStep(step, curSetup)
+          const cfg = c.steps[i]
+          const out = runMultiShot(curSetup, { ...init, speed: cfg.speed, tip: cfg.tip })
+          const ev = evaluateDrillStep(step, curSetup, out)
+          expect(ev.passed, `${c.id} step ${i + 1} (mir=${mir})`).toBe(true)
+          curSetup = out.nextSetup
+        }
+      }
     }
   })
 })

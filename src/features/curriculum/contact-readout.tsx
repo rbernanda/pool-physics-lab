@@ -26,7 +26,7 @@ export function ContactReadout({
     return multiGhostContact(session.currentSetup, session.shotInput, session.lastOutcome).contact
   }, [revealed, session.currentSetup, session.shotInput, session.lastOutcome])
 
-  if (!step.targetBall) return null
+  if (!step.targetBall || step.requiredCueRailsBeforeHit?.length) return null
 
   const showOverlap =
     (step.aimMode !== 'locked' && (session.hintRevealed || revealed)) ||

@@ -22,7 +22,15 @@ export type TrackId = 'track-1' | 'track-2' | 'track-3'
 export type DrillKind = 'prediction' | 'execute' | 'multi-shot' | 'predict-cloth'
 export type AimMode = 'prealigned' | 'manual' | 'locked'
 export type TipMode = 'vertical' | 'full' | 'locked'
-export type GuideOverlayMode = 'ghost-tangent' | 'tangent-only' | 'follow-30' | 'throw'
+export type GuideOverlayMode =
+  | 'ghost-tangent'
+  | 'tangent-only'
+  | 'follow-30'
+  | 'throw'
+  | 'kick-mirror'
+  | 'kick-corner5'
+  | 'kick-plus'
+  | 'bank-mirror'
 
 export type MultiDrillId =
   | 'aim-half-ball-intro'
@@ -44,7 +52,19 @@ export type MultiDrillId =
   | 'gearing-outside-english'
   | 'sit-throw-pocket'
   | 'sidespin-running-vs-check'
+  | 'kick-1rail-midpoint'
+  | 'kick-1rail-mirror'
+  | 'kick-1rail-spin-adjust'
+  | 'kick-2rail-corner'
+  | 'kick-3rail-corner5'
+  | 'kick-2rail-plus'
+  | 'bank-cross-side'
+  | 'bank-cross-corner-transfer'
+  | 'bank-bar-cushion'
   | 'two-ball-runout'
+  | 'runout-bih-two-ball'
+  | 'runout-three-ball-bar'
+  | 'runout-bih-tournament'
 
 export type PredictionDrillId = 'sidespin-2rail' | 'sidespin-3rail'
 export type DrillId = MultiDrillId | PredictionDrillId
@@ -83,15 +103,44 @@ export type DrillHintKey =
   | 'drills.gearing-outside-english.hint'
   | 'drills.sit-throw-pocket.hint'
   | 'drills.sidespin-running-vs-check.hint'
+  | 'drills.kick-1rail-midpoint.hint'
+  | 'drills.kick-1rail-mirror.hint'
+  | 'drills.kick-1rail-spin-adjust.hint'
+  | 'drills.kick-2rail-corner.hint'
+  | 'drills.kick-3rail-corner5.hint'
+  | 'drills.kick-2rail-plus.hint'
+  | 'drills.bank-cross-side.hint'
+  | 'drills.bank-cross-corner-transfer.hint'
+  | 'drills.bank-bar-cushion.hint'
   | 'drills.two-ball-runout.hint1'
   | 'drills.two-ball-runout.hint2'
+  | 'drills.runout-bih-two-ball.hint1'
+  | 'drills.runout-bih-two-ball.hint2'
+  | 'drills.runout-three-ball-bar.hint1'
+  | 'drills.runout-three-ball-bar.hint2'
+  | 'drills.runout-three-ball-bar.hint3'
+  | 'drills.runout-bih-tournament.hint1'
+  | 'drills.runout-bih-tournament.hint2'
+  | 'drills.runout-bih-tournament.hint3'
 
 export type DrillStep = {
   targetBall?: BallId
   targetPocket?: PocketId
   zone?: { center: Point; radius: number }
-  /** Required cue rail sequence (for single-ball lag or kick drills). */
+  /** Required cue rail sequence across the shot (for lag or post-hit rail route drills). */
   requiredCueRails?: Rail[]
+  /** Required cue rail sequence strictly BEFORE first ball contact (for kick drills). */
+  requiredCueRailsBeforeHit?: Rail[]
+  /** Require legal first contact with targetBall without requiring a pot (kick escapes). */
+  requireContactOnly?: boolean
+  /** Required object-ball rail sequence strictly before pocketing (for bank drills). */
+  requiredObjectRails?: Rail[]
+  /** Cushion used for 1-rail mirror kick or bank sight-line overlays. */
+  kickRail?: Rail
+  /** Optional reference launch angle (radians) drawn for multi-rail diamond system guides. */
+  guideAngleRad?: number
+  /** Allow free cue-ball placement on the felt before shooting this step. */
+  ballInHand?: boolean
   /** Tolerance radius in meters for predict-cloth drills. */
   predictRadius?: number
   nextShape?: {
@@ -145,7 +194,9 @@ export type StepFailureCode =
   | 'unfinished'
   | 'scratch'
   | 'missed-pot'
+  | 'missed-contact'
   | 'wrong-pocket'
+  | 'wrong-bank-rail'
   | 'hit-blocker'
   | 'wrong-rails'
   | 'outside-zone'
@@ -213,11 +264,36 @@ export const modules: readonly ModuleDefinition[] = [
     status: 'active',
     drillIds: ['sidespin-2rail', 'sidespin-3rail', 'sidespin-running-vs-check'],
   },
-  // Track 3: Systems, Escapes & Runouts (League / Serious)
-  { id: 'mini-runouts', track: 'track-3', status: 'active', drillIds: ['two-ball-runout'] },
-  { id: 'one-rail-kicks', track: 'track-3', status: 'coming-soon', drillIds: [] },
-  { id: 'multi-rail-kicks', track: 'track-3', status: 'coming-soon', drillIds: [] },
-  { id: 'bank-shots', track: 'track-3', status: 'coming-soon', drillIds: [] },
+  // Track 3: Systems, Escapes & Runouts (League / Serious) - all 4 modules active in Phase 5
+  {
+    id: 'one-rail-kicks',
+    track: 'track-3',
+    status: 'active',
+    drillIds: ['kick-1rail-midpoint', 'kick-1rail-mirror', 'kick-1rail-spin-adjust'],
+  },
+  {
+    id: 'multi-rail-kicks',
+    track: 'track-3',
+    status: 'active',
+    drillIds: ['kick-2rail-corner', 'kick-3rail-corner5', 'kick-2rail-plus'],
+  },
+  {
+    id: 'bank-shots',
+    track: 'track-3',
+    status: 'active',
+    drillIds: ['bank-cross-side', 'bank-cross-corner-transfer', 'bank-bar-cushion'],
+  },
+  {
+    id: 'mini-runouts',
+    track: 'track-3',
+    status: 'active',
+    drillIds: [
+      'two-ball-runout',
+      'runout-bih-two-ball',
+      'runout-three-ball-bar',
+      'runout-bih-tournament',
+    ],
+  },
 ]
 
 /** Build an exact cut-angle setup: cue sits `distance` behind the ghost ball at `cutDeg` from shot line. */
@@ -922,7 +998,309 @@ export const drills: readonly DrillDefinition[] = [
     studioHandoff: true,
   },
 
-  // Track 3 · Module 1: Multi-Shot Runout
+  // Track 3 · Module 1: 1-Rail Kicks
+  {
+    id: 'kick-1rail-midpoint',
+    track: 'track-3',
+    moduleId: 'one-rail-kicks',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.54, 0.42) },
+        { id: '1', role: 'target', number: 1, p: vec(0.54, 1.32) },
+        { id: 'b1', role: 'blocker', p: vec(0.54, 0.87) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        requiredCueRailsBeforeHit: ['left'],
+        requireContactOnly: true,
+        forbidBlockerContact: true,
+        kickRail: 'left',
+        aimMode: 'manual',
+        tipMode: 'locked',
+        fixedAngleRad: (-44 * Math.PI) / 180,
+        defaultSpeed: 2.3,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.kick-1rail-midpoint.hint',
+        showGuideInitially: false,
+        guideOverlay: 'kick-mirror',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'kick-1rail-mirror',
+    track: 'track-3',
+    moduleId: 'one-rail-kicks',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.55, 1.32) },
+        { id: '1', role: 'target', number: 1, p: vec(1.16, 2.43) },
+        { id: 'b1', role: 'blocker', p: vec(0.86, 1.88) },
+        { id: 'b2', role: 'blocker', p: vec(0.76, 1.98) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        requiredCueRailsBeforeHit: ['left'],
+        forbidBlockerContact: true,
+        kickRail: 'left',
+        aimMode: 'manual',
+        tipMode: 'locked',
+        fixedAngleRad: (-44 * Math.PI) / 180,
+        defaultSpeed: 2.8,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.kick-1rail-mirror.hint',
+        showGuideInitially: false,
+        guideOverlay: 'kick-mirror',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'kick-1rail-spin-adjust',
+    track: 'track-3',
+    moduleId: 'one-rail-kicks',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.54, 0.38) },
+        { id: '1', role: 'target', number: 1, p: vec(0.62, 1.62) },
+        { id: 'b1', role: 'blocker', p: vec(0.58, 1.0) },
+        { id: 'b2', role: 'blocker', p: vec(0.28, 1.1) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        requiredCueRailsBeforeHit: ['left'],
+        requireContactOnly: true,
+        forbidBlockerContact: true,
+        kickRail: 'left',
+        aimMode: 'manual',
+        tipMode: 'full',
+        fixedAngleRad: (-46 * Math.PI) / 180,
+        defaultSpeed: 2.6,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.kick-1rail-spin-adjust.hint',
+        showGuideInitially: false,
+        guideOverlay: 'kick-mirror',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 3 · Module 2: 2-Rail & 3-Rail Diamond Kicks
+  {
+    id: 'kick-2rail-corner',
+    track: 'track-3',
+    moduleId: 'multi-rail-kicks',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.32, 1.55) },
+        { id: '1', role: 'target', number: 1, p: vec(0.95, 1.38) },
+        { id: 'b1', role: 'blocker', p: vec(0.64, 1.46) },
+        { id: 'b2', role: 'blocker', p: vec(0.64, 1.62) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        requiredCueRailsBeforeHit: ['far', 'right'],
+        requireContactOnly: true,
+        forbidBlockerContact: true,
+        aimMode: 'manual',
+        tipMode: 'full',
+        fixedAngleRad: (18 * Math.PI) / 180,
+        guideAngleRad: (28.5 * Math.PI) / 180,
+        defaultSpeed: 2.8,
+        defaultTip: vec(0, 0.1),
+        hintKey: 'drills.kick-2rail-corner.hint',
+        showGuideInitially: false,
+        guideOverlay: 'kick-plus',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'kick-3rail-corner5',
+    track: 'track-3',
+    moduleId: 'multi-rail-kicks',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.22, 0.32) },
+        { id: '1', role: 'target', number: 1, p: vec(0.28, 0.96) },
+        { id: 'b1', role: 'blocker', p: vec(0.25, 0.62) },
+        { id: 'b2', role: 'blocker', p: vec(0.14, 0.62) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        requiredCueRailsBeforeHit: ['right', 'far', 'left'],
+        requireContactOnly: true,
+        forbidBlockerContact: true,
+        aimMode: 'manual',
+        tipMode: 'full',
+        fixedAngleRad: (27 * Math.PI) / 180,
+        guideAngleRad: (38 * Math.PI) / 180,
+        defaultSpeed: 3.2,
+        defaultTip: vec(0, 0.1),
+        hintKey: 'drills.kick-3rail-corner5.hint',
+        showGuideInitially: false,
+        guideOverlay: 'kick-corner5',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'kick-2rail-plus',
+    track: 'track-3',
+    moduleId: 'multi-rail-kicks',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.82, 0.65) },
+        { id: '1', role: 'target', number: 1, p: vec(0.95, 1.88) },
+        { id: 'b1', role: 'blocker', p: vec(0.88, 1.25) },
+        { id: 'b2', role: 'blocker', p: vec(0.76, 1.38) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        requiredCueRailsBeforeHit: ['left', 'far'],
+        requireContactOnly: true,
+        forbidBlockerContact: true,
+        aimMode: 'manual',
+        tipMode: 'full',
+        fixedAngleRad: (-32 * Math.PI) / 180,
+        guideAngleRad: (-42.5 * Math.PI) / 180,
+        defaultSpeed: 3.0,
+        defaultTip: vec(0, 0.1),
+        hintKey: 'drills.kick-2rail-plus.hint',
+        showGuideInitially: false,
+        guideOverlay: 'kick-plus',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 3 · Module 3: Bank Shots
+  {
+    id: 'bank-cross-side',
+    track: 'track-3',
+    moduleId: 'bank-shots',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.68, 1.72) },
+        { id: '1', role: 'target', number: 1, p: vec(0.96, 1.56) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'side-left',
+        requiredObjectRails: ['right'],
+        kickRail: 'right',
+        aimMode: 'manual',
+        tipMode: 'locked',
+        fixedAngleRad: (121 * Math.PI) / 180,
+        defaultSpeed: 2.5,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.bank-cross-side.hint',
+        showGuideInitially: false,
+        guideOverlay: 'bank-mirror',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'bank-cross-corner-transfer',
+    track: 'track-3',
+    moduleId: 'bank-shots',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.76, 1.54) },
+        { id: '1', role: 'target', number: 1, p: vec(0.42, 1.72) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        requiredObjectRails: ['left'],
+        kickRail: 'left',
+        aimMode: 'locked',
+        tipMode: 'full',
+        fixedAngleRad: (-62.05 * Math.PI) / 180,
+        defaultSpeed: 2.8,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.bank-cross-corner-transfer.hint',
+        showGuideInitially: false,
+        guideOverlay: 'bank-mirror',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'bank-bar-cushion',
+    track: 'track-3',
+    moduleId: 'bank-shots',
+    kind: 'execute',
+    setup: {
+      preset: '7ft-bar',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.62, 1.16) },
+        { id: '1', role: 'target', number: 1, p: vec(0.32, 1.32) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        requiredObjectRails: ['left'],
+        kickRail: 'left',
+        aimMode: 'manual',
+        tipMode: 'locked',
+        fixedAngleRad: (-61.9 * Math.PI) / 180,
+        defaultSpeed: 2.7,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.bank-bar-cushion.hint',
+        showGuideInitially: false,
+        guideOverlay: 'bank-mirror',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 3 · Module 4: Multi-Shot Mini-Runouts
   {
     id: 'two-ball-runout',
     track: 'track-3',
@@ -963,6 +1341,188 @@ export const drills: readonly DrillDefinition[] = [
         defaultSpeed: 2.0,
         defaultTip: vec(0, 0),
         hintKey: 'drills.two-ball-runout.hint2',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'runout-bih-two-ball',
+    track: 'track-3',
+    moduleId: 'mini-runouts',
+    kind: 'multi-shot',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.65, 1.4) },
+        { id: '1', role: 'target', number: 1, p: vec(0.92, 1.88) },
+        { id: '2', role: 'target', number: 2, p: vec(0.35, 2.02) },
+        { id: 'b1', role: 'blocker', p: vec(0.65, 1.98) },
+      ],
+    },
+    steps: [
+      {
+        ballInHand: true,
+        targetBall: '1',
+        targetPocket: 'far-right',
+        forbidBlockerContact: true,
+        nextShape: {
+          targetBall: '2',
+          pocket: 'far-left',
+          criteria: {
+            maxCutDeg: 50,
+            maxCueToTarget: 1.15,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.2,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.runout-bih-two-ball.hint1',
+        showGuideInitially: false,
+      },
+      {
+        targetBall: '2',
+        targetPocket: 'far-left',
+        forbidBlockerContact: true,
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.0,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.runout-bih-two-ball.hint2',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'runout-three-ball-bar',
+    track: 'track-3',
+    moduleId: 'mini-runouts',
+    kind: 'multi-shot',
+    setup: {
+      preset: '7ft-bar',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.58, 0.96) },
+        { id: '1', role: 'target', number: 1, p: vec(0.74, 1.48) },
+        { id: '2', role: 'target', number: 2, p: vec(0.28, 1.54) },
+        { id: '3', role: 'target', number: 3, p: vec(0.74, 0.92) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        nextShape: {
+          targetBall: '2',
+          pocket: 'far-left',
+          criteria: {
+            maxCutDeg: 55,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.6,
+        defaultTip: vec(0, 0.3),
+        hintKey: 'drills.runout-three-ball-bar.hint1',
+        showGuideInitially: false,
+      },
+      {
+        targetBall: '2',
+        targetPocket: 'far-left',
+        nextShape: {
+          targetBall: '3',
+          pocket: 'side-right',
+          criteria: {
+            maxCutDeg: 55,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.0,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.runout-three-ball-bar.hint2',
+        showGuideInitially: false,
+      },
+      {
+        targetBall: '3',
+        targetPocket: 'side-right',
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 1.8,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.runout-three-ball-bar.hint3',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'runout-bih-tournament',
+    track: 'track-3',
+    moduleId: 'mini-runouts',
+    kind: 'multi-shot',
+    setup: {
+      preset: '9ft-tournament',
+      balls: [
+        { id: 'cue', role: 'cue', p: vec(0.55, 1.38) },
+        { id: '1', role: 'target', number: 1, p: vec(0.94, 1.92) },
+        { id: '2', role: 'target', number: 2, p: vec(0.36, 1.98) },
+        { id: '3', role: 'target', number: 3, p: vec(0.92, 1.24) },
+      ],
+    },
+    steps: [
+      {
+        ballInHand: true,
+        targetBall: '1',
+        targetPocket: 'far-right',
+        nextShape: {
+          targetBall: '2',
+          pocket: 'far-left',
+          criteria: {
+            maxCutDeg: 55,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.5,
+        defaultTip: vec(0, 0.3),
+        hintKey: 'drills.runout-bih-tournament.hint1',
+        showGuideInitially: false,
+      },
+      {
+        targetBall: '2',
+        targetPocket: 'far-left',
+        nextShape: {
+          targetBall: '3',
+          pocket: 'side-right',
+          criteria: {
+            maxCutDeg: 55,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 1.8,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.runout-bih-tournament.hint2',
+        showGuideInitially: false,
+      },
+      {
+        targetBall: '3',
+        targetPocket: 'side-right',
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 1.6,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.runout-bih-tournament.hint3',
         showGuideInitially: false,
       },
     ],
@@ -1020,6 +1580,9 @@ export function mirrorDrill(drill: MultiDrillDef): MultiDrillDef {
       ...step,
       targetPocket: step.targetPocket ? mirrorPocket(step.targetPocket) : undefined,
       requiredCueRails: step.requiredCueRails?.map(mirrorRail),
+      requiredCueRailsBeforeHit: step.requiredCueRailsBeforeHit?.map(mirrorRail),
+      requiredObjectRails: step.requiredObjectRails?.map(mirrorRail),
+      kickRail: step.kickRail ? mirrorRail(step.kickRail) : undefined,
       zone: step.zone
         ? { center: mirrorPoint(step.zone.center), radius: step.zone.radius }
         : undefined,
@@ -1036,6 +1599,7 @@ export function mirrorDrill(drill: MultiDrillDef): MultiDrillDef {
       defaultTip: vec(-step.defaultTip.x, step.defaultTip.y),
       aimOffsetRad: step.aimOffsetRad ? -step.aimOffsetRad : undefined,
       fixedAngleRad: step.fixedAngleRad ? -step.fixedAngleRad : undefined,
+      guideAngleRad: step.guideAngleRad ? -step.guideAngleRad : undefined,
     })),
   }
 }
@@ -1063,12 +1627,26 @@ export function initialShotForStep(step: DrillStep, setup: TableSetup): MultiSho
   }
 }
 
-/** Return focused +/-25 deg aim bounds around the target ball for manual aiming drills. */
+/** Return focused +/-25 deg aim bounds around the target ball (or +/-45 deg around cushion aim for kicks). */
 export function aimWindowForStep(
   step: DrillStep,
   setup: TableSetup,
 ): { minDeg: number; maxDeg: number; centerDeg: number } {
-  if (step.aimMode === 'locked' || !step.targetBall) {
+  if (step.aimMode === 'locked') {
+    return { minDeg: -180, maxDeg: 180, centerDeg: 0 }
+  }
+  if (step.requiredCueRailsBeforeHit && step.requiredCueRailsBeforeHit.length > 0) {
+    const centerDeg =
+      step.fixedAngleRad !== undefined
+        ? Math.round(((step.fixedAngleRad * 180) / Math.PI) * 10) / 10
+        : 0
+    return {
+      centerDeg,
+      minDeg: Math.max(-180, centerDeg - 45),
+      maxDeg: Math.min(180, centerDeg + 45),
+    }
+  }
+  if (!step.targetBall) {
     return { minDeg: -180, maxDeg: 180, centerDeg: 0 }
   }
   const cue = setup.balls.find((b) => b.role === 'cue')
@@ -1096,6 +1674,13 @@ export function evaluateDrillStep(
     return { passed: false, failureCode: 'hit-blocker' }
   }
 
+  if (step.requiredCueRailsBeforeHit && step.requiredCueRailsBeforeHit.length > 0) {
+    const matched = step.requiredCueRailsBeforeHit.every(
+      (rail, i) => outcome.cueRailsBeforeHit[i] === rail,
+    )
+    if (!matched) return { passed: false, failureCode: 'wrong-rails' }
+  }
+
   if (step.requiredCueRails && step.requiredCueRails.length > 0) {
     const allRails = [...outcome.cueRailsBeforeHit, ...outcome.cueRailsAfterHit]
     const matched = step.requiredCueRails.every((rail, i) => allRails[i] === rail)
@@ -1103,10 +1688,21 @@ export function evaluateDrillStep(
   }
 
   if (step.targetBall) {
-    const pottedTarget = outcome.potted.find((p) => p.id === step.targetBall)
-    if (!pottedTarget) return { passed: false, failureCode: 'missed-pot' }
-    if (step.targetPocket && pottedTarget.pocket !== step.targetPocket) {
-      return { passed: false, failureCode: 'wrong-pocket' }
+    if (step.requireContactOnly) {
+      if (outcome.firstHit !== step.targetBall) {
+        return { passed: false, failureCode: 'missed-contact' }
+      }
+    } else {
+      const pottedTarget = outcome.potted.find((p) => p.id === step.targetBall)
+      if (!pottedTarget) return { passed: false, failureCode: 'missed-pot' }
+      if (step.targetPocket && pottedTarget.pocket !== step.targetPocket) {
+        return { passed: false, failureCode: 'wrong-pocket' }
+      }
+      if (step.requiredObjectRails && step.requiredObjectRails.length > 0) {
+        const objRails = outcome.objectRailsBeforePot[step.targetBall] ?? []
+        const matched = step.requiredObjectRails.every((rail, i) => objRails[i] === rail)
+        if (!matched) return { passed: false, failureCode: 'wrong-bank-rail' }
+      }
     }
   }
 

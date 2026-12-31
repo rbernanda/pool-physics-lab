@@ -5,6 +5,7 @@
   "moveCanvas": "Tap a ball to select and drag it to a new position",
   "targetCanvas": "Tap or drag the cloth to place the target zone",
   "curriculumCanvas": "Pool drill table, tap or drag the cloth to adjust aim",
+  "bihCanvas": "Pool drill table, tap or drag the cloth to place the cue ball",
   "predictClothCanvas": "Pool drill table, tap or drag the cloth to place your cue-ball stop prediction",
   "canvas": "Pool table, tap the far rail to choose a diamond"
 }

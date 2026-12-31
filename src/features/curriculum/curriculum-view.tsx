@@ -101,10 +101,15 @@ export function CurriculumView({ legend }: { legend?: React.ReactNode }) {
             <MultiTable />
           </div>
           <div className="intro curriculum-intro">
-            <div className="spread">
-              <span className="curriculum-module-label">
-                {t(`modules.${session.drill.moduleId}`)}
-              </span>
+            <div className="spread curriculum-meta-row">
+              <div className="row curriculum-meta-tags">
+                <span className="curriculum-module-label">
+                  {t(`modules.${session.drill.moduleId}`)}
+                </span>
+                {session.drill.setup.preset !== '9ft-club' && (
+                  <span className="preset-pill">{t(`presets.${session.drill.setup.preset}`)}</span>
+                )}
+              </div>
               {session.drill.steps.length > 1 && (
                 <span className="step-pill">
                   {t('stepOf', {

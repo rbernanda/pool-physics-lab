@@ -80,7 +80,9 @@ test('land on Track 1 Module 1 half-ball cut, inspect Contact Readout & Real-Tab
   const map = page.getByRole('dialog')
   await expect(map).toContainText('Dikuasai')
   await expect(map).toContainText('Kontrol laju & natural roll')
-  await expect(map).toContainText('Segera hadir')
+  await expect(map).toContainText('Kick 1 rail')
+  await expect(map).toContainText('Bank shot')
+  await expect(map).not.toContainText('Segera hadir')
   await page.screenshot({ path: 'test-results/curriculum-map-' + info.project.name + '.png' })
   await page.keyboard.press('Escape')
 

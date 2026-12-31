@@ -2,10 +2,25 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { CircleDashed } from 'lucide-react'
 import { cutFractionId } from '@/domain/cut-geometry'
-import { useLab, toggleGuide } from '@/state/lab-store'
+import { useLab, toggleDiamondLines, toggleGuide } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
 import { format } from '@/shared/format'
 import './guide.css'
+
+function DiamondRayMark() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <polygon points="10,2.5 13.5,6 10,9.5 6.5,6" fill="currentColor" />
+      <polyline
+        points="3.5,16.5 10,9.5 16.5,16.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeDasharray="2.5 2"
+      />
+    </svg>
+  )
+}
 
 export function GhostToggle() {
   const enabled = useLab((s) => !!s.guide || !!s.multiStudio?.guide)
@@ -13,6 +28,22 @@ export function GhostToggle() {
     <button type="button" className="ghost-toggle" aria-pressed={enabled} onClick={toggleGuide}>
       <CircleDashed aria-hidden="true" />
       Ghost Ball
+    </button>
+  )
+}
+
+export function DiamondToggle() {
+  const { t } = useTranslation('ghost')
+  const enabled = useLab((s) => s.diamondLines)
+  return (
+    <button
+      type="button"
+      className="ghost-toggle diamond-toggle"
+      aria-pressed={enabled}
+      onClick={toggleDiamondLines}
+    >
+      <DiamondRayMark />
+      {t('diamondLines')}
     </button>
   )
 }

@@ -100,6 +100,5 @@
   "multiPotted": "Bola {{balls}} masuk.",
   "multiNoPot": "Belum ada bola sasaran masuk.",
   "cueInZone": "Bola putih di dalam zona target",
-  "cueOutZone": "Bola putih di luar zona target",
-  "multiPhase5Note": "Link berbagi dan simpan koleksi multi-bola hadir di Fase 5. Kartu meja nyata dan banding Rute A/B aktif di semua posisi."
+  "cueOutZone": "Bola putih di luar zona target"
 }
