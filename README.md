@@ -1,12 +1,14 @@
 # Pool Physics Lab
 
-A bilingual, browser-only 9-foot pool practice table for learning where the cue ball goes after a cut. It pairs a deterministic planar physics kernel (`planar-1`) with scored 2nd- and 3rd-rail prediction drills, an editable two-ball sandbox, an isolated cue-deflection lab (`deflection-1`), physics debugging with CSV export, and real-table and video validation tools.
+A bilingual, browser-only pool physics trainer for beginners building core cue-ball feel and league players drilling multi-ball shape, throw, diamond kick systems, banks, and mini-runouts.
 
-All fonts (`Fraunces Variable` and `Manrope Variable`), artwork, physics, and coaching run locally in the browser with no account, backend API, or runtime network fetches beyond serving the static app.
+It combines two deterministic SI rigid-sphere kernels (`planar-1` for backward-compatible 2-ball drills and validation journals, and `planar-2` for N-ball continuous-collision setups across four table presets) with a 3-track interactive curriculum (12 modules, 34 calibrated drills), a multi-ball Practice Studio, and an isolated Advanced Physics Lab (`deflection-1`, real-table validation, video analysis, and opt-in Physics Debug).
+
+All fonts (`Fraunces Variable` and `Manrope Variable`), felt artwork, physics, and coaching run locally in the browser with no account, backend API, or runtime network requests beyond serving static assets.
 
 Live build: [pool-physics-lab.acappemenang.workers.dev](https://pool-physics-lab.acappemenang.workers.dev)
 
-![2nd-rail prediction drill in dark mode showing the solid cue path, dashed green guess at 2.3 diamonds, dotted opposite-spin comparison path, error summary, and playback timeline](docs/screenshots/prediction-2nd-rail.webp)
+![Pool Physics Lab Curriculum landing view in dark mode showing the Track 1 half-ball cut drill, Contact Readout cut-overlap diagram and arrival pill, Ghost Ball tangent guide, and Curriculum, Studio, and Lab navigation](docs/screenshots/curriculum-hero.webp)
 
 ## Local setup and deployment
 
@@ -40,99 +42,94 @@ GitHub Actions workflows automate verification and publishing:
 
 ## Language and theme
 
-Use the language dropdown (`ID` / `EN`) in the header to switch between Bahasa Indonesia (`id`, default) and English (`en`), and the sun/moon button to toggle between the dark default theme and the light theme. Both choices persist locally (`pool-physics-lab:language`, `pool-physics-lab:theme`) and update table labels, diamond numerals, legends, coaching, inspector readouts, and dialogs in place without resetting the active shot, comparison, or progress.
+Use the header language selector (`ID` / `EN`) to switch between Bahasa Indonesia (`id`, default) and English (`en`), and the sun/moon button to toggle between dark and light themes. Both preferences persist locally (`pool-physics-lab:language`, `pool-physics-lab:theme`) and update table labels, diamond coordinates, coaching copy, readouts, and dialogs in place without resetting shots, playback, or progress.
 
-![Light theme and default Bahasa Indonesia interface on a 2nd-rail prediction drill with spin comparison](docs/screenshots/light-theme.webp)
+![Light theme and default Bahasa Indonesia interface on the Track 3 Ball-in-Hand 2-ball pattern drill showing Place cue and Aim shot controls, diamond coordinates, and keyboard nudges](docs/screenshots/light-theme.webp)
 
-## Core modes and tools
+## Product workspace
 
-### Prediction drills
+### 1. Curriculum (3 tracks, 12 modules, 34 drills)
 
-Open **Prediksi** / **Prediction** to guess where the cue ball contacts the target rail after potting the 1 ball into the gold pocket.
+Pool Physics Lab opens directly onto the active or next recommended drill on the live table. All three tracks are unlocked from day one with mirror-aware mastery: every drill ships with left and right mirror variants, and passing both sides cleanly without pre-shot hints or retries earns **Mastered**.
 
-- **2nd-rail mode** focuses on the far half of the table across ten scored layouts (five cuts and their mirrors), each playable with left or right sidespin. Tap the far rail, drag the green marker, or use the slider and `±` buttons in 0.1-diamond steps.
-- After shooting, compare the solid cue path against your dashed guess, read the signed error and deflection explanation, inspect cushion normals under **Detail kontak** / **Contact details**, cycle playback speed (1×, 0.5×, 0.25×), or choose **Bandingkan spin** / **Compare spin** to overlay the opposite spin against a dotted previous path.
-- **Ulangi** / **Replay** animates again without counting another attempt. **Progres** / **Progress** tracks completed counts, mean absolute error, and directional bias.
+![Curriculum map modal showing recommended next drill, Track 1 modules, drill mechanics, and per-drill mastery status](docs/screenshots/curriculum-map.webp)
 
-### Multi-rail prediction
+| Track | Focus | Modules (drills) |
+| --- | --- | --- |
+| **Track 1: Core feel** | Beginners building aim, stun, follow, draw, and speed before touching sidespin | Aiming & cut thickness (3), 90° tangent & stop shot (2), 30° follow & draw control (3), Speed control & natural roll (2) |
+| **Track 2: Cue-ball control & shape** | Multi-ball shape, blockers, throw, and rail sidespin | Next-ball shape (3), Traffic & blocker avoidance (2), Cut-induced & spin-induced throw (3), Running vs. reverse rail sidespin (3) |
+| **Track 3: Systems & runouts** | Kick systems, banks, and 2-3 ball consecutive patterns | 1-rail kicks (3), 2-3 rail Corner-5 & Plus kicks (3), Bank shots & bar-box cushions (3), 2-3 ball mini-runouts with fixed and Ball-in-Hand openings (4) |
 
-Switch to **Prediksi -> Rail ke-3** / **Prediction -> 3rd rail** to view the full table across ten scored 3rd-rail layouts. Follow the white guide through the first long-rail rebound and far-rail contact, then predict the next contact on the opposite numbered long rail (0 at the far end, 4 at the side pocket, 8 near the shooter; positive error means closer to the shooter). Second-rail and third-rail progress statistics are tracked separately.
+Drills combine four interactive mechanics:
 
-![3rd-rail multi-rail prediction drill on the full 9-foot table showing numbered long-rail diamonds from 0 to 8, result error card, and playback controls](docs/screenshots/prediction-3rd-rail.webp)
+- **Cloth prediction (`predict-cloth`)**: Tap or drag on the felt (or drop and nudge with the keyboard) where the cue ball will finish under pure stun vs. 30° natural follow, then compare against the simulated path and cyan slide-to-roll transition diamonds.
+- **Rail prediction**: Scored 2nd- and 3rd-rail sidespin prediction drills with signed diamond error, opposite-spin comparison, and dedicated MAE/bias statistics.
+- **Shot execution**: Solve cut-thickness, stun/draw/follow, next-ball shape-angle wedge, blocker-avoidance, CIT/gearing/SIT throw, 1-3 rail kick escape/pot, and rail-before-pot bank challenges.
+- **Multi-shot mini-runouts**: 2-3 ball patterns where Shot 2 and Shot 3 start from wherever the cue ball actually came to rest. Includes free Step 1 **Ball-in-Hand** (`Place cue` / `Aim shot`) drills plus `7ft Bar` and `9ft Tournament` table variants. Missing Shot 2 or 3 lets you retry that exact lie to learn the shot, while mastery requires an unbroken clean run from Shot 1.
 
-### Free practice
+![Track 1 cloth-prediction drill post-shot showing the 30-degree natural follow mint guide, 90-degree cyan tangent line, cyan slide-to-roll diamond, Contact Readout with cut overlap and throw, and distance feedback](docs/screenshots/track1-follow30.webp)
 
-Switch to **Latihan bebas** / **Free practice** for an editable two-ball sandbox on the full 9-foot table:
+![Track 2 2-rail escape around a charcoal blocker showing the post-shot 2-rail cue path clearing the obstacle into the green next-ball shape-angle wedge on the 2 ball](docs/screenshots/track2-shape-blocker.webp)
 
-- Drag either ball, tap the cloth to aim, drag the tip on the front-view ball (or pick from the 9-point grid), and adjust power or cloth friction.
-- Use the preset menu for the default cut, straight **Draw**, **Stop**, and **Follow** drills, or the guided far-rail-first example.
-- Pin a baseline with **Simpan acuan** / **Save baseline** (dotted blue cue and pink 1-ball paths) to compare power, tip, or spin changes side by side. Moving either ball clears the baseline.
-- Open companion labs from the **Alat lab** / **Studio tools** deck below the shot controls (**Shot library**, **Squirt & Swerve**, **Table validation**, and **Video analysis**).
+![Track 3 3-rail Corner-5 diamond kick drill with hint active showing Corner-5 rail diamond badges, 3-rail geometric sight-line, two-ball snooker wall, and full tip control](docs/screenshots/track3-corner5.webp)
 
-![Free practice editable setup showing a shared rail-first shot with Ghost Ball tangent lines, an 8 cm target zone, aim, power, cloth friction, tip contact pad, and the Studio tools deck](docs/screenshots/free-practice.webp)
+#### Set up on a real table
 
-### Position play
+Every drill and Practice Studio layout includes a compact **Di meja nyata** / **On real table** card translating the exact table position into pool-hall measurements: 4×8 diamond coordinates from the near-left corner, tip contact in quarter-tip increments, qualitative speed bands (`Soft`, `Pocket speed`, `Medium`, `Firm`), and an expandable SI table (`cm`, `m/s`, and cloth friction).
 
-Turn on **Zona target** / **Target zone** in Free practice to add an 8, 16, or 24 cm landing zone (try **Lurus · Stop** / **Straight · Stop** first). Drag the crosshair or use **Move** to place it. Pocket the 1 ball without scratching and finish with the cue ball center inside or on the rim. Final distance is measured in cm and diamonds (31.75 cm), and every saved baseline is measured against the current target. Position play never affects prediction progress.
+![Set up on a real table modal displaying a diamond table diagram, diamond coordinates for cue, target, and blocker balls, stroke speed band, tip cue, and expandable SI specifications](docs/screenshots/real-table-card.webp)
 
-### Ghost Ball and the tangent line
+### 2. Multi-Ball Practice Studio
 
-Turn on **Ghost Ball** in Free practice to display the cue ball center at first contact, the dashed gold line joining the centers, and the cyan tangent line perpendicular to it (the ideal stun-cut exit path). The guide updates live as you drag balls or change aim, tip, power, or cloth, including rail-first kick shots. After shooting, the card reports cut angle, surviving roll or draw, and measurable throw in the model. Unavailable in scored predictions and the guided far-rail-first example. See [first contact geometry](docs/physics.md#first-contact-geometry).
+Switch to **Studio** (or click **Open in Studio** from any Curriculum drill) to experiment freely on the full table:
 
-![Post-shot free practice result showing the cue ball finishing 0.5 cm from the 8 cm target zone center alongside Ghost Ball cut-angle and throw readouts](docs/screenshots/ghost-ball-zone.webp)
+- **Multi-ball editor**: Add, select, drag, nudge (`1 cm` / `Shift` for `1 mm`), and remove up to 8 balls (white cue ball, numbered pool target balls, and charcoal blockers).
+- **Explicit interaction modes**: Toggle **Aim**, **Move balls**, and **Target** so phone screens avoid accidental ball drags while aiming.
+- **Four table presets**: Switch between `9ft-tournament`, `9ft-club`, `8ft-club`, and `7ft-bar` with proportional diamond-coordinate rescaling and preset cloth/rail physics.
+- **Teaching overlays**: Toggle **Ghost Ball** (contact ring, line of centers, 90° tangent, 30° natural follow, post-shot throw vector, and contextual next-ball shape guide) and **Diamond lines** (rail diamond numbers plus live geometric 1-rail kick and bank reflections).
+- **Target zone**: Add an 8, 16, or 24 cm landing zone measured in cm and diamonds.
 
-### Squirt and swerve
+![Multi-Ball Practice Studio on a 7-foot bar box with numbered target balls, charcoal blocker, Diamond lines live rail reflection, Target zone, table preset selector, and Aim, Move balls, and Target mode bar](docs/screenshots/studio-multi-diamonds.webp)
 
-Open **Latihan bebas -> Squirt & Swerve** / **Free practice -> Squirt & Swerve** for an unscored single-ball experiment on uninterrupted cloth using the separate `deflection-1` model:
+#### A/B Route Comparison
 
-- Compare a level cue strike (**Stik datar** / **Level cue**, pure squirt) against an elevated cue (**Naikkan ke 10°** / **Raise to 10°**, squirt plus cloth-driven swerve) with a pinned cyan reference.
-- Slide the measurement line between 20 and 200 cm, toggle between 5× horizontal magnification and **Skala asli** / **True scale**, mirror spin with **Balik spin** / **Reverse spin**, or adjust assumed shaft pivot length and sliding friction under **Shaft & kain** / **Shaft & cloth**.
-- These values are [model estimates](docs/physics.md#squirt-and-swerve-lab) that exclude impact-time cloth friction, airborne motion, other balls, and cushions. Settings stay isolated inside the lab and never change full-table shots, progress, or saved data.
+Pin any shot as **Route A** (rendered as a dimmed dashed overlay), tweak aim, tip, or speed, and shoot **Route B** to compare potted balls, cue rail count, zone gap, next-ball cut angle, and cue-ball stop separation side by side. Moving a ball clears Route A automatically.
 
-![Squirt and Swerve lab modal comparing a pinned level-cue reference against a 10-degree elevated cue swerve path crossing the aim line at 150 cm](docs/screenshots/squirt-and-swerve.webp)
+![Practice Studio Route A vs Route B comparison showing dotted Route A paths overlaid beneath solid Route B paths alongside the metrics comparison table and stop-separation readout](docs/screenshots/studio-route-compare.webp)
 
-### Share a shot
+#### Versioned Share Links (`#shot=1` and `#shot=2`)
 
-Use the share button beside the mode tabs to copy a versioned URL fragment (`#shot=...`) encoding only the current starting setup (balls, aim, speed, tip, cloth, and optional target for free shots; rail count, layout, orientation, and spin for guided shots).
+Use the header share button to copy a stateless URL fragment encoding only starting inputs (no names, guesses, scores, or history; fragments stay client-side):
 
-- Recipients get an unplayed setup with no guesses, scores, saved names, output frames, or history included. URL fragments are not sent in HTTP requests.
-- Opening a shared link clears temporary playback, undo history, and comparison baselines while keeping local language, theme, library entries, and progress intact.
+- **`#shot=1~planar-1~...`**: Preserved verbatim for 2-ball `9ft-club` Studio setups and guided 2nd/3rd-rail prediction layouts.
+- **`#shot=2~planar-2~multi~...`**: Encodes multi-ball layouts (up to 8 balls with roles and numbers), table preset, optional cloth friction override, shot input, and optional target zone.
 
-To try a reproducible rail-first free shot, open the live link directly or append this fragment to your local URL and turn on Ghost Ball:
+Try a reproducible rail-first 2-ball shot by appending this fragment and turning on Ghost Ball:
 
 ```text
 #shot=1~planar-1~free~cut~0.36~2.12~0.767~1.72~0.35~2.6~-0.12~0.05~0.2~0.55~0.81~0.08
 ```
 
-The cue ball hits the far rail first, pots the 1 ball into the right side pocket, and stops about 0.5 cm from the target center; **Compare spin** reverses horizontal tip offset and misses the 1 ball. The target is chosen near the simulated finish as a reproducible exercise, not an experimental accuracy claim.
+#### Unified Shot Library (v2)
 
-### Repeat an experiment
+Open **Koleksi pukulan** / **Shot library** to save, preview, load, rename, duplicate, or delete both 2-ball (`planar-1`) and multi-ball (`planar-2`) setups. Existing `pool-physics-lab:library:v1` entries migrate transparently into `pool-physics-lab:library:v2` on first load while keeping the original `v1` key untouched on disk.
 
-#### Shot library
+![Unified v2 Shot library modal showing a saved 7-foot bar box 4-ball planar-2 setup with multi-ball preview above a transparently migrated planar-1 entry](docs/screenshots/shot-library-v2.webp)
 
-In **Latihan bebas -> Koleksi pukulan** / **Free practice -> Shot library**, save, load, rename, duplicate, or delete named starting setups (up to 60 characters; model version checked on load) with mini table previews and target-zone metadata. Guided far-rail-first examples have no editable strike to save.
+### 3. Physics Lab (Advanced)
 
-![Shot library modal listing three saved free-practice setups with mini table previews, launch parameters, target zone metadata, and load, rename, duplicate, and delete actions](docs/screenshots/shot-library.webp)
+Calibration and deep telemetry tools live under **Lab** so everyday training stays uncluttered:
 
-#### Physics debug and CSV
+![Physics Lab hub showing launchers for Squirt and Swerve, Table validation, and Video analysis plus the opt-in Physics debug toggle](docs/screenshots/physics-lab.webp)
 
-After any shot, open **Debug fisika** / **Physics debug** below the timeline to jump to launch, any contact, or rest, step one stored snapshot at a time, toggle **Sebelum** / **Before** and **Sesudah** / **After** impact states, compare incoming and outgoing arrows against the dashed cushion normal, inspect live 3D spin (RPM) and velocities, and export locale-independent CSV. See [debug frames and CSV](docs/physics.md#debug-frames-and-csv).
+- **Squirt & Swerve (`deflection-1`)**: Isolated single-ball cue-deflection and elevation-swerve lab comparing level cue vs. elevated cue paths across 20 to 200 cm, true scale vs. 5× magnification, spin mirror, and shaft/cloth controls.
+- **Table validation**: Log real-table trials across six measurement protocols or custom setups with Calibration vs. Holdout separation, repeated-trial series summaries, and CSV export ([English](docs/guides/validation.md) · [Indonesia](docs/guides/validation.id.md)).
+- **Video analysis**: Calibrate fixed-camera footage via homography, mark ball centers per frame, estimate launch speed with uncertainty bounds ([English](docs/guides/speed.md) · [Indonesia](docs/guides/speed.id.md)), compare observed vs. model rail rebound angles with ±½ frame timing sensitivity ([English](docs/guides/rail.md) · [Indonesia](docs/guides/rail.id.md)), and save deduplicated settled-rest trials ([English](docs/guides/video-validation.md) · [Indonesia](docs/guides/video-validation.id.md)). Video files stay in memory for the active session and are never persisted.
+- **Physics Debug (opt-in)**: Enable the Lab switch to reveal **Physics debug** after any shot in Curriculum or Studio (`planar-1` and `planar-2`), inspect before/after impact vectors against cushion normals, read per-ball velocity and 3D spin (RPM), and export locale-independent CSV.
 
-![Physics debug workspace paused before a right-rail impact showing incoming and outgoing vectors against the dashed cushion normal, Before and After angle table, 3D spin meters, and CSV export](docs/screenshots/physics-debug.webp)
+![Physics debug view paused before contact on a planar-2 4-ball shot showing incoming and outgoing velocity vectors, per-ball position and 3D spin telemetry cards, frame stepping, and CSV export](docs/screenshots/physics-debug.webp)
 
-## Table validation and video analysis
-
-Use the built-in validation tools under Free practice (**Studio tools**) to compare real-table observations against `planar-1`. Bundled synthetic sample clips (`straight-stop`, `rail-bounce`) exist strictly to verify calibration, timing, and workflow consistency; physical accuracy requires independent real-table footage.
-
-| Workflow | What it does | Guides |
-| --- | --- | --- |
-| Table validation | Log real-table trials across six protocols or custom layouts, tag Calibration vs Holdout, compare resting centers and contacts, review repeated-trial series summaries (with video interval rail angles kept separate from instantaneous contact readings), and export journal CSV. | [English](docs/guides/validation.md) · [Indonesia](docs/guides/validation.id.md) |
-| Video analysis | Calibrate a fixed-camera clip, sketch an expected cue path, mark frame centers, compare timed model positions, and export frame CSV. | [English](docs/guides/video.md) · [Indonesia](docs/guides/video.id.md) |
-| Launch speed | Estimate launch speed from two marked frames with position/timing uncertainty ranges and an optional first-contact cutoff. | [English](docs/guides/speed.md) · [Indonesia](docs/guides/speed.id.md) |
-| Rail rebound angles | Mark pre- and post-bounce frame pairs around a cushion contact to compare observed approach/rebound angles with time-matched model samples and ±½ frame contact timing sensitivity (`-0.5`, `0`, `+0.5` frames). | [English](docs/guides/rail.md) · [Indonesia](docs/guides/rail.id.md) |
-| Video-assisted validation | Verify a settled cue ball across three frames (≥ 0.20 s) on real footage and record one deduplicated trial to the validation journal. | [English](docs/guides/video-validation.md) · [Indonesia](docs/guides/video-validation.id.md) |
-
-Video clips, filenames, and frame trajectories stay on-device in memory for the active session and are never persisted to the journal, shot library, or share links.
+![Squirt and Swerve lab modal comparing a pinned level-cue reference against a 10-degree elevated cue swerve path crossing the aim line at 150 cm](docs/screenshots/squirt-and-swerve.webp)
 
 ![Table validation results modal displaying resting center error within position uncertainty, starting layout minimap, measured vs model coordinates, and right-rail rebound angle card](docs/screenshots/table-validation.webp)
 
@@ -140,31 +137,34 @@ Video clips, filenames, and frame trajectories stay on-device in memory for the 
 
 ## Accessibility and local storage
 
-- **Keyboard and motion**: Includes a skip link to the table and controls, full Tab, Enter/Space, and arrow-key operation across sliders and tip controls, and visible focus indicators in both themes. Expand **Posisi dengan keyboard** / **Keyboard position** or focus **Move** on a target zone to nudge in 1 cm steps (Shift+arrow for 1 mm). With reduced motion enabled, new shots open on the final frame while explicit replays still animate.
-- **Storage isolation**: Data stays per browser and origin with no cloud sync. If `localStorage` is unavailable, full, or modified by another tab, edits fall back to session memory and warn before reload. Unknown schema versions are preserved untouched.
+- **Keyboard and motion**: Includes a skip link, full keyboard operation across dialogs, sliders, tip pads, Ball-in-Hand nudges, and cloth prediction markers, 44 px minimum touch targets, visible focus rings in dark and light themes, and `prefers-reduced-motion` support.
+- **Storage isolation**: All data stays per browser and origin with optimistic concurrency checks and in-memory session fallback when `localStorage` is unavailable or full. Unknown future schema versions are preserved untouched.
 
 | Key | Purpose |
 | --- | --- |
 | `pool-physics-lab:language` | Active UI locale (`id` or `en`). |
 | `pool-physics-lab:theme` | Active color theme (`dark` or `light`). |
-| `pool-physics-lab:attempts:v1` | Completed prediction rounds (strictly isolated from validation trials). |
-| `pool-physics-lab:library:v1` | Named free-practice shot setups (inputs only, no trajectories). |
+| `pool-physics-lab:debug-enabled` | Opt-in Physics Debug visibility toggle (`0` or `1`). |
+| `pool-physics-lab:curriculum:last` | Most recently opened Curriculum drill ID. |
+| `pool-physics-lab:curriculum:v1` | Mirror-aware Curriculum clean mastery and practice history. |
+| `pool-physics-lab:attempts:v1` | Scored 2nd- and 3rd-rail sidespin prediction attempts (isolated from validation trials). |
+| `pool-physics-lab:library:v2` | Unified `planar-1` and `planar-2` Shot Library (auto-migrates `pool-physics-lab:library:v1` losslessly). |
 | `pool-physics-lab:trials:v1` | Real-table and video-assisted validation journal (inputs and observations only). |
 
 ## Architecture
 
-The codebase follows a strict downward layered architecture (`app -> features -> state -> domain -> shared -> physics`) with zero circular dependencies, enforced by [boundary tests](tests/architecture/boundaries.test.ts):
+The codebase enforces strict downward layer boundaries (`app -> features -> state -> domain -> shared -> physics`) with zero circular dependencies and zero parent-relative `../` imports inside `src/`, verified by [boundary tests](tests/architecture/boundaries.test.ts):
 
-- `src/physics/`: DOM-free SI physics kernel (`model.ts`, `forces.ts`, `simulate.ts`, `kinematics.ts`) and isolated `deflection-1` solver (`deflection.ts`).
-- `src/domain/`: Pure, React-free shot, scoring, playback clock, sharing, and measurement models (`scenarios`, `practice`, `zone`, `ghost`, `inputs`, `playback`, `scoring`, `progress`, `sharing`, `measurement`, `protocols`, `speed`, `speed-math`, `rail`, `rail-comparison`, `video-rest`).
-- `src/shared/`: Statically bundled `i18next` setup, dark/light theme manager (`theme.ts`), locale formatting, CSV and download helpers, versioned `localStorage` store, keyboard steps, and shared UI primitives.
-- `src/state/lab-store.ts`: Single Zustand store coordinating setups, undo history, playback phase, target zone, ghost guide, debug cursor, and shared links while 60 fps animation runs outside React via the external playback clock.
-- `src/features/`: Vertical feature slices (`table` cached 2D `<canvas>` felt and overlay compositor, `prediction`, `practice`, `zone`, `ghost`, `playback`, `debug`, `library`, `sharing`, `deflection`, `validation`, and `video`).
-- `src/app/`: Thin shell (`app.tsx`, `header.tsx`, `help-dialog.tsx`, `legend.tsx`, design tokens, and base styles).
-- `src/locales/{id,en}/`: Namespace-scoped JSON translation catalogs with enforced key parity.
-- `tests/` and `e2e/`: Mirrored Vitest unit, physics, and boundary suites plus Playwright desktop and mobile (down to 320 px) flows.
+- `src/physics/`: Pure, DOM-free SI physics kernels (`model.ts`, `forces.ts`, `simulate.ts`, `kinematics.ts`, `presets.ts`, `multi-model.ts`, `multi-simulate.ts`) and isolated `deflection-1` solver (`deflection.ts`).
+- `src/domain/`: Pure, React-free curriculum, multi-ball setup/shot/shape, diamond-system geometry, cut geometry, playback clocks, sharing (`#shot=1` and `#shot=2`), real-table card, scoring, and measurement/video models.
+- `src/shared/`: Statically bundled `i18next` setup, dark/light theme manager, preferences, locale formatting, CSV/download helpers, versioned `localStorage` store, and keyboard/UI helpers.
+- `src/state/`: Single cohesive Zustand store (`lab-store.ts`) plus pure curriculum session transitions (`curriculum-session.ts`), while 60 fps canvas animation runs imperatively outside React via `clock`.
+- `src/features/`: Vertical feature slices (`curriculum`, `table`, `practice`, `prediction`, `zone`, `ghost`, `playback`, `debug`, `library`, `sharing`, `lab`, `deflection`, `validation`, `video`).
+- `src/app/`: Thin application shell (`app.tsx`, `header.tsx`, `help-dialog.tsx`, `legend.tsx`, design tokens, and base CSS).
+- `src/locales/{id,en}/`: Namespace-scoped Indonesian and English catalogs with automated key-parity tests.
+- `tests/` and `e2e/`: 56 Vitest suites (372 tests) plus 90 Playwright E2E tests across desktop and mobile viewports (down to 320 px).
 
-See [AGENTS.md](AGENTS.md) for coding conventions and [docs/physics.md](docs/physics.md) for the mathematical model and measurement conventions.
+See [AGENTS.md](AGENTS.md) for contributor guidelines, [docs/vision.md](docs/vision.md) for the product vision and architecture decisions, and [docs/physics.md](docs/physics.md) for the mathematical model and measurement conventions.
 
 ## Verification and testing
 
@@ -178,10 +178,11 @@ bun run e2e
 bun run build
 ```
 
-Use `bun run test` (not `bun test`) so Vitest runs with the Vite alias config. If Chromium is already installed, skip the browser download and pass `CHROMIUM_PATH=/usr/bin/chromium bun run e2e` on Linux (Playwright starts Vite on port 3000 or reuses an active instance; traces and screenshots go to `test-results/`).
+Use `bun run test` (not `bun test`) so Vitest runs with the Vite alias config. If Chromium is already installed, pass `CHROMIUM_PATH=/path/to/chromium bun run e2e`.
 
 ## Documentation and backlog
 
+- [Product vision and roadmap](docs/vision.md)
 - [Physics model and conventions](docs/physics.md)
 - [Synthetic video fixtures](e2e/fixtures/README.md)
-- [Prioritized backlog](docs/backlog.md): contact timing sensitivity (±½ frame) and repeated video rail interval-angle series summaries are shipped; next up is the independent table pilot, followed by held-out calibration checks and full-table cue-effect evaluation.
+- [Prioritized calibration backlog](docs/backlog.md)
