@@ -8,15 +8,18 @@ import {
   dropCurriculumPrediction,
   editCurriculumShot,
   finish,
+  nudgeCurriculumCue,
   nudgeCurriculumPrediction,
   openCurriculumDrill,
   openDebug,
   openDrillInStudio,
+  placeCurriculumCue,
   play,
   restartCurriculumDrill,
   retryCurriculumStep,
   revealCurriculumHint,
   seekFrame,
+  setCurriculumBihMode,
   setCurriculumPrediction,
   setDebugEnabled,
   setWorkspace,
@@ -170,5 +173,37 @@ describe('curriculum and workspace store transitions', () => {
     play()
     finish()
     expect(state().curriculumRecords['follow-30-predict']?.mirrorPassedClean).toBe(true)
+  })
+
+  it('supports free Ball-in-Hand placement on Step 1 without losing clean-run mastery', () => {
+    openCurriculumDrill('runout-bih-two-ball', false)
+    expect(state().curriculumSession?.bihMode).toBe('place')
+
+    // Place cue ball freely and nudge it without any hint/retry penalty
+    expect(placeCurriculumCue(vec(0.8, 1.46))).toBe(true)
+    expect(nudgeCurriculumCue(vec(0.04, 0))).toBe(true)
+    expect(state().curriculumSession?.currentSetup.balls[0].p.x).toBeCloseTo(0.84, 5)
+    expect(state().curriculumSession?.retriedInRun).toBe(false)
+    expect(state().curriculumSession?.usedHintInRun).toBe(false)
+
+    setCurriculumBihMode('aim')
+    expect(state().curriculumSession?.bihMode).toBe('aim')
+
+    editCurriculumShot({ speed: 2.0, tip: vec(0, -0.35) })
+    play()
+    finish()
+    expect(state().curriculumSession?.lastEval?.passed).toBe(true)
+
+    expect(advanceCurriculumStep()).toBe(true)
+    expect(state().curriculumSession?.bihMode).toBe('aim')
+    play()
+    finish()
+    expect(state().curriculumSession?.runPassed).toBe(true)
+    expect(state().curriculumSession?.runClean).toBe(true)
+
+    // Restart clean returns to Step 1 in Ball-in-Hand place mode
+    restartCurriculumDrill()
+    expect(state().curriculumSession?.stepIndex).toBe(0)
+    expect(state().curriculumSession?.bihMode).toBe('place')
   })
 })

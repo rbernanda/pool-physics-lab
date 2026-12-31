@@ -2,7 +2,7 @@ import { R, vec, type Point } from '@/physics/model'
 import { tipPoint, type Setup } from '@/domain/practice'
 import type { FreeInputs } from '@/domain/inputs'
 import type { Zone } from '@/domain/zone'
-import { practiceFromTableSetup } from '@/domain/studio'
+import { moveStudioBall, practiceFromTableSetup } from '@/domain/studio'
 import {
   drillById,
   initialShotForStep,
@@ -21,6 +21,8 @@ import {
 } from '@/domain/multi-setup'
 import type { MultiShotOutcome } from '@/domain/multi-shot'
 
+export type BihMode = 'place' | 'aim'
+
 export type CurriculumStepRecord = {
   setup: TableSetup
   shotInput: MultiShotInput
@@ -35,6 +37,7 @@ export type CurriculumSession = {
   stepIndex: number
   currentSetup: TableSetup
   shotInput: MultiShotInput
+  bihMode: BihMode
   predictedPoint?: Point
   hintRevealed: boolean
   usedHintInRun: boolean
@@ -67,6 +70,7 @@ export function createCurriculumSession(
     stepIndex: 0,
     currentSetup: drill.setup,
     shotInput: initialShotForStep(firstStep, drill.setup),
+    bihMode: firstStep.ballInHand ? 'place' : 'aim',
     hintRevealed: !!firstStep.showGuideInitially,
     usedHintInRun: false,
     retriedInRun: false,
@@ -74,6 +78,27 @@ export function createCurriculumSession(
     runPassed: false,
     runClean: false,
     stepHistory: [],
+  }
+}
+
+export function placeCueBallInSession(
+  session: CurriculumSession,
+  point: Point,
+): CurriculumSession | undefined {
+  const step = activeStep(session)
+  if (!step.ballInHand) return undefined
+  const nextSetup = moveStudioBall(session.currentSetup, 'cue', point)
+  if (!nextSetup) return undefined
+  const aligned = initialShotForStep(step, nextSetup)
+  const shotInput: MultiShotInput =
+    step.aimMode === 'prealigned'
+      ? { angle: aligned.angle, speed: session.shotInput.speed, tip: { ...session.shotInput.tip } }
+      : session.shotInput
+  if (!legalMultiSetup(nextSetup, shotInput)) return undefined
+  return {
+    ...session,
+    currentSetup: nextSetup,
+    shotInput,
   }
 }
 
@@ -113,6 +138,7 @@ export function advanceSessionStep(session: CurriculumSession): CurriculumSessio
     stepIndex: nextIndex,
     currentSetup: nextSetup,
     shotInput,
+    bihMode: nextStep.ballInHand ? 'place' : 'aim',
     predictedPoint: undefined,
     hintRevealed: !!nextStep.showGuideInitially,
     lastOutcome: undefined,

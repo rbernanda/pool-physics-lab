@@ -75,11 +75,13 @@ import {
   clampPredictionPoint,
   createCurriculumSession,
   defaultDropPoint,
+  placeCueBallInSession,
   studioHandoffFromSession,
+  type BihMode,
   type CurriculumSession,
 } from './curriculum-session'
 
-export type { Drill, CurriculumSession, StudioMode }
+export type { Drill, CurriculumSession, StudioMode, BihMode }
 export type Workspace = 'curriculum' | 'studio' | 'lab'
 type Phase = 'ready' | 'playing' | 'paused' | 'done'
 
@@ -101,6 +103,7 @@ type State = {
   curriculumRecords: CurriculumProgressMap
   debugEnabled: boolean
   studioMode: StudioMode
+  diamondLines: boolean
   selectedBallId: BallId
   multiStudio?: MultiStudioSession
   layout: Layout
@@ -153,6 +156,7 @@ function buildInitialState(): State {
       curriculumRecords,
       debugEnabled: loadDebugEnabled(),
       studioMode: 'aim',
+      diamondLines: false,
       selectedBallId: 'cue',
       layout: initial,
       shot: opening,
@@ -173,6 +177,7 @@ function buildInitialState(): State {
     curriculumRecords,
     debugEnabled: loadDebugEnabled(),
     studioMode: 'aim',
+    diamondLines: false,
     selectedBallId: 'cue',
     layout,
     shot: opening,
@@ -325,6 +330,30 @@ export function editCurriculumShot(patch: Partial<MultiShotInput>) {
   if (!nextInput) return false
   set({ curriculumSession: { ...curriculumSession, shotInput: nextInput } })
   return true
+}
+
+export function setCurriculumBihMode(bihMode: BihMode) {
+  const { phase, curriculumSession } = get()
+  if (!curriculumSession || phase !== 'ready') return
+  if (!activeStep(curriculumSession).ballInHand) return
+  set({ curriculumSession: { ...curriculumSession, bihMode } })
+}
+
+export function placeCurriculumCue(point: Point) {
+  const { phase, curriculumSession } = get()
+  if (!curriculumSession || phase !== 'ready') return false
+  const next = placeCueBallInSession(curriculumSession, point)
+  if (!next) return false
+  set({ curriculumSession: next })
+  return true
+}
+
+export function nudgeCurriculumCue(delta: Point) {
+  const { phase, curriculumSession } = get()
+  if (!curriculumSession || phase !== 'ready') return false
+  const cue = curriculumSession.currentSetup.balls.find((b) => b.role === 'cue')
+  if (!cue) return false
+  return placeCurriculumCue(vec(cue.p.x + delta.x, cue.p.y + delta.y))
 }
 
 export function setCurriculumPrediction(point: Point) {
@@ -702,6 +731,12 @@ function guideFor(shot: Result) {
   return { shot, contact: ghostContact(shot) }
 }
 
+export function toggleDiamondLines() {
+  const { setup, multiStudio, debug, diamondLines } = get()
+  if (debug || (!setup && !multiStudio)) return
+  set({ diamondLines: !diamondLines })
+}
+
 export function toggleGuide() {
   const { setup, multiStudio, phase, guide, shot, debug } = get()
   if (debug) return
@@ -747,7 +782,14 @@ export function loadShotLink(hash: string) {
     return false
   }
   if (link.shot.kind === 'free') openShot(link.shot)
-  else changeLayout(link.shot.layout)
+  else if (link.shot.kind === 'multi') {
+    const maybePlanar1 = practiceFromTableSetup(link.shot.setup, link.shot.shot)
+    if (maybePlanar1) {
+      openShot({ drill: 'cut', setup: maybePlanar1, zone: link.shot.zone })
+    } else {
+      openMultiStudio(link.shot.setup, link.shot.shot, link.shot.zone)
+    }
+  } else changeLayout(link.shot.layout)
   set({ linkNotice: 'loaded' })
   return true
 }

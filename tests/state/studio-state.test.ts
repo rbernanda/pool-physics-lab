@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { vec } from '@/physics/model'
 import { clock } from '@/domain/playback'
+import { shotLink } from '@/domain/sharing'
 import {
   addStudioBallAction,
   clearStudioRouteA,
   closeDebug,
   editMultiStudio,
   finish,
+  loadShotLink,
   openCurriculumDrill,
   openDebug,
   openDrillInStudio,
@@ -18,6 +20,7 @@ import {
   setDebugEnabled,
   setStudioMode,
   setStudioPreset,
+  toggleDiamondLines,
   toggleGuide,
   toggleZone,
   undo,
@@ -125,5 +128,36 @@ describe('unified multi-ball practice studio store', () => {
     expect(state().multiStudio?.setup.balls).toHaveLength(4)
     expect(state().multiStudio?.setup.balls.some((b) => b.role === 'blocker')).toBe(true)
     expect(state().multiStudio?.guide).toBe(true)
+  })
+
+  it('toggles Studio diamond sight-lines and loads #shot=2 multi-ball links cleanly', () => {
+    expect(state().diamondLines).toBe(false)
+    toggleDiamondLines()
+    expect(state().diamondLines).toBe(true)
+    toggleDiamondLines()
+    expect(state().diamondLines).toBe(false)
+
+    // Load a 7ft-bar 3-ball + blocker #shot=2 link directly into Multi-Ball Studio
+    const url = new URL(
+      shotLink('https://example.com/pool/', {
+        kind: 'multi',
+        setup: {
+          preset: '7ft-bar',
+          balls: [
+            { id: 'cue', role: 'cue', p: vec(0.5, 0.72) },
+            { id: '1', role: 'target', number: 1, p: vec(0.7, 1.4) },
+            { id: 'b1', role: 'blocker', p: vec(0.5, 1.1) },
+          ],
+        },
+        shot: { angle: 0.25, speed: 2.3, tip: vec(-0.2, 0.1) },
+        zone: { center: vec(0.45, 1.1), radius: 0.16 },
+      }),
+    )
+    expect(loadShotLink(url.hash)).toBe(true)
+    expect(state().workspace).toBe('studio')
+    expect(state().linkNotice).toBe('loaded')
+    expect(state().multiStudio?.setup.preset).toBe('7ft-bar')
+    expect(state().multiStudio?.setup.balls).toHaveLength(3)
+    expect(state().multiStudio?.zone?.radius).toBeCloseTo(0.16, 6)
   })
 })
