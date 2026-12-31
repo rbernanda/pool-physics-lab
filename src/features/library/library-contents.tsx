@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { openShot, useLab } from '@/state/lab-store'
+import { practiceFromTableSetup } from '@/domain/studio'
+import { openMultiStudio, openShot, useLab } from '@/state/lab-store'
 import {
   deleteShot,
   duplicateShot,
   loadLibrary,
   nameLimit,
   renameShot,
+  saveMultiShot,
   saveShot,
   type Library,
   type SavedShot,
@@ -19,12 +21,12 @@ type Notice = 'invalid' | 'saved' | 'renamed' | 'duplicated' | 'deleted'
 
 export function LibraryContents({ close }: { close: () => void }) {
   const { t } = useTranslation('library')
-  const { drill, setup, zone, isMultiStudio } = useLab(
+  const { drill, setup, zone, multiStudio } = useLab(
     useShallow((s) => ({
       drill: s.drill,
       setup: s.setup,
       zone: s.zone,
-      isMultiStudio: !!s.multiStudio,
+      multiStudio: s.multiStudio,
     })),
   )
   const [library, setLibrary] = useState(loadLibrary)
@@ -60,9 +62,17 @@ export function LibraryContents({ close }: { close: () => void }) {
   }
 
   function load(entry: SavedShot) {
-    openShot(entry)
+    if (entry.kind === 'planar-2') {
+      const maybePlanar1 = practiceFromTableSetup(entry.setup, entry.shot)
+      if (maybePlanar1) openShot({ drill: 'cut', setup: maybePlanar1, zone: entry.zone })
+      else openMultiStudio(entry.setup, entry.shot, entry.zone)
+    } else {
+      openShot(entry)
+    }
     close()
   }
+
+  const canSave = !!(multiStudio || (setup && drill && drill !== 'far'))
 
   return (
     <div
@@ -86,12 +96,27 @@ export function LibraryContents({ close }: { close: () => void }) {
           {t('skipped')} · {library.skipped}
         </p>
       )}
-      {setup && drill && drill !== 'far' ? (
+      {canSave ? (
         <form
           className="library-save"
           onSubmit={(event) => {
             event.preventDefault()
-            if (name.trim()) commit(saveShot(library, name.trim(), drill, setup, zone), 'saved')
+            const trimmed = name.trim()
+            if (!trimmed) return
+            if (multiStudio) {
+              commit(
+                saveMultiShot(
+                  library,
+                  trimmed,
+                  multiStudio.setup,
+                  multiStudio.shotInput,
+                  multiStudio.zone,
+                ),
+                'saved',
+              )
+            } else if (setup && drill && drill !== 'far') {
+              commit(saveShot(library, trimmed, drill, setup, zone), 'saved')
+            }
           }}
         >
           <label htmlFor="library-name">{t('label')}</label>
@@ -112,7 +137,7 @@ export function LibraryContents({ close }: { close: () => void }) {
           </div>
         </form>
       ) : (
-        <p>{isMultiStudio ? t('multiPending') : t('guided')}</p>
+        <p>{t('guided')}</p>
       )}
       <div role="status" className="library-status">
         {notice && t(notice)}

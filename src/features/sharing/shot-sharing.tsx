@@ -27,23 +27,29 @@ export function ShareShot() {
   const field = useRef<HTMLTextAreaElement>(null)
   const [link, setLink] = useState('')
   const [status, setStatus] = useState<'copied' | 'manual'>()
-  const free = useLab((s) => !!s.setup)
-  const isMultiStudio = useLab((s) => s.workspace === 'studio' && !!s.multiStudio)
+  const isCustom = useLab((s) => !!s.setup || !!s.multiStudio)
   const shareable = useLab(
     (s) => s.workspace === 'studio' || (s.workspace === 'curriculum' && !s.curriculumSession),
   )
   const local = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].includes(location.hostname)
   if (!shareable) return null
   function open() {
-    const { setup, drill, zone, layout } = useLab.getState()
+    const { setup, drill, zone, layout, multiStudio } = useLab.getState()
     setStatus(undefined)
     try {
       setLink(
         shotLink(
           location.href,
-          setup && drill && drill !== 'far'
-            ? { kind: 'free', setup, drill, zone }
-            : { kind: 'guided', layout },
+          multiStudio
+            ? {
+                kind: 'multi',
+                setup: multiStudio.setup,
+                shot: multiStudio.shotInput,
+                zone: multiStudio.zone,
+              }
+            : setup && drill && drill !== 'far'
+              ? { kind: 'free', setup, drill, zone }
+              : { kind: 'guided', layout },
         ),
       )
     } catch {
@@ -66,10 +72,9 @@ export function ShareShot() {
       <button
         type="button"
         className="share-trigger"
-        disabled={isMultiStudio}
         onClick={open}
-        aria-label={isMultiStudio ? t('multiPending') : t('title')}
-        title={isMultiStudio ? t('multiPending') : t('title')}
+        aria-label={t('title')}
+        title={t('title')}
         aria-haspopup="dialog"
       >
         <Share2 aria-hidden="true" />
@@ -95,14 +100,14 @@ export function ShareShot() {
             <h2 id="share-title">{t('title')}</h2>
             {link ? (
               <>
-                <p>{free ? t('free') : t('guided')}</p>
+                <p>{isCustom ? t('free') : t('guided')}</p>
                 <label htmlFor="share-url">{t('field')}</label>
                 <textarea
                   id="share-url"
                   ref={field}
                   value={link}
                   readOnly
-                  rows={free ? 5 : 3}
+                  rows={isCustom ? 5 : 3}
                   spellCheck={false}
                   onFocus={(e) => e.currentTarget.select()}
                 />
