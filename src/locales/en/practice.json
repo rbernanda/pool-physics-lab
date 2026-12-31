@@ -100,6 +100,5 @@
   "multiPotted": "Pocketed ball {{balls}}.",
   "multiNoPot": "No target balls pocketed.",
   "cueInZone": "Cue ball inside target zone",
-  "cueOutZone": "Cue ball outside target zone",
-  "multiPhase5Note": "Multi-ball share links and library saving arrive in Phase 5. On real table and A/B compare work on all layouts."
+  "cueOutZone": "Cue ball outside target zone"
 }

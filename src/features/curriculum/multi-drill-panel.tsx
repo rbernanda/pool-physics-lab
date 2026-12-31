@@ -10,6 +10,7 @@ import {
   ArrowUp,
   ChevronRight,
   Crosshair,
+  Hand,
   Lightbulb,
   Minus,
   Pause,
@@ -29,6 +30,7 @@ import {
   changeSpeed,
   dropCurriculumPrediction,
   editCurriculumShot,
+  nudgeCurriculumCue,
   nudgeCurriculumPrediction,
   openCurriculumDrill,
   openDebug,
@@ -38,6 +40,7 @@ import {
   retryCurriculumStep,
   revealCurriculumHint,
   scrub,
+  setCurriculumBihMode,
   toggleCurriculumMirror,
   useLab,
 } from '@/state/lab-store'
@@ -198,11 +201,16 @@ export function MultiDrillPanel() {
 
   const m = setupModel(session.currentSetup)
   const predictedDiamonds = session.predictedPoint ? toDiamonds(session.predictedPoint, m) : null
+  const cueBall = session.currentSetup.balls.find((b) => b.role === 'cue')
+  const cueDiamonds = cueBall ? toDiamonds(cueBall.p, m) : null
   const showShotPanel =
     !isPredictCloth &&
     (step.aimMode !== 'locked' ||
       step.tipMode !== 'locked' ||
       step.requiredCueRails ||
+      step.requiredCueRailsBeforeHit ||
+      step.requiredObjectRails ||
+      step.ballInHand ||
       step.zone ||
       step.nextShape)
 
@@ -322,6 +330,81 @@ export function MultiDrillPanel() {
                   </div>
                 )}
               </div>
+            </section>
+          )}
+
+          {step.ballInHand && (
+            <section className="panel bih-panel" aria-label={t('curriculum:bih.label')}>
+              <div className="spread">
+                <b>{t('curriculum:bih.heading')}</b>
+                {cueDiamonds && (
+                  <span className="bih-coords">
+                    {t('curriculum:realTable.coord', {
+                      x: format(cueDiamonds.x, 1, locale),
+                      y: format(cueDiamonds.y, 1, locale),
+                    })}
+                  </span>
+                )}
+              </div>
+              <div
+                className="bih-mode-group"
+                role="group"
+                aria-label={t('curriculum:bih.modeGroup')}
+              >
+                <button
+                  type="button"
+                  aria-pressed={session.bihMode === 'place'}
+                  onClick={() => setCurriculumBihMode('place')}
+                >
+                  <Hand aria-hidden="true" />
+                  <span>{t('curriculum:bih.placeCue')}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={session.bihMode === 'aim'}
+                  onClick={() => setCurriculumBihMode('aim')}
+                >
+                  <Crosshair aria-hidden="true" />
+                  <span>{t('curriculum:bih.aimShot')}</span>
+                </button>
+              </div>
+              <p className="bih-help">
+                {session.bihMode === 'place'
+                  ? t('curriculum:bih.placeHelp')
+                  : t('curriculum:bih.aimHelp')}
+              </p>
+              {session.bihMode === 'place' && (
+                <div className="nudge-pad" role="group" aria-label={t('curriculum:bih.nudgeGroup')}>
+                  <button
+                    type="button"
+                    aria-label={t('curriculum:bih.nudgeLeft')}
+                    onClick={() => nudgeCurriculumCue(vec(-0.04, 0))}
+                  >
+                    <ArrowLeft aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t('curriculum:bih.nudgeUp')}
+                    onClick={() => nudgeCurriculumCue(vec(0, 0.04))}
+                  >
+                    <ArrowUp aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t('curriculum:bih.nudgeDown')}
+                    onClick={() => nudgeCurriculumCue(vec(0, -0.04))}
+                  >
+                    <ArrowDown aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t('curriculum:bih.nudgeRight')}
+                    onClick={() => nudgeCurriculumCue(vec(0.04, 0))}
+                  >
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </section>
           )}
 

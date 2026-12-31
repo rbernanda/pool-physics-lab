@@ -7,7 +7,7 @@ import {
   openStudio,
 } from './nav-helpers'
 
-const libraryKey = 'pool-physics-lab:library:v1'
+const libraryKey = 'pool-physics-lab:library:v2'
 const button = (page: Page) => (name: string) => page.getByRole('button', { name, exact: true })
 
 async function download(page: Page) {

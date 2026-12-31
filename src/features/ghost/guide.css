@@ -15,10 +15,18 @@
 .ghost-toggle svg {
   color: var(--viz-ice);
 }
+.diamond-toggle svg {
+  color: var(--brass);
+}
 .ghost-toggle[aria-pressed='true'] {
   color: var(--info-text);
   border-color: var(--info-border);
   background: var(--info-surface);
+}
+.diamond-toggle[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
 }
 .ghost-note {
   background: var(--info-surface);

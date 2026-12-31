@@ -15,6 +15,14 @@ import {
   type MultiGhostContact,
 } from '@/domain/cut-geometry'
 import { bestPocketForNextBall } from '@/domain/studio'
+import {
+  diamondRailLabels,
+  geometricRailChain,
+  liveStudioReflection,
+  oneRailBankMirror,
+  oneRailMirrorKick,
+  type DiamondScale,
+} from '@/domain/diamond-systems'
 import { evaluateZone } from '@/domain/shape'
 import { activeStep, type CurriculumSession } from '@/state/curriculum-session'
 import { useLab, type MultiStudioSession } from '@/state/lab-store'
@@ -342,6 +350,172 @@ function drawThrowVector(c: C, hit: MultiGhostContact, m: Model) {
   c.restore()
 }
 
+function drawDiamondRailLabels(c: C, scale: DiamondScale, m: Model, mirrored = false) {
+  const labels = diamondRailLabels(scale, m, mirrored)
+  c.save()
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.font = '700 28px "Manrope Variable", Manrope, sans-serif'
+  for (const label of labels) {
+    const p = projectFor(label.p, m)
+    const atSidePocket =
+      (label.rail === 'left' || label.rail === 'right') &&
+      Math.abs(label.p.y - m.tableLength / 2) < 1e-3
+    const sideOffset = atSidePocket ? 64 : 56
+    const x =
+      label.rail === 'left'
+        ? rim - sideOffset
+        : label.rail === 'right'
+          ? rim + 1000 + sideOffset
+          : p.x
+    const y = label.rail === 'far' ? top - 56 : label.rail === 'near' ? top + 2056 : p.y
+    const pillW = label.text.length > 1 ? 46 : 34
+    const pillH = 34
+    c.fillStyle = label.accent ? '#122923ee' : '#10161add'
+    c.strokeStyle = label.accent ? gold : '#7a948c'
+    c.lineWidth = label.accent ? 2.5 : 1.5
+    c.beginPath()
+    c.roundRect(x - pillW / 2, y - pillH / 2, pillW, pillH, 9)
+    c.fill()
+    c.stroke()
+    c.fillStyle = label.accent ? gold : '#e4ede9'
+    c.fillText(label.text, x, y + 1)
+  }
+  c.restore()
+}
+
+function drawCushionDiamondMark(c: C, pt: Point, m: Model, color: string) {
+  const px = projectFor(pt, m)
+  c.save()
+  c.translate(px.x, px.y)
+  c.rotate(Math.PI / 4)
+  c.fillStyle = color
+  c.strokeStyle = '#07241e'
+  c.lineWidth = 3
+  c.beginPath()
+  c.rect(-10, -10, 20, 20)
+  c.fill()
+  c.stroke()
+  c.restore()
+}
+
+function drawCurriculumSystemOverlay(c: C, session: CurriculumSession, m: Model) {
+  const step = activeStep(session)
+  const mode = step.guideOverlay
+  if (
+    mode !== 'kick-mirror' &&
+    mode !== 'kick-corner5' &&
+    mode !== 'kick-plus' &&
+    mode !== 'bank-mirror'
+  ) {
+    return
+  }
+
+  const cue = session.currentSetup.balls.find((b) => b.role === 'cue')
+  const target = step.targetBall
+    ? session.currentSetup.balls.find((b) => b.id === step.targetBall)
+    : undefined
+
+  if (mode === 'kick-mirror' && cue && target && step.kickRail) {
+    drawDiamondRailLabels(c, 'standard', m, session.mirrored)
+    const guide = oneRailMirrorKick(cue.p, target.p, step.kickRail, m)
+    const cuePx = projectFor(cue.p, m)
+    const cushPx = projectFor(guide.cushionPoint, m)
+    const tgtPx = projectFor(target.p, m)
+    c.save()
+    c.beginPath()
+    c.rect(rim, top, 1000, 2000)
+    c.clip()
+    line(c, [cuePx, cushPx, tgtPx], gold, 4.5, [16, 10])
+    const midPx = projectFor(guide.midpointOnRail, m)
+    circle(c, midPx, 9, '#07241e')
+    circle(c, midPx, 7, ice, 3)
+    drawCushionDiamondMark(c, guide.cushionPoint, m, gold)
+    c.restore()
+    return
+  }
+
+  if (mode === 'bank-mirror' && target && step.targetPocket && step.kickRail) {
+    drawDiamondRailLabels(c, 'standard', m, session.mirrored)
+    const bank = oneRailBankMirror(target.p, step.targetPocket, step.kickRail, m)
+    const tgtPx = projectFor(target.p, m)
+    const cushPx = projectFor(bank.cushionPoint, m)
+    const pockPx = projectFor(bank.pocketPos, m)
+    const gPx = projectFor(bank.ghost, m)
+    const r = radiusFor(m)
+    c.save()
+    c.beginPath()
+    c.rect(rim, top, 1000, 2000)
+    c.clip()
+    line(c, [tgtPx, cushPx, pockPx], gold, 4.5, [16, 10])
+    circle(c, gPx, r, '#ffffff38')
+    circle(c, gPx, r, white, 3)
+    drawCushionDiamondMark(c, bank.cushionPoint, m, gold)
+    c.restore()
+    return
+  }
+
+  if ((mode === 'kick-corner5' || mode === 'kick-plus') && cue) {
+    const scale: DiamondScale = mode === 'kick-corner5' ? 'corner5' : 'plus'
+    drawDiamondRailLabels(c, scale, m, session.mirrored)
+    const refAngle = step.guideAngleRad ?? session.shotInput.angle
+    const railCount = step.requiredCueRailsBeforeHit?.length ?? (mode === 'kick-corner5' ? 3 : 2)
+    const chain = geometricRailChain(cue.p, refAngle, railCount, m)
+    c.save()
+    c.beginPath()
+    c.rect(rim, top, 1000, 2000)
+    c.clip()
+    line(
+      c,
+      chain.map((pt) => projectFor(pt, m)),
+      gold,
+      4.5,
+      [18, 12],
+    )
+    for (let i = 1; i < chain.length - 1; i++) {
+      drawCushionDiamondMark(c, chain[i], m, ice)
+    }
+    c.restore()
+  }
+}
+
+function drawStudioDiamondLines(c: C, ms: MultiStudioSession, m: Model, ready: boolean) {
+  drawDiamondRailLabels(c, 'standard', m, false)
+  if (!ready) return
+  const refl = liveStudioReflection(ms.setup, ms.shotInput, m)
+  if (!refl) return
+  c.save()
+  c.beginPath()
+  c.rect(rim, top, 1000, 2000)
+  c.clip()
+  if (refl.kind === 'kick') {
+    const a = projectFor(refl.cueStart, m)
+    const b = projectFor(refl.cushionPoint, m)
+    const d = projectFor(refl.bounceEnd, m)
+    line(c, [a, b, d], gold, 4, [16, 10])
+    drawCushionDiamondMark(c, refl.cushionPoint, m, gold)
+  } else {
+    const a = projectFor(refl.objectStart, m)
+    const b = projectFor(refl.cushionPoint, m)
+    const d = projectFor(refl.bounceEnd, m)
+    line(c, [a, b, d], ice, 4, [16, 10])
+    drawCushionDiamondMark(c, refl.cushionPoint, m, ice)
+  }
+  c.restore()
+}
+
+function drawBihCueRing(c: C, cuePos: Point, m: Model) {
+  const px = projectFor(cuePos, m)
+  const r = radiusFor(m) + 12
+  c.save()
+  circle(c, px, r, '#ffc85224')
+  circle(c, px, r, gold, 4)
+  for (const d of [vec(1, 0), vec(-1, 0), vec(0, -1), vec(0, 1)]) {
+    line(c, [add(px, d, r + 4), add(px, d, r + 18)], gold, 4)
+  }
+  c.restore()
+}
+
 function drawStudioGhostContact(c: C, hit: MultiGhostContact, m: Model, showThrow: boolean) {
   const { ghost, normal, tangent, full, cutDeg } = hit
   const at = (n: number, t: number) => projectFor(add(add(ghost, normal, n), tangent, t), m)
@@ -463,10 +637,18 @@ export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined 
     drawShapeOverlay(c, session, m, done, cueEnd)
   }
 
-  const showGuides = (session.hintRevealed || done) && cue && target && step.targetPocket
+  const showSystemOverlay =
+    (session.hintRevealed || done) &&
+    (step.guideOverlay === 'kick-mirror' ||
+      step.guideOverlay === 'kick-corner5' ||
+      step.guideOverlay === 'kick-plus' ||
+      step.guideOverlay === 'bank-mirror')
+  const showGuides =
+    !showSystemOverlay && (session.hintRevealed || done) && cue && target && step.targetPocket
   const includeFollow30 = step.guideOverlay === 'follow-30'
 
   if (!ready && outcome) {
+    if (showSystemOverlay) drawCurriculumSystemOverlay(c, session, m)
     if (showGuides) {
       drawGhostAndGuides(c, cue.p, target.p, step.targetPocket!, m, includeFollow30, false)
     }
@@ -493,6 +675,9 @@ export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined 
   if (cue) {
     const cuePx = projectFor(cue.p, m)
     const r = radiusFor(m)
+    if (step.ballInHand && session.bihMode === 'place') {
+      drawBihCueRing(c, cue.p, m)
+    }
     stick(c, cuePx, session.shotInput.angle, r)
 
     // Always draw the live aim line so manual aiming stays responsive even with ghost guides visible
@@ -504,6 +689,9 @@ export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined 
     line(c, [cuePx, add(cuePx, aim, 2400)], '#ffffffa8', 3.5, [12, 10])
     c.restore()
 
+    if (showSystemOverlay) {
+      drawCurriculumSystemOverlay(c, session, m)
+    }
     if (showGuides) {
       drawGhostAndGuides(
         c,
@@ -532,6 +720,10 @@ export function drawStudioMulti(c: C, s: State, ms: MultiStudioSession, time: nu
 
   if (s.debug && ms.outcome) {
     return drawMultiDebugGeneric(c, s, ms.setup, ms.outcome.result, time, m, ms.zone)
+  }
+
+  if (s.diamondLines) {
+    drawStudioDiamondLines(c, ms, m, ready)
   }
 
   const cueEnd = ms.outcome?.nextSetup.balls.find((b) => b.role === 'cue')?.p

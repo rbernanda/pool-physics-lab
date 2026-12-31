@@ -11,6 +11,7 @@ import {
   editCurriculumShot,
   editMultiStudio,
   finish,
+  placeCurriculumCue,
   placeZone,
   selectStudioBall,
   setCurriculumPrediction,
@@ -29,6 +30,12 @@ export function MultiTable() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const debug = useLab((s) => !!s.debug)
   const isPredictCloth = useLab((s) => s.curriculumSession?.drill.kind === 'predict-cloth')
+  const isBihPlace = useLab(
+    (s) =>
+      !!s.curriculumSession &&
+      !!activeStep(s.curriculumSession).ballInHand &&
+      s.curriculumSession.bihMode === 'place',
+  )
   const isMultiStudio = useLab((s) => s.workspace === 'studio' && !!s.multiStudio)
   const studioMode = useLab((s) => s.studioMode)
   const gesture = useRef<{ kind: 'aim' | 'ball' | 'zone'; ballId?: BallId; started: boolean }>({
@@ -207,6 +214,17 @@ export function MultiTable() {
     }
 
     const step = activeStep(curriculumSession)
+    if (step.ballInHand && curriculumSession.bihMode === 'place') {
+      if (e.type === 'pointerdown') {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        placeCurriculumCue(pt)
+        return
+      }
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+      if (e.type !== 'pointerup') placeCurriculumCue(pt)
+      return
+    }
+
     if (step.aimMode === 'locked') return
     const cue = curriculumSession.currentSetup.balls.find((b) => b.role === 'cue')
     if (!cue) return
@@ -238,7 +256,9 @@ export function MultiTable() {
           : t('freeCanvas')
       : isPredictCloth
         ? t('predictClothCanvas')
-        : t('curriculumCanvas')
+        : isBihPlace
+          ? t('bihCanvas')
+          : t('curriculumCanvas')
 
   return (
     <div

@@ -166,11 +166,76 @@
       "prompt": "Masukkan bola 1 dan gunakan sidespin di rail jauh dan kiri agar bola putih tiba di zona hijau tengah meja.",
       "hint": "Follow tengah berhenti dekat rail. Beri spin kiri running (-0,40 R) dengan follow 2,5 m/s agar pantulan melebar ke zona target."
     },
+    "kick-1rail-midpoint": {
+      "title": "Kick 1 rail titik tengah lolos snooker",
+      "prompt": "Bola penghalang menutup jalur langsung. Pantulkan bola putih ke rail kiri terlebih dulu untuk menyentuh bola 1 secara sah tanpa menyentuh penghalang.",
+      "hint": "Mulai dari garis cermin atau titik tengah rail, lalu arahkan sedikit lebih pendek ke arah Anda (sekitar -56,6°) karena cengkeraman rail mempersempit pantulan tanpa spin."
+    },
+    "kick-1rail-mirror": {
+      "title": "Kick-pot 1 rail cermin ke bola di bibir lubang",
+      "prompt": "Dua penghalang menutup bola 1 yang sudah menggantung di lubang sudut kanan jauh. Pantulkan bola putih dari rail kiri untuk memasukkannya ke lubang emas.",
+      "hint": "Ikuti garis cermin di rail kiri (sekitar -55°) dengan pukulan tengah mantap agar bola putih menumbuk bola 1 tepat ke lubang."
+    },
+    "kick-1rail-spin-adjust": {
+      "title": "Kick 1 rail dengan running English melewati penghalang",
+      "prompt": "Penghalang kedua menutup jalur pantulan alami tanpa spin. Bidik lebih rendah di rail kiri dan beri running English untuk melengkung ke bola 1.",
+      "hint": "Tidak ada garis tanpa spin yang lolos dari kedua penghalang. Bidik lebih dalam di rail kiri (sekitar -58°) dan beri spin kanan running (+0,42 R) agar pantulan melebar."
+    },
+    "kick-2rail-corner": {
+      "title": "Lolos snooker 2 rail sudut",
+      "prompt": "Jalur langsung dan 1 rail tertutup. Arahkan bola putih memantul rail jauh lalu rail kanan untuk menyentuh bola 1 secara bersih.",
+      "hint": "Bidik sekitar 28,5° ke rail jauh dengan sedikit follow (+0,10 R) agar lintasan 2 rail turun tepat ke bola 1."
+    },
+    "kick-3rail-corner5": {
+      "title": "Kick 3 rail sistem diamond Corner-5",
+      "prompt": "Dua penghalang mengurung bola putih dekat sudut. Gunakan sistem Corner-5 lewat rail kanan, jauh, lalu kiri untuk menyentuh bola 1.",
+      "hint": "Baca nomor diamond Corner-5 (Bola putih 50 dikurangi rail ke-1 sekitar 20-25). Bidik sekitar 38° dengan spin kiri running (-0,35 R) pada 3,2 m/s."
+    },
+    "kick-2rail-plus": {
+      "title": "Kick 2 rail sistem Plus",
+      "prompt": "Dua penghalang tengah meja menutup bola 1. Gunakan sistem Plus lewat rail kiri lalu rail jauh menuju bola sasaran.",
+      "hint": "Bidik sekitar -42,5° ke rail kiri dengan sedikit spin running (-0,25 R) pada 3,0 m/s agar bola memutar sudut mengenai bola 1."
+    },
+    "bank-cross-side": {
+      "title": "Bank shot 1 rail alami ke lubang samping",
+      "prompt": "Pantulkan bola 1 ke rail kanan menuju lubang samping kiri tanpa scratch.",
+      "hint": "Pantulan dan cengkeraman rail mempersempit sudut dibanding cermin murni. Bidik sekitar 125,0° pada 2,5 m/s. Di meja nyata, pukulan kencang juga menekan karet rail dan memendekkan bank."
+    },
+    "bank-cross-corner-transfer": {
+      "title": "Bank lintas sudut dengan transfer spin",
+      "prompt": "Bidikan terkunci sedikit pendek untuk pukulan tengah. Beri sidespin agar spin running berpindah ke bola 1 dan melebarkan pantulan ke lubang emas.",
+      "hint": "Spin kanan (+0,25 hingga +0,45 R) memindahkan spin kiri running ke bola 1 saat kontak, sehingga karet rail kiri mendorongnya tepat ke sudut kanan jauh."
+    },
+    "bank-bar-cushion": {
+      "title": "Bank lintas sudut di meja 7 kaki Bar box",
+      "prompt": "Karet rail meja 7 kaki lebih kesat dan kurang memantul dibanding meja turnamen 9 kaki. Sesuaikan bidikan dari garis cermin agar bola 1 masuk lubang emas.",
+      "hint": "Membidik tepat di garis cermin murni (-61,9°) meleset pendek di rail bar. Geser bidikan lebih penuh ke sekitar -60,4° pada 2,7 m/s."
+    },
     "two-ball-runout": {
       "title": "Runout 2 bola sudut jauh",
       "prompt": "Bersihkan bola 1 lalu bola 2 secara beruntun. Pukulan ke-2 dimulai dari posisi akhir nyata bola putih setelah pukulan ke-1.",
       "hint1": "Tarik bola putih sedikit di bawah tengah saat memasukkan bola 1 agar tidak melewati garis sudut bola 2.",
       "hint2": "Bola 2 sudah sejajar ke lubang sudut seberang. Pukul tenang di tengah untuk menyelesaikan pola."
+    },
+    "runout-bih-two-ball": {
+      "title": "Pola 2 bola ball-in-hand memutari penghalang",
+      "prompt": "Mulai dengan ball-in-hand di pukulan ke-1. Letakkan bola putih agar sudut bola 1 melewati penghalang dengan mudah, lalu masukkan bola 2.",
+      "hint1": "Letakkan bola putih sedikit di kanan bawah bola 1 (sekitar 2,6 kanan, 4,6 maju) lalu pukul draw lembut (-0,35 R pada 2,0 m/s) untuk membuka jalur bersih ke bola 2.",
+      "hint2": "Penghalang sudah lewat. Pukul bola 2 dengan tenang ke lubang sudut kiri jauh."
+    },
+    "runout-three-ball-bar": {
+      "title": "Runout 3 bola di meja 7 kaki Bar box",
+      "prompt": "Masukkan bola 1, 2, dan 3 berurutan di kain bar box yang lebih berat. Jarak pendek menuntut kontrol draw yang rapat.",
+      "hint1": "Follow kencang mudah bablas di meja 7 kaki. Gunakan draw sedang (-0,35 R pada 2,1 m/s) agar berhenti rapi menghadap bola 2.",
+      "hint2": "Masukkan bola 2 dengan draw (-0,35 R pada 2,0 m/s) untuk menarik bola putih ke garis tembak bola 3 ke lubang samping.",
+      "hint3": "Pukul tengah bola dengan tenang untuk menuntaskan bola 3 ke lubang samping."
+    },
+    "runout-bih-tournament": {
+      "title": "Runout 3 bola ball-in-hand meja 9 kaki Turnamen",
+      "prompt": "Mulai dengan ball-in-hand di kain turnamen yang licin. Pilih posisi awal untuk sudut mudah dan kendalikan laju di ketiga pukulan.",
+      "hint1": "Letakkan bola putih di sekitar (2,3 kanan, 4,6 maju) dan pukul draw lembut (-0,35 R pada 1,7 m/s) agar kain cepat tidak membuat bola bablas melewati bola 2.",
+      "hint2": "Pakai draw terkendali (-0,35 R pada 1,7 m/s) pada bola 2 untuk meluncur ke sudut lubang samping bola 3.",
+      "hint3": "Masukkan bola 3 dengan laju tenang 1,6 m/s untuk menyelesaikan runout 3 bola."
     }
   },
   "stepPassed": "Pukulan {{step}} berhasil",
@@ -191,7 +256,9 @@
     "unfinished": "Simulasi berhenti sebelum bola diam.",
     "scratch": "Scratch: bola putih ikut masuk lubang.",
     "missed-pot": "Bola sasaran tidak masuk lubang.",
+    "missed-contact": "Bola putih tidak menyentuh bola sasaran terlebih dulu secara sah.",
     "wrong-pocket": "Bola sasaran masuk ke lubang yang salah.",
+    "wrong-bank-rail": "Bola sasaran harus memantul rail yang diminta sebelum masuk lubang.",
     "hit-blocker": "Bola menyentuh bola penghalang.",
     "wrong-rails": "Bola putih tidak memantul sesuai urutan rail yang diminta.",
     "outside-zone": "Bola putih berhenti {{cm}} cm dari pusat zona target.",
@@ -224,6 +291,20 @@
       "stun": "Stun",
       "follow": "Menggelinding"
     }
+  },
+  "bih": {
+    "label": "Penempatan bola putih ball-in-hand",
+    "heading": "Ball-in-hand",
+    "modeGroup": "Aksi di meja sebelum memukul",
+    "placeCue": "Letakkan bola putih",
+    "aimShot": "Bidik pukulan",
+    "placeHelp": "Ketuk atau geser di mana saja pada kain untuk meletakkan bola putih, atau pakai tombol panah.",
+    "aimHelp": "Posisi bola putih siap. Ketuk kain atau atur penggeser untuk membidik, atau kembali ke Letakkan bola putih kapan saja.",
+    "nudgeGroup": "Geser posisi bola putih",
+    "nudgeLeft": "Geser bola putih ke kiri",
+    "nudgeUp": "Geser bola putih ke atas",
+    "nudgeDown": "Geser bola putih ke bawah",
+    "nudgeRight": "Geser bola putih ke kanan"
   },
   "predictCloth": {
     "label": "Tanda prediksi di kain",

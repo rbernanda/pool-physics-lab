@@ -5,6 +5,7 @@
   "moveCanvas": "Ketuk bola untuk memilih lalu geser ke posisi baru",
   "targetCanvas": "Ketuk atau geser kain untuk meletakkan zona target",
   "curriculumCanvas": "Meja latihan biliar, ketuk atau geser kain untuk mengatur arah bidikan",
+  "bihCanvas": "Meja latihan biliar, ketuk atau geser kain untuk meletakkan bola putih",
   "predictClothCanvas": "Meja latihan biliar, ketuk atau geser kain untuk menandai prediksi posisi akhir bola putih",
   "canvas": "Meja biliar, ketuk rail depan untuk memilih diamond"
 }

@@ -41,12 +41,13 @@
 }
 .drill-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
   align-items: stretch;
 }
 .drill-bar select {
-  flex: 1;
+  flex: 1 1 150px;
   min-width: 0;
   min-height: 44px;
   background: var(--surface-control);
@@ -56,6 +57,12 @@
   padding: 0 12px;
   font-weight: 700;
   font-size: 15px;
+}
+.overlay-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 0 1 auto;
 }
 .baseline-banner {
   margin: 0 0 12px;

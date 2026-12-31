@@ -29,10 +29,10 @@ test('build a multi-ball layout in Practice Studio, switch presets, compare Rout
   await expect(page.locator('.ball-count')).toHaveText('4 / 8')
   await page.getByRole('button', { name: 'Move selected ball left', exact: true }).click()
 
-  // Switch preset to 7ft Bar box and confirm honest Phase 5 share/save notices + working Real-Table Card
+  // Switch preset to 7ft Bar box and confirm #shot=2 share button is enabled + Real-Table Card works
   await page.getByLabel('Table preset').selectOption('7ft-bar')
-  await expect(page.locator('.share-trigger')).toBeDisabled()
-  await expect(page.locator('.multi-phase-note')).toContainText('Phase 5')
+  await expect(page.locator('.share-trigger')).toBeEnabled()
+  await expect(page.locator('.multi-phase-note')).toHaveCount(0)
 
   await button('On real table').click()
   const realDialog = page.getByRole('dialog', { name: 'Set up on a real table' })
@@ -72,11 +72,11 @@ test('build a multi-ball layout in Practice Studio, switch presets, compare Rout
     fullPage: true,
   })
 
-  // Clear Route A and verify Shot Library keeps saved 2-ball loading with honest Phase 5 save note
+  // Clear Route A and verify Shot Library now supports saving the 7ft Bar multi-ball layout
   await button('Clear Route A').click()
   await expect(page.locator('.route-compare')).toHaveCount(0)
   await button('Shot library').click()
-  await expect(page.getByRole('dialog')).toContainText('Phase 5')
+  await expect(page.getByRole('dialog').getByLabel('Shot name')).toBeVisible()
   await page.keyboard.press('Escape')
 
   // Return to Curriculum, open Track 2 blocker drill, hand off 4-ball layout directly to Studio

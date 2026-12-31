@@ -140,7 +140,7 @@ test('invalid, incompatible and outdated links leave the active setup intact', a
   const messages = new Set<string>()
   for (const token of [
     'bad',
-    '2~' + modelVersion + '~guided~2~0~0~right',
+    '3~' + modelVersion + '~guided~2~0~0~right',
     '1~obsolete~guided~2~0~0~right',
   ]) {
     await page.goto('/#shot=' + token)
