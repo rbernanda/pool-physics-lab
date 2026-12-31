@@ -146,12 +146,19 @@ test('run predict-cloth 30-degree follow drill and single-ball far-rail lag dril
   await openCurriculumDrillByName(page, /Single-ball lag off the far rail/)
   await expect(page.locator('h1')).toContainText('Single-ball lag off the far rail')
   await expect(page.getByRole('slider', { name: 'Aim' })).toHaveCount(0)
-  await expect(button('Open in Studio')).toHaveCount(0)
+  await expect(button('Open in Studio')).toBeVisible()
   const power = page.getByRole('slider', { name: 'Power' })
   await power.fill('2.8')
   await power.dispatchEvent('input')
   await button('Shoot').click()
   await expect(page.locator('.results')).toContainText('Clean pass')
+
+  // Track 2 throw-gearing drill reveals signed Object throw readout post-shot
+  await openCurriculumDrillByName(page, /Cancel throw with gearing outside English/)
+  await expect(page.locator('h1')).toContainText('Cancel throw with gearing outside English')
+  await button('Shoot').click()
+  await expect(page.locator('.results')).toContainText('Goal not met')
+  await expect(page.locator('.throw-pill')).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -168,7 +175,7 @@ test('run Track 3 multi-shot pattern with retry vs clean run and inspect planar-
   await openCurriculumDrillByName(page, /Far-corner 2-ball runout/)
   await expect(page.locator('h1')).toContainText('Far-corner 2-ball runout')
   await expect(page.locator('.step-pill')).toContainText('Shot 1 of 2')
-  await expect(button('Open in Studio')).toHaveCount(0)
+  await expect(button('Open in Studio')).toBeVisible()
 
   // Reveal hint and fail Shot 1 on default high follow, then retry from lie
   await button('Show hint').click()
