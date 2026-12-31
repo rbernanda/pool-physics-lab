@@ -26,6 +26,16 @@ describe('curriculum catalog and drill solvability', () => {
     expect(track1Modules.every((m) => m.status === 'active')).toBe(true)
     expect(drills.filter((d) => d.track === 'track-1')).toHaveLength(10)
 
+    const track2Modules = modules.filter((m) => m.track === 'track-2')
+    expect(track2Modules.every((m) => m.status === 'active')).toBe(true)
+    expect(drills.filter((d) => d.track === 'track-2')).toHaveLength(11)
+
+    for (const drill of drills) {
+      if (isMultiDrill(drill)) {
+        expect(drill.studioHandoff).toBe(true)
+      }
+    }
+
     for (const mod of modules) {
       if (mod.status === 'active') {
         expect(mod.drillIds.length).toBeGreaterThan(0)
@@ -229,6 +239,102 @@ describe('curriculum catalog and drill solvability', () => {
       const evalOverdraw = evaluateDrillStep(step, drill.setup, overdraw)
       expect(evalOverdraw.passed).toBe(false)
       expect(evalOverdraw.shape?.reasons).toContain('wrong-side')
+    }
+  })
+
+  it('proves all 8 new Track 2 drills (shape, traffic blockers, CIT/gearing/SIT throw, rail sidespin) fail on default and pass cleanly on both sides', () => {
+    const cases = [
+      [
+        'shape-angle-out',
+        'wrong-rails',
+        (init: ReturnType<typeof initialShotForStep>, mir: boolean) => ({
+          ...init,
+          speed: 2.5,
+          tip: vec(mir ? 0.35 : -0.35, 0.25),
+        }),
+      ],
+      [
+        'shape-hold-cut',
+        'bad-shape',
+        (init: ReturnType<typeof initialShotForStep>) => ({
+          ...init,
+          speed: 1.9,
+          tip: vec(0, -0.3),
+        }),
+      ],
+      [
+        'traffic-draw-around',
+        'bad-shape',
+        (init: ReturnType<typeof initialShotForStep>) => ({
+          ...init,
+          speed: 2.5,
+          tip: vec(0, -0.4),
+        }),
+      ],
+      [
+        'traffic-rail-escape',
+        'hit-blocker',
+        (init: ReturnType<typeof initialShotForStep>, mir: boolean) => ({
+          ...init,
+          speed: 2.4,
+          tip: vec(mir ? 0.25 : -0.25, 0.35),
+        }),
+      ],
+      [
+        'cit-overcut-compensation',
+        'missed-pot',
+        (init: ReturnType<typeof initialShotForStep>, mir: boolean) => ({
+          ...init,
+          angle: init.angle + ((mir ? 0.3 : -0.3) * Math.PI) / 180,
+        }),
+      ],
+      [
+        'gearing-outside-english',
+        'missed-pot',
+        (init: ReturnType<typeof initialShotForStep>, mir: boolean) => ({
+          ...init,
+          tip: vec(mir ? 0.3 : -0.3, 0),
+        }),
+      ],
+      [
+        'sit-throw-pocket',
+        'missed-pot',
+        (init: ReturnType<typeof initialShotForStep>, mir: boolean) => ({
+          ...init,
+          tip: vec(mir ? 0.4 : -0.4, 0),
+        }),
+      ],
+      [
+        'sidespin-running-vs-check',
+        'wrong-rails',
+        (init: ReturnType<typeof initialShotForStep>, mir: boolean) => ({
+          ...init,
+          speed: 2.5,
+          tip: vec(mir ? 0.4 : -0.4, 0.25),
+        }),
+      ],
+    ] as const
+
+    for (const [id, expectedFailure, solve] of cases) {
+      const base = drillById(id)!
+      if (!isMultiDrill(base)) throw new Error(`expected multi drill ${id}`)
+      for (const [mir, drill] of [
+        [false, base],
+        [true, mirrorDrill(base)],
+      ] as const) {
+        const step = drill.steps[0]
+        const init = initialShotForStep(step, drill.setup)
+        const defEval = evaluateDrillStep(step, drill.setup, runMultiShot(drill.setup, init))
+        expect(defEval.passed).toBe(false)
+        expect(defEval.failureCode).toBe(expectedFailure)
+
+        const solvedEval = evaluateDrillStep(
+          step,
+          drill.setup,
+          runMultiShot(drill.setup, solve(init, mir)),
+        )
+        expect(solvedEval.passed).toBe(true)
+      }
     }
   })
 

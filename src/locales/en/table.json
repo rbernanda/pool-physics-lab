@@ -1,7 +1,9 @@
 {
   "debugCanvas": "Full table trajectory. The dashed line marks the contact normal.",
   "longCanvas": "Tap or drag on the numbered long rail to predict the diamond.",
-  "freeCanvas": "Drag either ball or tap the cloth to aim",
+  "freeCanvas": "Tap or drag the cloth to aim",
+  "moveCanvas": "Tap a ball to select and drag it to a new position",
+  "targetCanvas": "Tap or drag the cloth to place the target zone",
   "curriculumCanvas": "Pool drill table, tap or drag the cloth to adjust aim",
   "predictClothCanvas": "Pool drill table, tap or drag the cloth to place your cue-ball stop prediction",
   "canvas": "Pool table, tap the far rail to choose a diamond"

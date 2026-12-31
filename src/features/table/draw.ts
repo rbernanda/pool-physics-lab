@@ -6,7 +6,11 @@ import { frameAt, sample } from '@/domain/playback'
 import { format } from '@/shared/format'
 import { evaluateZone } from '@/domain/zone'
 import type { GhostContact } from '@/domain/ghost'
+import { naturalFollowDeflectionDeg } from '@/domain/cut-geometry'
 import { project, scale, circle, gold, white, radius, rim, top, lime, ice } from './art'
+
+const mint = '#5ef2c0'
+const coral = '#ff7a7a'
 
 type C = CanvasRenderingContext2D
 type State = ReturnType<typeof useLab.getState>
@@ -121,8 +125,8 @@ function drawZone(c: C, s: State) {
 }
 /** Geometric references at contact, clipped to the cloth. The full-hit
  * tangent extends equally in both directions since neither is preferred. */
-function drawGuide(c: C, hit: GhostContact) {
-  const { center, normal, tangent, full } = hit
+function drawGuide(c: C, hit: GhostContact, showThrow = false) {
+  const { center, normal, tangent, full, cutDeg, event } = hit
   const at = (n: number, t: number) => project(add(add(center, normal, n), tangent, t))
   c.save()
   c.beginPath()
@@ -134,6 +138,27 @@ function drawGuide(c: C, hit: GhostContact) {
   circle(c, ghost, radius, '#ffffff42')
   line(c, [at(-0.14, 0), at(0.52, 0)], gold, 5, [18, 10])
   line(c, [at(0, full ? -0.37 : -0.14), at(0, full ? 0.37 : 0.52)], ice, 6, [30, 11])
+  if (!full && cutDeg > 2 && cutDeg < 85) {
+    const approach = unit(event.before.cue.v)
+    const deflRad = (naturalFollowDeflectionDeg(cutDeg) * Math.PI) / 180
+    const perpApp = perp(approach)
+    const signTowardTangent = perpApp.x * tangent.x + perpApp.y * tangent.y >= 0 ? 1 : -1
+    const followDir = add(
+      add(vec(), approach, Math.cos(deflRad)),
+      perpApp,
+      signTowardTangent * Math.sin(deflRad),
+    )
+    line(c, [ghost, project(add(center, followDir, 0.58))], mint, 5, [18, 10])
+  }
+  if (showThrow && Math.abs(hit.throwDeg) >= 0.05) {
+    const objV = event.after.object.v
+    if (objV.x || objV.y) {
+      const thrownDir = unit(objV)
+      const oPx = project(hit.object)
+      const tPx = project(add(hit.object, thrownDir, 0.44))
+      arrow(c, oPx, tPx, coral)
+    }
+  }
   circle(c, ghost, radius, white, 4)
   circle(c, ghost, 5, white)
   // Use a quadrant with space for the right-angle mark, even near a rail.
@@ -189,7 +214,7 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
       path(c, baseline, baseline.duration, 'object', true)
     }
     if (!ready) {
-      if (hit) drawGuide(c, hit)
+      if (hit) drawGuide(c, hit, s.revealed)
       path(c, shot, time, 'cue')
       path(c, shot, time, 'object')
       return sample(shot, time)
@@ -200,7 +225,7 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
     if (hit && s.guide) {
       // Only the approach is visible before the player strikes.
       path(c, s.guide.shot, hit.event.before.time, 'cue')
-      drawGuide(c, hit)
+      drawGuide(c, hit, false)
     } else {
       c.save()
       c.beginPath()
@@ -210,7 +235,14 @@ export function draw(c: C, s: State, time: number, locale: Locale) {
       line(c, [p, add(p, aim, 2400)], '#ffffffa0', 3, [12, 10])
       c.restore()
     }
-    for (const center of [cue, object]) circle(c, project(center), 36, '#ffffff88', 2)
+    if (s.studioMode === 'move') {
+      const sel = s.selectedBallId === '1' ? object : cue
+      circle(c, project(cue), 36, '#ffffff66', 2)
+      circle(c, project(object), 36, '#ffffff66', 2)
+      circle(c, project(sel), 40, gold, 5)
+    } else {
+      for (const center of [cue, object]) circle(c, project(center), 36, '#ffffff44', 2)
+    }
     return { time: 0, cue: ball(cue), object: ball(object) }
   }
   const f = { ...sample(shot, time) }

@@ -14,5 +14,6 @@
   "loaded": "Pukulan dari link siap dimainkan.",
   "invalid": "Link pukulan tidak valid atau tidak lengkap. Periksa kembali link yang disalin.",
   "model": "Link ini memakai model fisika yang berbeda. Buka dengan versi aplikasi yang sesuai.",
-  "version": "Versi link pukulan ini belum didukung."
+  "version": "Versi link pukulan ini belum didukung.",
+  "multiPending": "Link berbagi untuk posisi multi-bola atau preset meja lain hadir di Fase 5."
 }

@@ -22,7 +22,7 @@ export type TrackId = 'track-1' | 'track-2' | 'track-3'
 export type DrillKind = 'prediction' | 'execute' | 'multi-shot' | 'predict-cloth'
 export type AimMode = 'prealigned' | 'manual' | 'locked'
 export type TipMode = 'vertical' | 'full' | 'locked'
-export type GuideOverlayMode = 'ghost-tangent' | 'tangent-only' | 'follow-30'
+export type GuideOverlayMode = 'ghost-tangent' | 'tangent-only' | 'follow-30' | 'throw'
 
 export type MultiDrillId =
   | 'aim-half-ball-intro'
@@ -36,6 +36,14 @@ export type MultiDrillId =
   | 'lag-far-rail'
   | 'cut-speed-control'
   | 'shape-right-side'
+  | 'shape-angle-out'
+  | 'shape-hold-cut'
+  | 'traffic-draw-around'
+  | 'traffic-rail-escape'
+  | 'cit-overcut-compensation'
+  | 'gearing-outside-english'
+  | 'sit-throw-pocket'
+  | 'sidespin-running-vs-check'
   | 'two-ball-runout'
 
 export type PredictionDrillId = 'sidespin-2rail' | 'sidespin-3rail'
@@ -67,6 +75,14 @@ export type DrillHintKey =
   | 'drills.lag-far-rail.hint'
   | 'drills.cut-speed-control.hint'
   | 'drills.shape-right-side.hint'
+  | 'drills.shape-angle-out.hint'
+  | 'drills.shape-hold-cut.hint'
+  | 'drills.traffic-draw-around.hint'
+  | 'drills.traffic-rail-escape.hint'
+  | 'drills.cit-overcut-compensation.hint'
+  | 'drills.gearing-outside-english.hint'
+  | 'drills.sit-throw-pocket.hint'
+  | 'drills.sidespin-running-vs-check.hint'
   | 'drills.two-ball-runout.hint1'
   | 'drills.two-ball-runout.hint2'
 
@@ -172,16 +188,31 @@ export const modules: readonly ModuleDefinition[] = [
     status: 'active',
     drillIds: ['lag-far-rail', 'cut-speed-control'],
   },
-  // Track 2: Cue-Ball Control & Shape (Intermediate -> League)
-  { id: 'position-shape', track: 'track-2', status: 'active', drillIds: ['shape-right-side'] },
+  // Track 2: Cue-Ball Control & Shape (Intermediate -> League) - all 4 modules active in Phase 4
+  {
+    id: 'position-shape',
+    track: 'track-2',
+    status: 'active',
+    drillIds: ['shape-right-side', 'shape-angle-out', 'shape-hold-cut'],
+  },
+  {
+    id: 'traffic-control',
+    track: 'track-2',
+    status: 'active',
+    drillIds: ['traffic-draw-around', 'traffic-rail-escape'],
+  },
+  {
+    id: 'throw-gearing',
+    track: 'track-2',
+    status: 'active',
+    drillIds: ['cit-overcut-compensation', 'gearing-outside-english', 'sit-throw-pocket'],
+  },
   {
     id: 'sidespin',
     track: 'track-2',
     status: 'active',
-    drillIds: ['sidespin-2rail', 'sidespin-3rail'],
+    drillIds: ['sidespin-2rail', 'sidespin-3rail', 'sidespin-running-vs-check'],
   },
-  { id: 'traffic-control', track: 'track-2', status: 'coming-soon', drillIds: [] },
-  { id: 'throw-gearing', track: 'track-2', status: 'coming-soon', drillIds: [] },
   // Track 3: Systems, Escapes & Runouts (League / Serious)
   { id: 'mini-runouts', track: 'track-3', status: 'active', drillIds: ['two-ball-runout'] },
   { id: 'one-rail-kicks', track: 'track-3', status: 'coming-soon', drillIds: [] },
@@ -233,6 +264,32 @@ const scratchTrapCue = vec(0.76, 1.48)
 
 // Track 1 Module 4: Speed Control & Natural Roll
 const cutSpeed = cutLayout(vec(0.93, 2.02), 'far-right', 24, 0.58, 'right')
+
+// Track 2 Module 1: Next-Ball Shape
+const angleOut = cutLayout(vec(0.95, 2.05), 'far-right', 25, 0.45, 'right')
+const holdCut = cutLayout(vec(0.92, 1.85), 'far-right', 24, 0.45, 'right')
+
+// Track 2 Module 2: Traffic & Obstacle Avoidance
+const trafficDrawCue = vec(0.55, 1.78)
+const trafficDrawObj = add(trafficDrawCue, vec(Math.SQRT1_2, Math.SQRT1_2), 0.34 + 2 * R)
+const trafficRail = cutLayout(vec(0.95, 2.02), 'far-right', 28, 0.45, 'right')
+
+// Track 2 Module 3: Cut-Induced & Spin-Induced Throw
+const citCut = cutLayout(vec(0.45, 1.15), 'far-right', 36, 0.45, 'right')
+const sitObject = vec(0.48, 1.18)
+const sitToPocket = unit(
+  sub(pocketCenter('far-right', { tableWidth: W, tableLength: L }), sitObject),
+)
+const sitMisRad = (3.0 * Math.PI) / 180
+const sitDir = vec(
+  sitToPocket.x * Math.cos(sitMisRad) - sitToPocket.y * Math.sin(sitMisRad),
+  sitToPocket.x * Math.sin(sitMisRad) + sitToPocket.y * Math.cos(sitMisRad),
+)
+const sitCue = add(sitObject, sitDir, -(0.45 + 2 * R))
+const sitFixedAngle = Math.atan2(sitDir.x, sitDir.y)
+
+// Track 2 Module 4: Rail Sidespin Execution
+const sidespinCut = cutLayout(vec(0.95, 2.05), 'far-right', 25, 0.45, 'right')
 
 export const drills: readonly DrillDefinition[] = [
   // Track 1 · Module 1: Aiming & Cut Thickness
@@ -497,7 +554,7 @@ export const drills: readonly DrillDefinition[] = [
       },
     ],
     mirrorable: true,
-    studioHandoff: false,
+    studioHandoff: true,
   },
   {
     id: 'cut-speed-control',
@@ -568,10 +625,259 @@ export const drills: readonly DrillDefinition[] = [
       },
     ],
     mirrorable: true,
-    studioHandoff: false,
+    studioHandoff: true,
+  },
+  {
+    id: 'shape-angle-out',
+    track: 'track-2',
+    moduleId: 'position-shape',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: angleOut.cue },
+        { id: '1', role: 'target', number: 1, p: angleOut.object },
+        { id: '2', role: 'target', number: 2, p: vec(0.3, 1.95) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        requiredCueRails: ['far', 'left'],
+        nextShape: {
+          targetBall: '2',
+          pocket: 'far-left',
+          criteria: {
+            allowedSides: ['left'],
+            minCutDeg: 5,
+            maxCutDeg: 45,
+            maxCueToTarget: 1.15,
+            minRailClearance: 0.03,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.4,
+        defaultTip: vec(0, 0.25),
+        hintKey: 'drills.shape-angle-out.hint',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'shape-hold-cut',
+    track: 'track-2',
+    moduleId: 'position-shape',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: holdCut.cue },
+        { id: '1', role: 'target', number: 1, p: holdCut.object },
+        { id: '2', role: 'target', number: 2, p: vec(0.32, 2.25) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        nextShape: {
+          targetBall: '2',
+          pocket: 'far-left',
+          criteria: {
+            allowedSides: ['left'],
+            minCutDeg: 8,
+            maxCutDeg: 45,
+            maxCueToTarget: 1.05,
+            minRailClearance: 0.03,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.6,
+        defaultTip: vec(0, 0.3),
+        hintKey: 'drills.shape-hold-cut.hint',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
   },
 
-  // Track 2 · Module 2: Sidespin Prediction (planar-1)
+  // Track 2 · Module 2: Traffic & Obstacle Avoidance
+  {
+    id: 'traffic-draw-around',
+    track: 'track-2',
+    moduleId: 'traffic-control',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: trafficDrawCue },
+        { id: '1', role: 'target', number: 1, p: trafficDrawObj },
+        { id: '2', role: 'target', number: 2, p: vec(0.28, 1.98) },
+        { id: 'b1', role: 'blocker', p: vec(0.66, 1.98) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        forbidBlockerContact: true,
+        nextShape: {
+          targetBall: '2',
+          pocket: 'far-left',
+          criteria: {
+            maxCutDeg: 45,
+            maxCueToTarget: 1.0,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.2,
+        defaultTip: vec(0, -0.2),
+        hintKey: 'drills.traffic-draw-around.hint',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'traffic-rail-escape',
+    track: 'track-2',
+    moduleId: 'traffic-control',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: trafficRail.cue },
+        { id: '1', role: 'target', number: 1, p: trafficRail.object },
+        { id: '2', role: 'target', number: 2, p: vec(0.32, 2.08) },
+        { id: 'b1', role: 'blocker', p: vec(0.54, 2.25) },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        forbidBlockerContact: true,
+        requiredCueRails: ['far', 'left'],
+        nextShape: {
+          targetBall: '2',
+          pocket: 'far-left',
+          criteria: {
+            maxCutDeg: 48,
+            maxCueToTarget: 1.1,
+            requireClearPath: true,
+          },
+        },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.0,
+        defaultTip: vec(0, -0.25),
+        hintKey: 'drills.traffic-rail-escape.hint',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 2 · Module 3: Cut-Induced & Spin-Induced Throw
+  {
+    id: 'cit-overcut-compensation',
+    track: 'track-2',
+    moduleId: 'throw-gearing',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: citCut.cue },
+        { id: '1', role: 'target', number: 1, p: citCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        aimMode: 'prealigned',
+        tipMode: 'locked',
+        defaultSpeed: 1.8,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.cit-overcut-compensation.hint',
+        showGuideInitially: false,
+        guideOverlay: 'throw',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'gearing-outside-english',
+    track: 'track-2',
+    moduleId: 'throw-gearing',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: citCut.cue },
+        { id: '1', role: 'target', number: 1, p: citCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        aimMode: 'locked',
+        tipMode: 'full',
+        defaultSpeed: 1.8,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.gearing-outside-english.hint',
+        showGuideInitially: false,
+        guideOverlay: 'throw',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'sit-throw-pocket',
+    track: 'track-2',
+    moduleId: 'throw-gearing',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: sitCue },
+        { id: '1', role: 'target', number: 1, p: sitObject },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        aimMode: 'locked',
+        tipMode: 'full',
+        fixedAngleRad: sitFixedAngle,
+        defaultSpeed: 1.6,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.sit-throw-pocket.hint',
+        showGuideInitially: false,
+        guideOverlay: 'throw',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 2 · Module 4: Sidespin Prediction & Rail Execution
   {
     id: 'sidespin-2rail',
     track: 'track-2',
@@ -585,6 +891,35 @@ export const drills: readonly DrillDefinition[] = [
     moduleId: 'sidespin',
     kind: 'prediction',
     railCount: 3,
+  },
+  {
+    id: 'sidespin-running-vs-check',
+    track: 'track-2',
+    moduleId: 'sidespin',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: sidespinCut.cue },
+        { id: '1', role: 'target', number: 1, p: sidespinCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        requiredCueRails: ['far', 'left'],
+        zone: { center: vec(0.46, 1.36), radius: 0.2 },
+        aimMode: 'prealigned',
+        tipMode: 'full',
+        defaultSpeed: 2.5,
+        defaultTip: vec(0, 0.25),
+        hintKey: 'drills.sidespin-running-vs-check.hint',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
   },
 
   // Track 3 · Module 1: Multi-Shot Runout
@@ -632,7 +967,7 @@ export const drills: readonly DrillDefinition[] = [
       },
     ],
     mirrorable: true,
-    studioHandoff: false,
+    studioHandoff: true,
   },
 ]
 
@@ -711,7 +1046,7 @@ export function initialShotForStep(step: DrillStep, setup: TableSetup): MultiSho
   const cue = setup.balls.find((b) => b.role === 'cue')
   const target = step.targetBall ? setup.balls.find((b) => b.id === step.targetBall) : undefined
   let angle = step.fixedAngleRad ?? 0
-  if (cue && target) {
+  if (step.fixedAngleRad === undefined && cue && target) {
     let aimPoint = target.p
     if (step.targetPocket && step.aimMode !== 'manual') {
       const pocketPos = pocketCenter(step.targetPocket, m)
@@ -733,7 +1068,7 @@ export function aimWindowForStep(
   step: DrillStep,
   setup: TableSetup,
 ): { minDeg: number; maxDeg: number; centerDeg: number } {
-  if (step.aimMode !== 'manual' || !step.targetBall) {
+  if (step.aimMode === 'locked' || !step.targetBall) {
     return { minDeg: -180, maxDeg: 180, centerDeg: 0 }
   }
   const cue = setup.balls.find((b) => b.role === 'cue')

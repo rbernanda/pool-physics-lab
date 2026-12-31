@@ -28,6 +28,7 @@ export function ShareShot() {
   const [link, setLink] = useState('')
   const [status, setStatus] = useState<'copied' | 'manual'>()
   const free = useLab((s) => !!s.setup)
+  const isMultiStudio = useLab((s) => s.workspace === 'studio' && !!s.multiStudio)
   const shareable = useLab(
     (s) => s.workspace === 'studio' || (s.workspace === 'curriculum' && !s.curriculumSession),
   )
@@ -65,9 +66,10 @@ export function ShareShot() {
       <button
         type="button"
         className="share-trigger"
+        disabled={isMultiStudio}
         onClick={open}
-        aria-label={t('title')}
-        title={t('title')}
+        aria-label={isMultiStudio ? t('multiPending') : t('title')}
+        title={isMultiStudio ? t('multiPending') : t('title')}
         aria-haspopup="dialog"
       >
         <Share2 aria-hidden="true" />

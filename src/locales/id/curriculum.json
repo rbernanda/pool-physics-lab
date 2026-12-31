@@ -120,11 +120,51 @@
       "prompt": "Masukkan bola 1 ke lubang sudut emas dan hentikan bola putih di sisi yang benar untuk memotong bola 2 (sudut 8°–45°).",
       "hint": "Bidikan tengah atau follow akan melampaui bola 2. Gunakan sekitar 1 tip di bawah tengah pada laju 2,2 m/s untuk berhenti di jendela sudut."
     },
+    "shape-angle-out": {
+      "title": "Angle-out 2 rail dengan running English",
+      "prompt": "Masukkan bola 1 dan pantulkan bola putih dari rail jauh dan kiri menuju jendela sudut kiri bola 2.",
+      "hint": "Follow tengah berhenti terlalu dekat sudut jauh. Tambahkan spin kiri running (-0,35 R) dengan follow 2,5 m/s untuk memutar 2 rail."
+    },
+    "shape-hold-cut": {
+      "title": "Menahan potongan untuk sudut alami",
+      "prompt": "Masukkan bola 1 dan tahan bola putih di sisi kiri bola 2 agar tidak bablas melewati garis potong.",
+      "hint": "Follow kencang melampaui bidang potong bola 2. Turunkan laju ke 1,9 m/s dengan draw rendah (-0,30 R) untuk sudut sekitar 16°."
+    },
+    "traffic-draw-around": {
+      "title": "Draw melewati bola penghalang tengah",
+      "prompt": "Masukkan bola 1 tanpa menyentuh bola penghalang gelap dan tarik bola putih ke jalur bersih menuju bola 2.",
+      "hint": "Stun menyisakan penghalang tepat di garis tembak bola 2. Gunakan draw mantap (2,5 m/s, -0,40 R) untuk mundur di bawah penghalang."
+    },
+    "traffic-rail-escape": {
+      "title": "Lolos 2 rail memutari bola penghalang",
+      "prompt": "Stun menabrak bola penghalang gelap. Arahkan bola putih memantul rail jauh dan kiri memutarinya menuju bola 2.",
+      "hint": "Padukan follow tinggi (+0,35 R) dan spin kiri running (-0,25 R) pada 2,4 m/s untuk menghindari penghalang dan mendarat di posisi."
+    },
+    "cit-overcut-compensation": {
+      "title": "Kompensasi cut-induced throw (CIT)",
+      "prompt": "Titik tengah terkunci pada potongan 36° jarak jauh. Garis ghost murni meleset akibat throw; potong sedikit lebih tipis.",
+      "hint": "Potongan pelan tanpa spin melempar bola 1 ke sisi bibir dekat. Geser bidikan 0,3° hingga 0,4° lebih tipis untuk mengimbangi throw."
+    },
+    "gearing-outside-english": {
+      "title": "Menghilangkan throw dengan gearing outside English",
+      "prompt": "Bidikan terkunci tepat di garis ghost murni tempat pukulan tengah meleset karena throw. Pakai outside English untuk menetralkannya.",
+      "hint": "Outside English kiri (sekitar -0,20 R atau 3/4 tip) menyamakan kecepatan tepi kedua bola saat kontak sehingga throw hilang."
+    },
+    "sit-throw-pocket": {
+      "title": "Melempar bola lurus ke lubang dengan sidespin (SIT)",
+      "prompt": "Bidikan terkunci sedikit ke kiri lubang sehingga pukulan tengah meleset. Beri sidespin untuk melempar bola 1 masuk lubang emas.",
+      "hint": "Spin kiri (-0,40 R) mendorong bola 1 ke kanan saat kontak melalui spin-induced throw."
+    },
     "sidespin-2rail": {
       "title": "Prediksi sidespin rail ke-2"
     },
     "sidespin-3rail": {
       "title": "Prediksi sidespin rail ke-3"
+    },
+    "sidespin-running-vs-check": {
+      "title": "Melebar 2 rail dengan running English",
+      "prompt": "Masukkan bola 1 dan gunakan sidespin di rail jauh dan kiri agar bola putih tiba di zona hijau tengah meja.",
+      "hint": "Follow tengah berhenti dekat rail. Beri spin kiri running (-0,40 R) dengan follow 2,5 m/s agar pantulan melebar ke zona target."
     },
     "two-ball-runout": {
       "title": "Runout 2 bola sudut jauh",
@@ -174,6 +214,11 @@
     "noContact": "Tidak menyentuh",
     "shortOfBall": "Berhenti sebelum bola",
     "slideToRollKey": "Wajik biru menandai titik meluncur berubah menjadi menggelinding murni",
+    "throwLabel": "Throw bola sasaran",
+    "throwValue": "{{angle}}° {{dir}}",
+    "throwLeft": "ke kiri",
+    "throwRight": "ke kanan",
+    "throwNone": "0,00° (netral)",
     "arrival": {
       "draw": "Draw",
       "stun": "Stun",

@@ -5,6 +5,7 @@
   "save": "Save",
   "label": "Save the current layout and settings",
   "guided": "Choose an editable drill to save a new shot.",
+  "multiPending": "Multi-ball and alternate-table saving arrives in Phase 5. You can still load saved 2-ball shots below.",
   "empty": "No shots saved yet.",
   "local": "Shots are saved in this browser.",
   "load": "Load",

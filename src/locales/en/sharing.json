@@ -14,5 +14,6 @@
   "loaded": "Shared shot ready to play.",
   "invalid": "Invalid or incomplete shot link. Check that you copied the whole link.",
   "model": "This link uses a different physics model. Open it in a compatible app version.",
-  "version": "Unsupported shot link version."
+  "version": "Unsupported shot link version.",
+  "multiPending": "Multi-ball and non-9ft-club share links arrive in Phase 5."
 }

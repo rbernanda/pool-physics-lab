@@ -1,5 +1,7 @@
 import { create } from 'zustand'
-import { modelVersion, type Result, type Point } from '@/physics/model'
+import { R, modelVersion, vec, type Result, type Point } from '@/physics/model'
+import type { BallId } from '@/physics/multi-model'
+import type { TablePresetId } from '@/physics/presets'
 import {
   contacts,
   guided,
@@ -13,12 +15,14 @@ import { clock, frameAt, lessonEnd } from '@/domain/playback'
 import { multiFrameAt } from '@/domain/multi-playback'
 import type { FreeInputs } from '@/domain/inputs'
 import { ghostContact } from '@/domain/ghost'
+import { multiGhostContact } from '@/domain/cut-geometry'
 import {
   freeStart,
   straight,
   practice,
   opposite,
   legal,
+  tipPoint,
   type Drill,
   type Setup,
 } from '@/domain/practice'
@@ -40,8 +44,24 @@ import {
   recordDrillOutcome,
   type CurriculumProgressMap,
 } from '@/domain/curriculum-progress'
-import { runMultiShot } from '@/domain/multi-shot'
-import type { MultiShotInput } from '@/domain/multi-setup'
+import { runMultiShot, type MultiShotOutcome } from '@/domain/multi-shot'
+import {
+  fromDiamonds,
+  legalMultiSetup,
+  setupModel,
+  toDiamonds,
+  type MultiShotInput,
+  type TableSetup,
+} from '@/domain/multi-setup'
+import {
+  addStudioBall,
+  moveStudioBall,
+  practiceFromTableSetup,
+  removeStudioBall,
+  rescaleSetupForPreset,
+  tableSetupFromPractice,
+  type StudioMode,
+} from '@/domain/studio'
 import {
   loadDebugEnabled,
   loadLastDrillId,
@@ -55,13 +75,24 @@ import {
   clampPredictionPoint,
   createCurriculumSession,
   defaultDropPoint,
-  studioInputsFromSession,
+  studioHandoffFromSession,
   type CurriculumSession,
 } from './curriculum-session'
 
-export type { Drill, CurriculumSession }
+export type { Drill, CurriculumSession, StudioMode }
 export type Workspace = 'curriculum' | 'studio' | 'lab'
 type Phase = 'ready' | 'playing' | 'paused' | 'done'
+
+export type MultiStudioSession = {
+  setup: TableSetup
+  shotInput: MultiShotInput
+  outcome?: MultiShotOutcome
+  routeA?: { input: MultiShotInput; outcome: MultiShotOutcome }
+  zone?: Zone
+  guide: boolean
+  guideData?: ReturnType<typeof multiGhostContact>
+  history: { setup: TableSetup; shotInput: MultiShotInput; zone?: Zone }[]
+}
 
 type State = {
   workspace: Workspace
@@ -69,6 +100,9 @@ type State = {
   curriculumSession?: CurriculumSession
   curriculumRecords: CurriculumProgressMap
   debugEnabled: boolean
+  studioMode: StudioMode
+  selectedBallId: BallId
+  multiStudio?: MultiStudioSession
   layout: Layout
   shot: Result
   baseline?: Result
@@ -118,6 +152,8 @@ function buildInitialState(): State {
       curriculumSession: createCurriculumSession(drillDef.id, false),
       curriculumRecords,
       debugEnabled: loadDebugEnabled(),
+      studioMode: 'aim',
+      selectedBallId: 'cue',
       layout: initial,
       shot: opening,
       guess: 2,
@@ -136,6 +172,8 @@ function buildInitialState(): State {
     curriculumSession: undefined,
     curriculumRecords,
     debugEnabled: loadDebugEnabled(),
+    studioMode: 'aim',
+    selectedBallId: 'cue',
     layout,
     shot: opening,
     error: validate(opening, layout),
@@ -155,9 +193,68 @@ function resetTime() {
   clock.seek(0)
 }
 
+function activeMultiResult(s: State) {
+  return s.curriculumSession?.lastOutcome?.result ?? s.multiStudio?.outcome?.result
+}
+
+function clampZoneForModel(center: Point, radius: number, setup: TableSetup): Zone {
+  const m = setupModel(setup)
+  const r = Math.max(0.08, Math.min(0.24, radius))
+  const x = Math.max(R, Math.min(m.tableWidth - R, center.x))
+  const y = Math.max(R, Math.min(m.tableLength - R, center.y))
+  return { center: vec(x, y), radius: r }
+}
+
+function rescaleZoneForPreset(
+  zone: Zone | undefined,
+  from: TableSetup,
+  to: TableSetup,
+): Zone | undefined {
+  if (!zone) return undefined
+  const prevM = setupModel(from)
+  const nextM = setupModel(to)
+  const d = toDiamonds(zone.center, prevM)
+  return clampZoneForModel(fromDiamonds(d.x, d.y, nextM), zone.radius, to)
+}
+
+function rememberMulti(ms: MultiStudioSession) {
+  return [
+    ...ms.history.slice(-59),
+    {
+      setup: ms.setup,
+      shotInput: ms.shotInput,
+      zone: ms.zone,
+    },
+  ]
+}
+
 export function setDebugEnabled(enabled: boolean) {
   saveDebugEnabled(enabled)
   set({ debugEnabled: enabled })
+}
+
+export function setStudioMode(mode: StudioMode) {
+  const { phase, setup, multiStudio, zone, selectedBallId } = get()
+  if (phase !== 'ready') return
+  const validBall = multiStudio
+    ? multiStudio.setup.balls.some((b) => b.id === selectedBallId)
+      ? selectedBallId
+      : 'cue'
+    : selectedBallId === 'cue' || selectedBallId === '1'
+      ? selectedBallId
+      : 'cue'
+  set({
+    studioMode: mode,
+    selectedBallId: validBall,
+    placing: mode === 'target' && !!(setup ? zone : multiStudio?.zone),
+  })
+}
+
+export function selectStudioBall(id: BallId) {
+  const { setup, multiStudio } = get()
+  if (multiStudio && !multiStudio.setup.balls.some((b) => b.id === id)) return
+  if (setup && id !== 'cue' && id !== '1') return
+  set({ selectedBallId: id })
 }
 
 export function setWorkspace(workspace: Workspace) {
@@ -170,7 +267,15 @@ export function setWorkspace(workspace: Workspace) {
     return
   }
   if (workspace === 'studio') {
-    if (state.setup || state.drill === 'far') {
+    if (state.multiStudio) {
+      changeSpeed(1)
+      set({
+        ...ready,
+        workspace,
+        curriculumSession: undefined,
+        multiStudio: { ...state.multiStudio, outcome: undefined },
+      })
+    } else if (state.setup || state.drill === 'far') {
       changeSpeed(1)
       set({ ...ready, workspace, curriculumSession: undefined })
     } else {
@@ -303,13 +408,221 @@ export function restartCurriculumDrill() {
   openCurriculumDrill(curriculumSession.drillId, curriculumSession.mirrored)
 }
 
+export function openMultiStudio(
+  setup: TableSetup,
+  shotInput: MultiShotInput,
+  zone?: Zone,
+  showGuide = false,
+) {
+  resetTime()
+  changeSpeed(1)
+  const guideData = showGuide ? multiGhostContact(setup, shotInput) : undefined
+  set({
+    ...ready,
+    workspace: 'studio',
+    curriculumSession: undefined,
+    setup: undefined,
+    drill: 'cut',
+    guide: undefined,
+    zone: undefined,
+    baseline: undefined,
+    history: [],
+    studioMode: 'aim',
+    selectedBallId: 'cue',
+    multiStudio: {
+      setup,
+      shotInput,
+      zone,
+      guide: showGuide,
+      guideData,
+      history: [],
+    },
+  })
+}
+
 export function openDrillInStudio() {
   const { curriculumSession } = get()
   if (!curriculumSession) return false
-  const inputs = studioInputsFromSession(curriculumSession)
-  if (!inputs) return false
-  openShot(inputs, true)
+  const handoff = studioHandoffFromSession(curriculumSession)
+  if (!handoff) return false
+  if (handoff.kind === 'planar-1') {
+    openShot(handoff.inputs, true)
+  } else {
+    openMultiStudio(handoff.setup, handoff.shot, handoff.zone, true)
+  }
   return true
+}
+
+export function setStudioPreset(preset: TablePresetId) {
+  const { phase, setup, multiStudio, zone, guide } = get()
+  if (phase !== 'ready') return false
+  if (setup) {
+    if (preset === '9ft-club') return true
+    const { tableSetup, shotInput } = tableSetupFromPractice(setup)
+    const nextSetup = rescaleSetupForPreset(tableSetup, preset)
+    const nextZone = rescaleZoneForPreset(zone, tableSetup, nextSetup)
+    openMultiStudio(nextSetup, shotInput, nextZone, !!guide)
+    return true
+  }
+  if (!multiStudio) return false
+  if (multiStudio.setup.preset === preset) return true
+  const nextSetup = rescaleSetupForPreset(multiStudio.setup, preset)
+  const nextZone = rescaleZoneForPreset(multiStudio.zone, multiStudio.setup, nextSetup)
+  const maybePlanar1 = practiceFromTableSetup(nextSetup, multiStudio.shotInput)
+  if (maybePlanar1) {
+    openShot({ drill: 'cut', setup: maybePlanar1, zone: nextZone }, multiStudio.guide)
+    return true
+  }
+  set({
+    multiStudio: {
+      ...multiStudio,
+      setup: nextSetup,
+      zone: nextZone,
+      outcome: undefined,
+      routeA: undefined,
+      guideData: multiStudio.guide
+        ? multiGhostContact(nextSetup, multiStudio.shotInput)
+        : undefined,
+      history: rememberMulti(multiStudio),
+    },
+  })
+  return true
+}
+
+export function addStudioBallAction(role: 'target' | 'blocker') {
+  const { phase, setup, multiStudio, zone, guide } = get()
+  if (phase !== 'ready') return false
+  if (setup) {
+    const { tableSetup, shotInput } = tableSetupFromPractice(setup)
+    const added = addStudioBall(tableSetup, role)
+    if (!added) return false
+    openMultiStudio(added.setup, shotInput, zone, !!guide)
+    set({ studioMode: 'move', selectedBallId: added.addedId })
+    return true
+  }
+  if (!multiStudio) return false
+  const added = addStudioBall(multiStudio.setup, role)
+  if (!added) return false
+  set({
+    studioMode: 'move',
+    selectedBallId: added.addedId,
+    multiStudio: {
+      ...multiStudio,
+      setup: added.setup,
+      outcome: undefined,
+      routeA: undefined,
+      guideData: multiStudio.guide
+        ? multiGhostContact(added.setup, multiStudio.shotInput)
+        : undefined,
+      history: rememberMulti(multiStudio),
+    },
+  })
+  return true
+}
+
+export function removeStudioBallAction(id: BallId) {
+  const { phase, setup, multiStudio, zone, guide } = get()
+  if (phase !== 'ready' || id === 'cue') return false
+  if (setup) {
+    if (id !== '1') return false
+    const { tableSetup, shotInput } = tableSetupFromPractice(setup)
+    const nextSetup = removeStudioBall(tableSetup, '1')
+    if (!nextSetup) return false
+    openMultiStudio(nextSetup, shotInput, zone, !!guide)
+    set({ studioMode: 'move', selectedBallId: 'cue' })
+    return true
+  }
+  if (!multiStudio) return false
+  const nextSetup = removeStudioBall(multiStudio.setup, id)
+  if (!nextSetup) return false
+  const maybePlanar1 = practiceFromTableSetup(nextSetup, multiStudio.shotInput)
+  if (maybePlanar1) {
+    openShot({ drill: 'cut', setup: maybePlanar1, zone: multiStudio.zone }, multiStudio.guide)
+    set({ studioMode: 'move', selectedBallId: 'cue' })
+    return true
+  }
+  set({
+    selectedBallId: get().selectedBallId === id ? 'cue' : get().selectedBallId,
+    multiStudio: {
+      ...multiStudio,
+      setup: nextSetup,
+      outcome: undefined,
+      routeA: undefined,
+      guideData: multiStudio.guide
+        ? multiGhostContact(nextSetup, multiStudio.shotInput)
+        : undefined,
+      history: rememberMulti(multiStudio),
+    },
+  })
+  return true
+}
+
+export function editMultiStudio(
+  patch: {
+    shot?: Partial<MultiShotInput>
+    move?: { id: BallId; p: Point }
+    slide?: number
+    zone?: Zone | null
+  },
+  start = true,
+) {
+  const { phase, multiStudio } = get()
+  if (!multiStudio || phase !== 'ready') return false
+
+  let nextSetup = multiStudio.setup
+  if (patch.move) {
+    const moved = moveStudioBall(nextSetup, patch.move.id, patch.move.p)
+    if (!moved) return false
+    nextSetup = moved
+  }
+  if (patch.slide !== undefined) {
+    const clampedSlide = Math.max(0.1, Math.min(0.35, patch.slide))
+    nextSetup = {
+      ...nextSetup,
+      overrides: { ...nextSetup.overrides, slide: clampedSlide },
+    }
+  }
+
+  let nextShot = multiStudio.shotInput
+  if (patch.shot) {
+    const angle = patch.shot.angle ?? nextShot.angle
+    const speed =
+      patch.shot.speed !== undefined ? Math.max(0.2, Math.min(5, patch.shot.speed)) : nextShot.speed
+    const tip = patch.shot.tip ? tipPoint(patch.shot.tip) : nextShot.tip
+    nextShot = { angle, speed, tip }
+  }
+
+  if (!legalMultiSetup(nextSetup, nextShot)) return false
+
+  const nextZone =
+    patch.zone === null
+      ? undefined
+      : patch.zone !== undefined
+        ? clampZoneForModel(patch.zone.center, patch.zone.radius, nextSetup)
+        : multiStudio.zone
+
+  const layoutMoved = !!patch.move
+  set({
+    multiStudio: {
+      ...multiStudio,
+      setup: nextSetup,
+      shotInput: nextShot,
+      zone: nextZone,
+      routeA: layoutMoved ? undefined : multiStudio.routeA,
+      guideData: multiStudio.guide ? multiGhostContact(nextSetup, nextShot) : undefined,
+      history: start ? rememberMulti(multiStudio) : multiStudio.history,
+    },
+  })
+  return true
+}
+
+export function clearStudioRouteA() {
+  const { multiStudio, baseline } = get()
+  if (multiStudio) {
+    set({ multiStudio: { ...multiStudio, routeA: undefined } })
+  } else if (baseline) {
+    set({ baseline: undefined })
+  }
 }
 
 export function setGuess(value: number) {
@@ -329,6 +642,7 @@ export function changeLayout(layout: Layout) {
     workspace: isFar ? 'studio' : 'curriculum',
     activeDrillId: isFar ? get().activeDrillId : drillId,
     curriculumSession: undefined,
+    multiStudio: undefined,
     layout,
     shot,
     guess: rangeFor(layout) / 2,
@@ -356,8 +670,10 @@ export function nextLayout() {
 export function selectDrill(drill: Drill) {
   if (drill === 'far') return changeLayout({ ...initial, index: 5 })
   const setup = drill === 'cut' ? freeStart() : straight(drill)
-  const zone = get().zone ? zoneFor(drill) : undefined
-  openShot({ setup, drill, zone }, !!get().guide)
+  const prevZone = get().zone ?? get().multiStudio?.zone
+  const zone = prevZone ? zoneFor(drill) : undefined
+  const showGuide = !!get().guide || !!get().multiStudio?.guide
+  openShot({ setup, drill, zone }, showGuide)
 }
 
 /** Library entries and links load as unplayed inputs. Only preset changes retain an active guide. */
@@ -369,6 +685,9 @@ export function openShot({ setup, drill, zone }: FreeInputs, showGuide = false) 
     ...ready,
     workspace: 'studio',
     curriculumSession: undefined,
+    multiStudio: undefined,
+    studioMode: 'aim',
+    selectedBallId: 'cue',
     setup,
     drill,
     zone,
@@ -384,8 +703,26 @@ function guideFor(shot: Result) {
 }
 
 export function toggleGuide() {
-  const { setup, phase, guide, shot } = get()
-  if (!setup || get().debug) return
+  const { setup, multiStudio, phase, guide, shot, debug } = get()
+  if (debug) return
+  if (multiStudio) {
+    const nextOn = !multiStudio.guide
+    set({
+      multiStudio: {
+        ...multiStudio,
+        guide: nextOn,
+        guideData: nextOn
+          ? multiGhostContact(
+              multiStudio.setup,
+              multiStudio.shotInput,
+              phase === 'ready' ? undefined : multiStudio.outcome,
+            )
+          : undefined,
+      },
+    })
+    return
+  }
+  if (!setup) return
   set({ guide: guide ? undefined : guideFor(phase === 'ready' ? practice(setup) : shot) })
 }
 
@@ -416,18 +753,57 @@ export function loadShotLink(hash: string) {
 }
 
 export function toggleZone() {
-  const { phase, zone, setup, drill } = get()
-  if (!setup || phase !== 'ready' || !drill || drill === 'far') return
-  set({ zone: zone ? undefined : zoneFor(drill), placing: false, history: remember(setup) })
+  const { phase, zone, setup, drill, multiStudio } = get()
+  if (phase !== 'ready') return
+  if (multiStudio) {
+    const m = setupModel(multiStudio.setup)
+    const nextZone = multiStudio.zone
+      ? undefined
+      : clampZoneForModel(vec(m.tableWidth * 0.45, m.tableLength * 0.65), 0.16, multiStudio.setup)
+    set({
+      placing: false,
+      studioMode: nextZone ? 'target' : 'aim',
+      multiStudio: {
+        ...multiStudio,
+        zone: nextZone,
+        history: rememberMulti(multiStudio),
+      },
+    })
+    return
+  }
+  if (!setup || !drill || drill === 'far') return
+  const nextZone = zone ? undefined : zoneFor(drill)
+  set({
+    zone: nextZone,
+    placing: false,
+    studioMode: nextZone ? 'target' : 'aim',
+    history: remember(setup),
+  })
 }
 
 export function placeZone(placing: boolean) {
-  if (get().phase === 'ready' && get().zone) set({ placing })
+  const { phase, zone, multiStudio } = get()
+  if (phase === 'ready' && (zone || multiStudio?.zone)) {
+    set({ placing, studioMode: placing ? 'target' : get().studioMode })
+  }
 }
 
 export function adjustZone(center: Point, radius?: number, start = true) {
-  const { phase, setup, zone, history } = get()
-  if (!setup || phase !== 'ready' || !zone) return
+  const { phase, setup, zone, history, multiStudio } = get()
+  if (phase !== 'ready') return
+  if (multiStudio) {
+    if (!multiStudio.zone) return
+    const next = clampZoneForModel(center, radius ?? multiStudio.zone.radius, multiStudio.setup)
+    set({
+      multiStudio: {
+        ...multiStudio,
+        zone: next,
+        history: start ? rememberMulti(multiStudio) : multiStudio.history,
+      },
+    })
+    return
+  }
+  if (!setup || !zone) return
   const next = moveZone(zone, center, radius)
   set({ zone: next, history: start ? remember(setup) : history })
 }
@@ -448,9 +824,36 @@ export function edit(patch: Partial<Setup>, start = true) {
 }
 
 export function undo() {
-  const { history, setup, baseline, guide, phase } = get()
+  const { history, setup, baseline, guide, phase, multiStudio } = get()
+  if (phase !== 'ready') return
+  if (multiStudio) {
+    const last = multiStudio.history.at(-1)
+    if (!last) return
+    const ballsUnchanged =
+      last.setup.balls.length === multiStudio.setup.balls.length &&
+      last.setup.preset === multiStudio.setup.preset &&
+      last.setup.balls.every(
+        (b, i) =>
+          b.id === multiStudio.setup.balls[i]?.id &&
+          b.p.x === multiStudio.setup.balls[i]?.p.x &&
+          b.p.y === multiStudio.setup.balls[i]?.p.y,
+      )
+    set({
+      placing: false,
+      multiStudio: {
+        ...multiStudio,
+        setup: last.setup,
+        shotInput: last.shotInput,
+        zone: last.zone,
+        routeA: ballsUnchanged ? multiStudio.routeA : undefined,
+        guideData: multiStudio.guide ? multiGhostContact(last.setup, last.shotInput) : undefined,
+        history: multiStudio.history.slice(0, -1),
+      },
+    })
+    return
+  }
   const last = history.at(-1)
-  if (!last || phase !== 'ready') return
+  if (!last) return
   set({
     ...last,
     guide: guide && last.setup !== setup ? guideFor(practice(last.setup)) : guide,
@@ -463,6 +866,25 @@ export function undo() {
 
 export function prepare(save = false) {
   resetTime()
+  const { multiStudio } = get()
+  if (multiStudio) {
+    const nextRouteA =
+      save && multiStudio.outcome
+        ? { input: { ...multiStudio.shotInput }, outcome: multiStudio.outcome }
+        : multiStudio.routeA
+    set({
+      ...ready,
+      multiStudio: {
+        ...multiStudio,
+        outcome: undefined,
+        routeA: nextRouteA,
+        guideData: multiStudio.guide
+          ? multiGhostContact(multiStudio.setup, multiStudio.shotInput)
+          : undefined,
+      },
+    })
+    return
+  }
   set({ ...ready, baseline: save ? get().shot : get().baseline })
 }
 
@@ -487,7 +909,7 @@ function start(shot: Result, fresh: boolean) {
 }
 
 export function play() {
-  const { shot, setup, phase, error, debug, curriculumSession } = get()
+  const { shot, setup, phase, error, debug, curriculumSession, multiStudio } = get()
   if (error) return
   if (debug) {
     if (phase === 'done') clock.seek(0)
@@ -518,6 +940,30 @@ export function play() {
     if (fresh && globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) finish()
     return
   }
+  if (multiStudio) {
+    const fresh = phase === 'ready'
+    const outcome = fresh
+      ? (multiStudio.guideData?.outcome ?? runMultiShot(multiStudio.setup, multiStudio.shotInput))
+      : multiStudio.outcome
+    if (!outcome) return
+    clock.end = outcome.result.duration
+    if (fresh || clock.time >= clock.end) clock.seek(0)
+    set({
+      multiStudio: {
+        ...multiStudio,
+        outcome,
+        guideData: multiStudio.guide
+          ? multiGhostContact(multiStudio.setup, multiStudio.shotInput, outcome)
+          : undefined,
+      },
+      phase: 'playing',
+      inspect: undefined,
+      placing: false,
+      linkNotice: undefined,
+    })
+    if (fresh && globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) finish()
+    return
+  }
   start(
     phase === 'ready' && setup ? (get().guide?.shot ?? practice(setup)) : shot,
     phase === 'ready',
@@ -525,6 +971,7 @@ export function play() {
 }
 
 export function finish() {
+  const state = get()
   const {
     shot,
     layout,
@@ -536,9 +983,10 @@ export function finish() {
     debug,
     curriculumSession,
     curriculumRecords,
-  } = get()
+    multiStudio,
+  } = state
   if (debug) {
-    const frames = curriculumSession?.lastOutcome?.result.frames ?? shot.frames
+    const frames = activeMultiResult(state)?.frames ?? shot.frames
     return seekFrame(frames.length - 1)
   }
   clock.seek(clock.end)
@@ -585,6 +1033,16 @@ export function finish() {
     return
   }
 
+  if (multiStudio?.outcome) {
+    const firstEvent = multiStudio.outcome.result.events[0]
+    set({
+      phase: 'done',
+      revealed: true,
+      inspect: firstEvent ? 0 : undefined,
+    })
+    return
+  }
+
   const g = !drill && !revealed && !baseline ? grade(shot, layout, guess) : undefined
   const updated =
     g?.result !== undefined
@@ -615,11 +1073,11 @@ export function finish() {
 }
 
 export function pause() {
-  const { debug, shot, curriculumSession } = get()
-  if (debug) {
-    const multiResult = curriculumSession?.lastOutcome?.result
+  const state = get()
+  if (state.debug) {
+    const multiResult = activeMultiResult(state)
     return seekFrame(
-      multiResult ? multiFrameAt(multiResult, clock.time) : frameAt(shot, clock.time),
+      multiResult ? multiFrameAt(multiResult, clock.time) : frameAt(state.shot, clock.time),
     )
   }
   set({ phase: 'paused' })
@@ -627,9 +1085,10 @@ export function pause() {
 
 /** Inspect the original trajectory, including the part beyond a guided lesson. */
 export function openDebug() {
-  const { shot, revealed, debug, inspect, speed, curriculumSession } = get()
+  const state = get()
+  const { shot, revealed, debug, inspect, speed } = state
   if (!revealed || debug) return
-  const multiResult = curriculumSession?.lastOutcome?.result
+  const multiResult = activeMultiResult(state)
   if (multiResult) {
     const contact = inspect === undefined ? undefined : multiResult.events[inspect]
     const index = contact
@@ -657,12 +1116,12 @@ export function openDebug() {
 
 /** A timestamp alone cannot select both sides of an impulse. */
 export function seekFrame(index: number) {
-  const { shot, debug, curriculumSession } = get()
-  const frames = curriculumSession?.lastOutcome?.result.frames ?? shot.frames
-  if (!debug || !Number.isInteger(index) || !frames[index]) return
+  const state = get()
+  const frames = activeMultiResult(state)?.frames ?? state.shot.frames
+  if (!state.debug || !Number.isInteger(index) || !frames[index]) return
   clock.seek(frames[index].time)
   set({
-    debug: { ...debug, index },
+    debug: { ...state.debug, index },
     phase: index === frames.length - 1 ? 'done' : 'paused',
   })
 }
@@ -685,8 +1144,8 @@ export function scrub(t: number, inspect?: number) {
 }
 
 export function compare() {
-  const { layout, shot, revealed, setup, debug, curriculumSession } = get()
-  if (!revealed || debug || curriculumSession) return
+  const { layout, shot, revealed, setup, debug, curriculumSession, multiStudio } = get()
+  if (!revealed || debug || curriculumSession || multiStudio) return
   if (setup) {
     const other = opposite(setup)
     set({ setup: other, baseline: shot, revealed: false, history: remember(setup) })
@@ -701,4 +1160,13 @@ export function compare() {
   }
   set({ layout: other, baseline: shot, revealed: false })
   start(result, true)
+}
+
+export function resetStudioLayout() {
+  const { drill, multiStudio } = get()
+  if (multiStudio) {
+    selectDrill('cut')
+    return
+  }
+  if (drill) selectDrill(drill)
 }

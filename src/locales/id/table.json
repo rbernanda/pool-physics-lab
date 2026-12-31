@@ -1,7 +1,9 @@
 {
   "debugCanvas": "Lintasan lengkap di meja. Garis putus-putus menandai normal kontak.",
   "longCanvas": "Ketuk atau geser di rail panjang bernomor untuk menebak diamond.",
-  "freeCanvas": "Geser bola atau ketuk kain untuk membidik",
+  "freeCanvas": "Ketuk atau geser kain untuk membidik",
+  "moveCanvas": "Ketuk bola untuk memilih lalu geser ke posisi baru",
+  "targetCanvas": "Ketuk atau geser kain untuk meletakkan zona target",
   "curriculumCanvas": "Meja latihan biliar, ketuk atau geser kain untuk mengatur arah bidikan",
   "predictClothCanvas": "Meja latihan biliar, ketuk atau geser kain untuk menandai prediksi posisi akhir bola putih",
   "canvas": "Meja biliar, ketuk rail depan untuk memilih diamond"

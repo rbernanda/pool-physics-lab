@@ -59,13 +59,212 @@
 }
 .baseline-banner {
   margin: 0 0 12px;
-  padding: 10px 12px;
+  padding: 8px 10px 8px 12px;
   border-radius: var(--radius-sm);
   background: var(--info-surface);
   border: 1px solid var(--info-border);
   color: var(--info-text);
   font-size: 13px;
   font-weight: 600;
+  gap: 8px;
+}
+.banner-clear {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--info-border);
+  background: transparent;
+  color: var(--info-text);
+  flex-shrink: 0;
+}
+.studio-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.preset-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.preset-picker span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.preset-picker select {
+  width: 100%;
+  min-height: 44px;
+  background: var(--surface-panel);
+  color: var(--text);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  padding: 0 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.studio-mode-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.studio-mode-group button {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 13px;
+  gap: 6px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-control);
+  color: var(--text-body);
+}
+.studio-mode-group button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.studio-mode-group button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.studio-ball-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ball-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ball-add-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ball-add-row button {
+  font-size: 13px;
+  padding: 0 10px;
+}
+.ball-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ball-chip {
+  min-height: 44px;
+  padding: 0 11px;
+  font-size: 13px;
+  gap: 7px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-control);
+  color: var(--text);
+}
+.ball-chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid var(--border-control);
+}
+.chip-dot.cue {
+  background: #ffffff;
+}
+.chip-dot.target {
+  background: var(--viz-object);
+}
+.chip-dot.blocker {
+  background: #535c61;
+}
+.ball-nudge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nudge-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(44px, 1fr));
+  gap: 6px;
+  flex: 1 1 196px;
+}
+.nudge-group button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.remove-ball-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: var(--danger-surface);
+  border-color: var(--danger-border);
+  color: var(--status-danger);
+}
+.ball-bar-hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.route-compare {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-strong);
+}
+.route-compare-head {
+  margin-bottom: 8px;
+  gap: 8px;
+}
+.route-compare-head b {
+  font-size: 13px;
+  color: var(--text);
+}
+.route-clear-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+  gap: 4px;
+}
+.route-compare table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.route-compare th,
+.route-compare td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.route-compare th {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.route-compare td {
+  color: var(--text);
+}
+.route-gap-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--info-text);
+  font-weight: 600;
+}
+.multi-phase-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
 }
 .panel {
   margin-top: 12px;
@@ -244,6 +443,16 @@
 }
 
 @media (max-width: 380px) {
+  .studio-mode-group button {
+    font-size: 12px;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .studio-mode-group button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .free .row {
     gap: 5px;
   }

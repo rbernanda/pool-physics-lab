@@ -107,6 +107,8 @@ test('cancel playback, edit ball positions, keep a usable narrow viewport', asyn
   await openStudio(page)
   const canvas = page.locator('.full canvas')
   await expect(canvas).toBeVisible()
+  // Switch to explicit Move balls mode so ball dragging is intentional
+  await page.getByRole('button', { name: 'Geser bola', exact: true }).click()
   await canvas.scrollIntoViewIfNeeded()
   const box = (await canvas.boundingBox())!
   const move = async (x: number, y: number) =>

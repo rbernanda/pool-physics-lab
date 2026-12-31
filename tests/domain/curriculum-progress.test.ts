@@ -128,6 +128,7 @@ describe('curriculum progress and mastery rules', () => {
       completed: 10,
       mastered: 10,
     })
+    expect(trackProgressSummary('track-2', map, []).total).toBe(11)
     expect(recommendedNextDrill(map, [])).toBe('shape-right-side')
   })
 })
