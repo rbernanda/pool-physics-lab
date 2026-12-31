@@ -3,5 +3,6 @@
   "longCanvas": "Tap or drag on the numbered long rail to predict the diamond.",
   "freeCanvas": "Drag either ball or tap the cloth to aim",
   "curriculumCanvas": "Pool drill table, tap or drag the cloth to adjust aim",
+  "predictClothCanvas": "Pool drill table, tap or drag the cloth to place your cue-ball stop prediction",
   "canvas": "Pool table, tap the far rail to choose a diamond"
 }

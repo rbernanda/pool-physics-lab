@@ -1,4 +1,4 @@
-import { L, R, W, add, sub, unit, vec, type Point } from '@/physics/model'
+import { L, R, W, add, sub, unit, vec, type Point, type Rail } from '@/physics/model'
 import type { BallId } from '@/physics/multi-model'
 import type { RailCount } from './scenarios'
 import {
@@ -19,16 +19,31 @@ import {
 } from './shape'
 
 export type TrackId = 'track-1' | 'track-2' | 'track-3'
-export type DrillKind = 'prediction' | 'execute' | 'multi-shot'
+export type DrillKind = 'prediction' | 'execute' | 'multi-shot' | 'predict-cloth'
 export type AimMode = 'prealigned' | 'manual' | 'locked'
 export type TipMode = 'vertical' | 'full' | 'locked'
+export type GuideOverlayMode = 'ghost-tangent' | 'tangent-only' | 'follow-30'
 
-export type MultiDrillId = 'stun-stop-intro' | 'shape-right-side' | 'two-ball-runout'
+export type MultiDrillId =
+  | 'aim-half-ball-intro'
+  | 'aim-quarter-cut'
+  | 'aim-long-cut'
+  | 'stun-stop-intro'
+  | 'tangent-cut-predict'
+  | 'follow-30-predict'
+  | 'draw-pullback-zone'
+  | 'follow-or-draw-scratch'
+  | 'lag-far-rail'
+  | 'cut-speed-control'
+  | 'shape-right-side'
+  | 'two-ball-runout'
+
 export type PredictionDrillId = 'sidespin-2rail' | 'sidespin-3rail'
 export type DrillId = MultiDrillId | PredictionDrillId
+
 export type ModuleId =
-  | 'stun-tangent'
   | 'aiming-cuts'
+  | 'stun-tangent'
   | 'follow-draw'
   | 'speed-control'
   | 'position-shape'
@@ -39,16 +54,30 @@ export type ModuleId =
   | 'one-rail-kicks'
   | 'multi-rail-kicks'
   | 'bank-shots'
+
 export type DrillHintKey =
+  | 'drills.aim-half-ball-intro.hint'
+  | 'drills.aim-quarter-cut.hint'
+  | 'drills.aim-long-cut.hint'
   | 'drills.stun-stop-intro.hint'
+  | 'drills.tangent-cut-predict.hint'
+  | 'drills.follow-30-predict.hint'
+  | 'drills.draw-pullback-zone.hint'
+  | 'drills.follow-or-draw-scratch.hint'
+  | 'drills.lag-far-rail.hint'
+  | 'drills.cut-speed-control.hint'
   | 'drills.shape-right-side.hint'
   | 'drills.two-ball-runout.hint1'
   | 'drills.two-ball-runout.hint2'
 
 export type DrillStep = {
-  targetBall: BallId
+  targetBall?: BallId
   targetPocket?: PocketId
   zone?: { center: Point; radius: number }
+  /** Required cue rail sequence (for single-ball lag or kick drills). */
+  requiredCueRails?: Rail[]
+  /** Tolerance radius in meters for predict-cloth drills. */
+  predictRadius?: number
   nextShape?: {
     targetBall: BallId
     pocket: PocketId
@@ -59,10 +88,13 @@ export type DrillStep = {
   tipMode: TipMode
   defaultSpeed: number
   defaultTip: Point
-  /** Optional explicit starting aim offset in radians from the ghost line (for aiming drills). */
+  /** Optional starting aim offset in radians from the ghost/target line. */
   aimOffsetRad?: number
+  /** Optional explicit heading in radians when there is no targetBall (e.g. straight lag = 0). */
+  fixedAngleRad?: number
   hintKey: DrillHintKey
   showGuideInitially?: boolean
+  guideOverlay?: GuideOverlayMode
 }
 
 export type PredictionDrillDef = {
@@ -77,7 +109,7 @@ export type MultiDrillDef = {
   id: MultiDrillId
   track: TrackId
   moduleId: ModuleId
-  kind: 'execute' | 'multi-shot'
+  kind: 'execute' | 'multi-shot' | 'predict-cloth'
   setup: TableSetup
   steps: DrillStep[]
   mirrorable: boolean
@@ -99,24 +131,47 @@ export type StepFailureCode =
   | 'missed-pot'
   | 'wrong-pocket'
   | 'hit-blocker'
+  | 'wrong-rails'
   | 'outside-zone'
+  | 'prediction-far'
   | 'bad-shape'
 
 export type StepEvaluation = {
   passed: boolean
   failureCode?: StepFailureCode
   zone?: ZoneEvaluation
+  prediction?: ZoneEvaluation
   shape?: NextBallShape
 }
 
 export const trackIds: readonly TrackId[] = ['track-1', 'track-2', 'track-3']
 
 export const modules: readonly ModuleDefinition[] = [
-  // Track 1: Core Feel (Beginners)
-  { id: 'stun-tangent', track: 'track-1', status: 'active', drillIds: ['stun-stop-intro'] },
-  { id: 'aiming-cuts', track: 'track-1', status: 'coming-soon', drillIds: [] },
-  { id: 'follow-draw', track: 'track-1', status: 'coming-soon', drillIds: [] },
-  { id: 'speed-control', track: 'track-1', status: 'coming-soon', drillIds: [] },
+  // Track 1: Core Feel (Beginners) - all 4 modules active in Phase 3
+  {
+    id: 'aiming-cuts',
+    track: 'track-1',
+    status: 'active',
+    drillIds: ['aim-half-ball-intro', 'aim-quarter-cut', 'aim-long-cut'],
+  },
+  {
+    id: 'stun-tangent',
+    track: 'track-1',
+    status: 'active',
+    drillIds: ['stun-stop-intro', 'tangent-cut-predict'],
+  },
+  {
+    id: 'follow-draw',
+    track: 'track-1',
+    status: 'active',
+    drillIds: ['follow-30-predict', 'draw-pullback-zone', 'follow-or-draw-scratch'],
+  },
+  {
+    id: 'speed-control',
+    track: 'track-1',
+    status: 'active',
+    drillIds: ['lag-far-rail', 'cut-speed-control'],
+  },
   // Track 2: Cue-Ball Control & Shape (Intermediate -> League)
   { id: 'position-shape', track: 'track-2', status: 'active', drillIds: ['shape-right-side'] },
   {
@@ -134,12 +189,142 @@ export const modules: readonly ModuleDefinition[] = [
   { id: 'bank-shots', track: 'track-3', status: 'coming-soon', drillIds: [] },
 ]
 
+/** Build an exact cut-angle setup: cue sits `distance` behind the ghost ball at `cutDeg` from shot line. */
+function cutLayout(
+  object: Point,
+  pocket: PocketId,
+  cutDeg: number,
+  distance: number,
+  side: 'left' | 'right',
+) {
+  const pocketPos = pocketCenter(pocket, { tableWidth: W, tableLength: L })
+  const shotDir = unit(sub(pocketPos, object))
+  const ghost = add(object, shotDir, -2 * R)
+  const rad = (cutDeg * Math.PI) / 180
+  const leftAxis = vec(-shotDir.y, shotDir.x)
+  const sign = side === 'left' ? 1 : -1
+  // Approach vector pointing from cue toward ghost
+  const approach = add(add(vec(), shotDir, Math.cos(rad)), leftAxis, -sign * Math.sin(rad))
+  const cue = add(ghost, approach, -distance)
+  return { cue, object, ghost }
+}
+
+// Track 1 Module 1: Aiming & Cut Thickness
+const halfBallCut = cutLayout(vec(0.92, 2.02), 'far-right', 30, 0.56, 'right')
+const quarterBallCut = cutLayout(vec(0.95, 2.08), 'far-right', 48, 0.52, 'right')
+const longCut = cutLayout(vec(0.96, 2.06), 'far-right', 20, 1.32, 'right')
+
+// Track 1 Module 2: 90-degree Tangent & Stun
 const stopCue = vec(W - 0.85, L - 0.85)
 const stopGap = 0.36
 const stopObject = add(stopCue, vec(Math.SQRT1_2, Math.SQRT1_2), stopGap + 2 * R)
 const stopZoneCenter = add(stopCue, vec(Math.SQRT1_2, Math.SQRT1_2), stopGap)
+const tangentCut = cutLayout(vec(0.84, 1.84), 'far-right', 30, 0.42, 'right')
+
+// Track 1 Module 3: 30-degree Follow & Draw
+const followCut = cutLayout(vec(0.84, 1.84), 'far-right', 30, 0.42, 'right')
+const drawCue = vec(0.52, 1.79)
+const drawGap = 0.32
+const drawObject = add(drawCue, vec(Math.SQRT1_2, Math.SQRT1_2), drawGap + 2 * R)
+const drawZoneCenter = add(drawCue, vec(Math.SQRT1_2, Math.SQRT1_2), -0.02)
+// Corner-cut scratch trap: stun runs along tangent directly toward left side pocket (0, 1.27)
+const scratchTrapObject = vec(0.85, 2.02)
+const scratchTrapCue = vec(0.76, 1.48)
+
+// Track 1 Module 4: Speed Control & Natural Roll
+const cutSpeed = cutLayout(vec(0.93, 2.02), 'far-right', 24, 0.58, 'right')
 
 export const drills: readonly DrillDefinition[] = [
+  // Track 1 · Module 1: Aiming & Cut Thickness
+  {
+    id: 'aim-half-ball-intro',
+    track: 'track-1',
+    moduleId: 'aiming-cuts',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: halfBallCut.cue },
+        { id: '1', role: 'target', number: 1, p: halfBallCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        aimMode: 'manual',
+        tipMode: 'locked',
+        defaultSpeed: 2.0,
+        defaultTip: vec(0, 0),
+        aimOffsetRad: 0.075,
+        hintKey: 'drills.aim-half-ball-intro.hint',
+        showGuideInitially: true,
+        guideOverlay: 'ghost-tangent',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'aim-quarter-cut',
+    track: 'track-1',
+    moduleId: 'aiming-cuts',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: quarterBallCut.cue },
+        { id: '1', role: 'target', number: 1, p: quarterBallCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        aimMode: 'manual',
+        tipMode: 'locked',
+        defaultSpeed: 2.0,
+        defaultTip: vec(0, 0),
+        aimOffsetRad: -0.04,
+        hintKey: 'drills.aim-quarter-cut.hint',
+        showGuideInitially: false,
+        guideOverlay: 'ghost-tangent',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'aim-long-cut',
+    track: 'track-1',
+    moduleId: 'aiming-cuts',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: longCut.cue },
+        { id: '1', role: 'target', number: 1, p: longCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        aimMode: 'manual',
+        tipMode: 'locked',
+        defaultSpeed: 2.4,
+        defaultTip: vec(0, 0),
+        aimOffsetRad: -0.025,
+        hintKey: 'drills.aim-long-cut.hint',
+        showGuideInitially: false,
+        guideOverlay: 'ghost-tangent',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 1 · Module 2: 90-degree Tangent & Stun
   {
     id: 'stun-stop-intro',
     track: 'track-1',
@@ -163,11 +348,188 @@ export const drills: readonly DrillDefinition[] = [
         defaultTip: vec(0, 0.15),
         hintKey: 'drills.stun-stop-intro.hint',
         showGuideInitially: true,
+        guideOverlay: 'ghost-tangent',
       },
     ],
     mirrorable: true,
     studioHandoff: true,
   },
+  {
+    id: 'tangent-cut-predict',
+    track: 'track-1',
+    moduleId: 'stun-tangent',
+    kind: 'predict-cloth',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: tangentCut.cue },
+        { id: '1', role: 'target', number: 1, p: tangentCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        predictRadius: 0.16,
+        aimMode: 'locked',
+        tipMode: 'locked',
+        defaultSpeed: 1.8,
+        defaultTip: vec(0, -0.32),
+        hintKey: 'drills.tangent-cut-predict.hint',
+        showGuideInitially: false,
+        guideOverlay: 'tangent-only',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 1 · Module 3: 30-degree Follow & Draw
+  {
+    id: 'follow-30-predict',
+    track: 'track-1',
+    moduleId: 'follow-draw',
+    kind: 'predict-cloth',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: followCut.cue },
+        { id: '1', role: 'target', number: 1, p: followCut.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        predictRadius: 0.16,
+        aimMode: 'locked',
+        tipMode: 'locked',
+        defaultSpeed: 1.5,
+        defaultTip: vec(0, 0.25),
+        hintKey: 'drills.follow-30-predict.hint',
+        showGuideInitially: false,
+        guideOverlay: 'follow-30',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'draw-pullback-zone',
+    track: 'track-1',
+    moduleId: 'follow-draw',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: drawCue },
+        { id: '1', role: 'target', number: 1, p: drawObject },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        zone: { center: drawZoneCenter, radius: 0.16 },
+        aimMode: 'prealigned',
+        tipMode: 'vertical',
+        defaultSpeed: 2.3,
+        defaultTip: vec(0, 0.05),
+        hintKey: 'drills.draw-pullback-zone.hint',
+        showGuideInitially: false,
+        guideOverlay: 'ghost-tangent',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+  {
+    id: 'follow-or-draw-scratch',
+    track: 'track-1',
+    moduleId: 'follow-draw',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: scratchTrapCue },
+        { id: '1', role: 'target', number: 1, p: scratchTrapObject },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        zone: { center: vec(0.11, 1.9), radius: 0.22 },
+        aimMode: 'prealigned',
+        tipMode: 'vertical',
+        defaultSpeed: 2.2,
+        defaultTip: vec(0, -0.25),
+        hintKey: 'drills.follow-or-draw-scratch.hint',
+        showGuideInitially: false,
+        guideOverlay: 'follow-30',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 1 · Module 4: Speed Control & Natural Roll
+  {
+    id: 'lag-far-rail',
+    track: 'track-1',
+    moduleId: 'speed-control',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [{ id: 'cue', role: 'cue', p: vec(0.45, 0.55) }],
+    },
+    steps: [
+      {
+        requiredCueRails: ['far'],
+        zone: { center: vec(0.45, 0.65), radius: 0.2 },
+        aimMode: 'locked',
+        tipMode: 'locked',
+        fixedAngleRad: 0,
+        defaultSpeed: 1.2,
+        defaultTip: vec(0, 0),
+        hintKey: 'drills.lag-far-rail.hint',
+        showGuideInitially: false,
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: false,
+  },
+  {
+    id: 'cut-speed-control',
+    track: 'track-1',
+    moduleId: 'speed-control',
+    kind: 'execute',
+    setup: {
+      preset: '9ft-club',
+      balls: [
+        { id: 'cue', role: 'cue', p: cutSpeed.cue },
+        { id: '1', role: 'target', number: 1, p: cutSpeed.object },
+      ],
+    },
+    steps: [
+      {
+        targetBall: '1',
+        targetPocket: 'far-right',
+        zone: { center: vec(0.52, 2.15), radius: 0.18 },
+        aimMode: 'prealigned',
+        tipMode: 'locked',
+        defaultSpeed: 3.4,
+        defaultTip: vec(0, 0.2),
+        hintKey: 'drills.cut-speed-control.hint',
+        showGuideInitially: false,
+        guideOverlay: 'follow-30',
+      },
+    ],
+    mirrorable: true,
+    studioHandoff: true,
+  },
+
+  // Track 2 · Module 1: Next-ball Shape
   {
     id: 'shape-right-side',
     track: 'track-2',
@@ -208,6 +570,8 @@ export const drills: readonly DrillDefinition[] = [
     mirrorable: true,
     studioHandoff: false,
   },
+
+  // Track 2 · Module 2: Sidespin Prediction (planar-1)
   {
     id: 'sidespin-2rail',
     track: 'track-2',
@@ -222,6 +586,8 @@ export const drills: readonly DrillDefinition[] = [
     kind: 'prediction',
     railCount: 3,
   },
+
+  // Track 3 · Module 1: Multi-Shot Runout
   {
     id: 'two-ball-runout',
     track: 'track-3',
@@ -270,7 +636,7 @@ export const drills: readonly DrillDefinition[] = [
   },
 ]
 
-export const defaultDrillId: DrillId = 'stun-stop-intro'
+export const defaultDrillId: DrillId = 'aim-half-ball-intro'
 
 export function drillById(id: string): DrillDefinition | undefined {
   return drills.find((d) => d.id === id)
@@ -297,6 +663,10 @@ export function mirrorPocket(pocket: PocketId): PocketId {
   }
 }
 
+function mirrorRail(rail: Rail): Rail {
+  return rail === 'left' ? 'right' : rail === 'right' ? 'left' : rail
+}
+
 function mirrorSide(side: ShapeSide): ShapeSide {
   return side === 'left' ? 'right' : side === 'right' ? 'left' : 'straight'
 }
@@ -314,6 +684,7 @@ export function mirrorDrill(drill: MultiDrillDef): MultiDrillDef {
     steps: drill.steps.map((step) => ({
       ...step,
       targetPocket: step.targetPocket ? mirrorPocket(step.targetPocket) : undefined,
+      requiredCueRails: step.requiredCueRails?.map(mirrorRail),
       zone: step.zone
         ? { center: mirrorPoint(step.zone.center), radius: step.zone.radius }
         : undefined,
@@ -329,16 +700,17 @@ export function mirrorDrill(drill: MultiDrillDef): MultiDrillDef {
         : undefined,
       defaultTip: vec(-step.defaultTip.x, step.defaultTip.y),
       aimOffsetRad: step.aimOffsetRad ? -step.aimOffsetRad : undefined,
+      fixedAngleRad: step.fixedAngleRad ? -step.fixedAngleRad : undefined,
     })),
   }
 }
 
-/** Compute the ghost-aligned or target-directed starting shot input for a step from the live setup. */
+/** Compute ghost-aligned, target-directed, or fixed starting shot input for a step. */
 export function initialShotForStep(step: DrillStep, setup: TableSetup): MultiShotInput {
   const m = setupModel(setup)
   const cue = setup.balls.find((b) => b.role === 'cue')
-  const target = setup.balls.find((b) => b.id === step.targetBall)
-  let angle = 0
+  const target = step.targetBall ? setup.balls.find((b) => b.id === step.targetBall) : undefined
+  let angle = step.fixedAngleRad ?? 0
   if (cue && target) {
     let aimPoint = target.p
     if (step.targetPocket && step.aimMode !== 'manual') {
@@ -356,10 +728,31 @@ export function initialShotForStep(step: DrillStep, setup: TableSetup): MultiSho
   }
 }
 
+/** Return focused +/-25 deg aim bounds around the target ball for manual aiming drills. */
+export function aimWindowForStep(
+  step: DrillStep,
+  setup: TableSetup,
+): { minDeg: number; maxDeg: number; centerDeg: number } {
+  if (step.aimMode !== 'manual' || !step.targetBall) {
+    return { minDeg: -180, maxDeg: 180, centerDeg: 0 }
+  }
+  const cue = setup.balls.find((b) => b.role === 'cue')
+  const target = setup.balls.find((b) => b.id === step.targetBall)
+  if (!cue || !target) return { minDeg: -180, maxDeg: 180, centerDeg: 0 }
+  const d = sub(target.p, cue.p)
+  const centerDeg = Math.round(((Math.atan2(d.x, d.y) * 180) / Math.PI) * 10) / 10
+  return {
+    centerDeg,
+    minDeg: Math.max(-180, centerDeg - 25),
+    maxDeg: Math.min(180, centerDeg + 25),
+  }
+}
+
 export function evaluateDrillStep(
   step: DrillStep,
   setup: TableSetup,
   outcome: MultiShotOutcome,
+  predictedPoint?: Point,
 ): StepEvaluation {
   const m = setupModel(setup)
   if (outcome.status !== 'rest') return { passed: false, failureCode: 'unfinished' }
@@ -368,14 +761,31 @@ export function evaluateDrillStep(
     return { passed: false, failureCode: 'hit-blocker' }
   }
 
-  const pottedTarget = outcome.potted.find((p) => p.id === step.targetBall)
-  if (!pottedTarget) return { passed: false, failureCode: 'missed-pot' }
-  if (step.targetPocket && pottedTarget.pocket !== step.targetPocket) {
-    return { passed: false, failureCode: 'wrong-pocket' }
+  if (step.requiredCueRails && step.requiredCueRails.length > 0) {
+    const allRails = [...outcome.cueRailsBeforeHit, ...outcome.cueRailsAfterHit]
+    const matched = step.requiredCueRails.every((rail, i) => allRails[i] === rail)
+    if (!matched) return { passed: false, failureCode: 'wrong-rails' }
+  }
+
+  if (step.targetBall) {
+    const pottedTarget = outcome.potted.find((p) => p.id === step.targetBall)
+    if (!pottedTarget) return { passed: false, failureCode: 'missed-pot' }
+    if (step.targetPocket && pottedTarget.pocket !== step.targetPocket) {
+      return { passed: false, failureCode: 'wrong-pocket' }
+    }
   }
 
   const cueEnd = outcome.nextSetup.balls.find((b) => b.role === 'cue')
   if (!cueEnd) return { passed: false, failureCode: 'scratch' }
+
+  if (step.predictRadius !== undefined) {
+    if (!predictedPoint) return { passed: false, failureCode: 'prediction-far' }
+    const prediction = evaluateZone(cueEnd.p, predictedPoint, step.predictRadius, m)
+    if (!prediction.inside) {
+      return { passed: false, failureCode: 'prediction-far', prediction }
+    }
+    return { passed: true, prediction }
+  }
 
   let zone: ZoneEvaluation | undefined
   if (step.zone) {

@@ -1,4 +1,4 @@
-import { R, add, norm, perp, sub, unit, vec, type Model, type Point } from '@/physics/model'
+import { R, add, dot, norm, perp, sub, unit, vec, type Model, type Point } from '@/physics/model'
 import {
   ballById,
   multiBall,
@@ -8,6 +8,7 @@ import {
 } from '@/physics/multi-model'
 import { multiFrameAt, sampleMulti } from '@/domain/multi-playback'
 import { pocketCenter, setupModel, type PocketId } from '@/domain/multi-setup'
+import { naturalFollowDeflectionDeg, slideToRollPoints } from '@/domain/cut-geometry'
 import { activeStep, type CurriculumSession } from '@/state/curriculum-session'
 import { useLab } from '@/state/lab-store'
 import { circle, gold, ice, lime, rim, top, white } from './art'
@@ -15,6 +16,7 @@ import { projectFor, radiusFor, scaleFor } from './multi-art'
 
 type C = CanvasRenderingContext2D
 type State = ReturnType<typeof useLab.getState>
+const mint = '#5ef2c0'
 
 function line(c: C, points: Point[], color: string, w = 4, dash: number[] = []) {
   if (points.length < 2) return
@@ -98,23 +100,29 @@ function drawMultiPath(c: C, r: MultiResult, time: number, id: BallId, m: Model,
   line(c, points, color, id === 'cue' ? 4 : 3.5)
 }
 
-function drawStepZone(c: C, session: CurriculumSession, m: Model, done: boolean, cueEnd?: Point) {
-  const step = activeStep(session)
-  if (!step.zone) return
-  const center = projectFor(step.zone.center, m)
-  const r = step.zone.radius * scaleFor(m)
-  const passed = done ? session.lastEval?.zone?.inside : undefined
-  const color = passed === false ? gold : lime
+function drawZoneCircle(
+  c: C,
+  centerMeters: Point,
+  radiusMeters: number,
+  m: Model,
+  color: string,
+  dashed: boolean,
+  cueEnd?: Point,
+) {
+  const center = projectFor(centerMeters, m)
+  const r = radiusMeters * scaleFor(m)
   c.save()
   circle(c, center, r, color + '22')
   circle(c, center, r, '#002d25aa', 10)
+  if (dashed) c.setLineDash([18, 12])
   circle(c, center, r, color, 5)
+  c.setLineDash([])
   circle(c, center, r * 0.5, color + '80', 2)
   for (const d of [vec(1, 0), vec(-1, 0), vec(0, -1), vec(0, 1)]) {
     line(c, [add(center, d, 10), add(center, d, 24)], color, 4)
   }
   circle(c, center, 5, color)
-  if (done && cueEnd) {
+  if (cueEnd) {
     const end = projectFor(cueEnd, m)
     line(c, [center, end], color, 5, [10, 9])
     circle(c, end, radiusFor(m) + 8, color, 4)
@@ -122,28 +130,113 @@ function drawStepZone(c: C, session: CurriculumSession, m: Model, done: boolean,
   c.restore()
 }
 
-function drawGhostTangent(c: C, cuePos: Point, targetPos: Point, pocket: PocketId, m: Model) {
+function drawStepZone(c: C, session: CurriculumSession, m: Model, done: boolean, cueEnd?: Point) {
+  const step = activeStep(session)
+  if (!step.zone) return
+  const passed = done ? session.lastEval?.zone?.inside : undefined
+  const color = passed === false ? gold : lime
+  drawZoneCircle(c, step.zone.center, step.zone.radius, m, color, false, done ? cueEnd : undefined)
+}
+
+function drawClothPrediction(
+  c: C,
+  session: CurriculumSession,
+  m: Model,
+  done: boolean,
+  cueEnd?: Point,
+) {
+  const step = activeStep(session)
+  if (!step.predictRadius || !session.predictedPoint) return
+  const passed = done ? session.lastEval?.prediction?.inside : undefined
+  const color = passed === false ? gold : lime
+  drawZoneCircle(
+    c,
+    session.predictedPoint,
+    step.predictRadius,
+    m,
+    color,
+    !done,
+    done ? cueEnd : undefined,
+  )
+}
+
+function drawGhostAndGuides(
+  c: C,
+  cuePos: Point,
+  targetPos: Point,
+  pocket: PocketId,
+  m: Model,
+  includeFollow30: boolean,
+  includeApproach: boolean,
+) {
   const pocketPos = pocketCenter(pocket, m)
   const shotDir = unit(sub(pocketPos, targetPos))
   const ghost = add(targetPos, shotDir, -2 * R)
+  const approach = unit(sub(ghost, cuePos))
   const tangent = perp(shotDir)
   const r = radiusFor(m)
+
+  // Orient tangent along the cue ball's natural forward component
+  const alongTangent = dot(approach, tangent)
+  const tangentDir = alongTangent >= 0 ? tangent : vec(-tangent.x, -tangent.y)
 
   c.save()
   c.beginPath()
   c.rect(rim, top, 1000, 2000)
   c.clip()
+
   const gPx = projectFor(ghost, m)
   const cuePx = projectFor(cuePos, m)
   const pocketPx = projectFor(pocketPos, m)
-  const tNeg = projectFor(add(ghost, tangent, -0.42), m)
-  const tPos = projectFor(add(ghost, tangent, 0.42), m)
-  line(c, [cuePx, gPx], '#ffffff90', 3, [12, 10])
+  const tNeg = projectFor(add(ghost, tangentDir, -0.18), m)
+  const tPos = projectFor(add(ghost, tangentDir, 0.65), m)
+
+  if (includeApproach) line(c, [cuePx, gPx], '#ffffff90', 3, [12, 10])
   line(c, [gPx, pocketPx], gold, 4, [16, 10])
   line(c, [tNeg, tPos], ice, 5, [24, 10])
+
+  if (includeFollow30) {
+    const cutDeg =
+      (Math.atan2(Math.abs(dot(approach, tangent)), Math.max(0, dot(approach, shotDir))) * 180) /
+      Math.PI
+    if (cutDeg > 2 && cutDeg < 85) {
+      const deflRad = (naturalFollowDeflectionDeg(cutDeg) * Math.PI) / 180
+      const perpApp = perp(approach)
+      const signTowardTangent = dot(perpApp, tangentDir) >= 0 ? 1 : -1
+      const followDir = add(
+        add(vec(), approach, Math.cos(deflRad)),
+        perpApp,
+        signTowardTangent * Math.sin(deflRad),
+      )
+      const fEnd = projectFor(add(ghost, followDir, 0.7), m)
+      line(c, [gPx, fEnd], mint, 5, [18, 10])
+    }
+  }
+
   circle(c, gPx, r, '#ffffff38')
   circle(c, gPx, r, white, 3.5)
   circle(c, gPx, 4.5, white)
+  c.restore()
+}
+
+function drawSlideToRollMarkers(c: C, result: MultiResult, m: Model) {
+  const transitions = slideToRollPoints(result, m)
+  if (!transitions.length) return
+  c.save()
+  for (const pt of transitions) {
+    const px = projectFor(pt, m)
+    c.save()
+    c.translate(px.x, px.y)
+    c.rotate(Math.PI / 4)
+    c.fillStyle = ice
+    c.strokeStyle = '#07241e'
+    c.lineWidth = 3
+    c.beginPath()
+    c.rect(-8, -8, 16, 16)
+    c.fill()
+    c.stroke()
+    c.restore()
+  }
   c.restore()
 }
 
@@ -177,7 +270,6 @@ function drawShapeOverlay(
   const pPx = projectFor(pocketPos, m)
   const tailPx = projectFor(add(ghost, shotDir, -reach), m)
 
-  // Draw allowed side wedge(s) behind the next target ball
   const drawWedge = (sign: 1 | -1) => {
     const steps = 12
     c.beginPath()
@@ -270,13 +362,24 @@ export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined 
 
   const outcome = session.lastOutcome
   const cueEnd = outcome?.nextSetup.balls.find((b) => b.role === 'cue')?.p
+  const cue = session.currentSetup.balls.find((b) => b.role === 'cue')
+  const target = step.targetBall
+    ? session.currentSetup.balls.find((b) => b.id === step.targetBall)
+    : undefined
 
   drawStepZone(c, session, m, done, cueEnd)
+  drawClothPrediction(c, session, m, done, cueEnd)
   if (session.hintRevealed || done) {
     drawShapeOverlay(c, session, m, done, cueEnd)
   }
 
+  const showGuides = (session.hintRevealed || done) && cue && target && step.targetPocket
+  const includeFollow30 = step.guideOverlay === 'follow-30'
+
   if (!ready && outcome) {
+    if (showGuides) {
+      drawGhostAndGuides(c, cue.p, target.p, step.targetPocket!, m, includeFollow30, false)
+    }
     const result = outcome.result
     for (const spec of session.currentSetup.balls) {
       const color =
@@ -289,27 +392,34 @@ export function drawMulti(c: C, s: State, time: number): MultiFrame | undefined 
               : ice
       drawMultiPath(c, result, time, spec.id, m, color)
     }
+    if (done) drawSlideToRollMarkers(c, result, m)
     return sampleMulti(result, time)
   }
-
-  const cue = session.currentSetup.balls.find((b) => b.role === 'cue')
-  const target = session.currentSetup.balls.find((b) => b.id === step.targetBall)
 
   if (cue) {
     const cuePx = projectFor(cue.p, m)
     const r = radiusFor(m)
     stick(c, cuePx, session.shotInput.angle, r)
 
-    if (session.hintRevealed && target && step.targetPocket) {
-      drawGhostTangent(c, cue.p, target.p, step.targetPocket, m)
-    } else {
-      c.save()
-      c.beginPath()
-      c.rect(rim, top, 1000, 2000)
-      c.clip()
-      const aim = vec(Math.sin(session.shotInput.angle), -Math.cos(session.shotInput.angle))
-      line(c, [cuePx, add(cuePx, aim, 2400)], '#ffffffa0', 3, [12, 10])
-      c.restore()
+    // Always draw the live aim line so manual aiming stays responsive even with ghost guides visible
+    c.save()
+    c.beginPath()
+    c.rect(rim, top, 1000, 2000)
+    c.clip()
+    const aim = vec(Math.sin(session.shotInput.angle), -Math.cos(session.shotInput.angle))
+    line(c, [cuePx, add(cuePx, aim, 2400)], '#ffffffa8', 3.5, [12, 10])
+    c.restore()
+
+    if (showGuides) {
+      drawGhostAndGuides(
+        c,
+        cue.p,
+        target.p,
+        step.targetPocket!,
+        m,
+        includeFollow30,
+        step.aimMode !== 'manual',
+      )
     }
   }
 

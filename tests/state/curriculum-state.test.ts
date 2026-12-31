@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { vec } from '@/physics/model'
 import { clock } from '@/domain/playback'
+import { runMultiShot } from '@/domain/multi-shot'
 import {
   advanceCurriculumStep,
   closeDebug,
+  dropCurriculumPrediction,
   editCurriculumShot,
   finish,
+  nudgeCurriculumPrediction,
   openCurriculumDrill,
   openDebug,
   openDrillInStudio,
@@ -14,6 +17,7 @@ import {
   retryCurriculumStep,
   revealCurriculumHint,
   seekFrame,
+  setCurriculumPrediction,
   setDebugEnabled,
   setWorkspace,
   toggleCurriculumMirror,
@@ -117,5 +121,54 @@ describe('curriculum and workspace store transitions', () => {
     setWorkspace('curriculum')
     expect(state().workspace).toBe('curriculum')
     expect(state().activeDrillId).toBe('two-ball-runout')
+  })
+
+  it('guards predict-cloth drills until a marker is placed and tracks clean mirror mastery', () => {
+    openCurriculumDrill('follow-30-predict', false)
+    expect(state().curriculumSession?.predictedPoint).toBeUndefined()
+
+    // Play is blocked until a cloth prediction marker exists
+    play()
+    expect(state().phase).toBe('ready')
+
+    // Keyboard drop + nudge places and moves the reticle inside bounds
+    dropCurriculumPrediction()
+    const dropped = state().curriculumSession!.predictedPoint!
+    expect(dropped).toBeDefined()
+    nudgeCurriculumPrediction(vec(0.05, -0.05))
+    expect(state().curriculumSession!.predictedPoint!.x).toBeCloseTo(dropped.x + 0.05, 5)
+    expect(state().curriculumSession!.predictedPoint!.y).toBeCloseTo(dropped.y - 0.05, 5)
+
+    // Hint marks the run assisted without placing the answer
+    revealCurriculumHint()
+    expect(state().curriculumSession?.usedHintInRun).toBe(true)
+
+    // Clean restart, place reticle at actual rest point on both sides -> Mastered
+    restartCurriculumDrill()
+    expect(state().curriculumSession?.predictedPoint).toBeUndefined()
+    expect(state().curriculumSession?.usedHintInRun).toBe(false)
+
+    const origSession = state().curriculumSession!
+    const origRest = runMultiShot(
+      origSession.currentSetup,
+      origSession.shotInput,
+    ).nextSetup.balls.find((b) => b.role === 'cue')!.p
+    setCurriculumPrediction(origRest)
+    play()
+    finish()
+    expect(state().curriculumSession?.runPassed).toBe(true)
+    expect(state().curriculumSession?.runClean).toBe(true)
+    expect(state().curriculumRecords['follow-30-predict']?.originalPassedClean).toBe(true)
+
+    toggleCurriculumMirror()
+    const mirSession = state().curriculumSession!
+    const mirRest = runMultiShot(
+      mirSession.currentSetup,
+      mirSession.shotInput,
+    ).nextSetup.balls.find((b) => b.role === 'cue')!.p
+    setCurriculumPrediction(mirRest)
+    play()
+    finish()
+    expect(state().curriculumRecords['follow-30-predict']?.mirrorPassedClean).toBe(true)
   })
 })

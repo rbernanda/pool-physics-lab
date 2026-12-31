@@ -1,4 +1,4 @@
-import { vec } from '@/physics/model'
+import { R, vec, type Point } from '@/physics/model'
 import { tipPoint, type Setup } from '@/domain/practice'
 import type { FreeInputs } from '@/domain/inputs'
 import {
@@ -33,6 +33,7 @@ export type CurriculumSession = {
   stepIndex: number
   currentSetup: TableSetup
   shotInput: MultiShotInput
+  predictedPoint?: Point
   hintRevealed: boolean
   usedHintInRun: boolean
   retriedInRun: boolean
@@ -110,6 +111,7 @@ export function advanceSessionStep(session: CurriculumSession): CurriculumSessio
     stepIndex: nextIndex,
     currentSetup: nextSetup,
     shotInput,
+    predictedPoint: undefined,
     hintRevealed: !!nextStep.showGuideInitially,
     lastOutcome: undefined,
     lastEval: undefined,
@@ -123,6 +125,20 @@ export function advanceSessionStep(session: CurriculumSession): CurriculumSessio
       },
     ],
   }
+}
+
+export function clampPredictionPoint(point: Point, setup: TableSetup): Point {
+  const m = setupModel(setup)
+  const margin = R + 0.01
+  return vec(
+    Math.max(margin, Math.min(m.tableWidth - margin, point.x)),
+    Math.max(margin, Math.min(m.tableLength - margin, point.y)),
+  )
+}
+
+export function defaultDropPoint(setup: TableSetup): Point {
+  const m = setupModel(setup)
+  return clampPredictionPoint(vec(m.tableWidth / 2, m.tableLength * 0.65), setup)
 }
 
 /** Map a 2-ball curriculum drill into a planar-1 Practice Studio setup. */

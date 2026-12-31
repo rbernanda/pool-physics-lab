@@ -22,7 +22,7 @@ test('toggle contact geometry, inspect a shot and reset it without leaking a pre
   if (isMobile) await toggle.tap()
   else await toggle.click()
   await expect.poll(async () => (await pixels()) !== original).toBe(true)
-  await expect(note).toContainText('Cut 42,9°')
+  await expect(note).toContainText('Cut 42,9° · 1/4 bola')
   await expect(note).toContainText('Garis singgung · 90°')
   await expect(note).not.toContainText('Throw')
   await expect(page.locator('.results, .timeline')).toHaveCount(0)

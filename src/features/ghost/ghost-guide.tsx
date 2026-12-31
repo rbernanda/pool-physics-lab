@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { CircleDashed } from 'lucide-react'
+import { cutFractionId } from '@/domain/cut-geometry'
 import { useLab, toggleGuide } from '@/state/lab-store'
 import { useLocale } from '@/shared/i18n'
 import { format } from '@/shared/format'
@@ -31,10 +32,11 @@ export function GhostGuide() {
   const angle = format(Math.abs(hit.throwDeg), 2, locale)
   const direction = hit.throwDeg > 0 ? t('left') : t('right')
   const shift = t('throwShift', { angle, direction })
+  const fraction = t(`fractions.${cutFractionId(hit.cutDeg)}`)
   return (
     <aside className="ghost-note" aria-label="Ghost Ball">
       <div className="spread">
-        <b>{hit.full ? t('full') : 'Cut ' + format(hit.cutDeg, 1, locale) + '°'}</b>
+        <b>{hit.full ? t('full') : `Cut ${format(hit.cutDeg, 1, locale)}° · ${fraction}`}</b>
         {hit.railFirst && <span>{t('first')}</span>}
         <span>{hit.roll}</span>
       </div>

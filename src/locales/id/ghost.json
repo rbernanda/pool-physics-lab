@@ -11,5 +11,13 @@
   "draw": "Dengan sisa draw, gesekan kain menarik bola putih ke belakang.",
   "left": "ke kiri",
   "right": "ke kanan",
-  "throwShift": "Throw menggeser arah bola 1 {{angle}}° {{direction}} dari garis pusat."
+  "throwShift": "Throw menggeser arah bola 1 {{angle}}° {{direction}} dari garis pusat.",
+  "fractions": {
+    "full": "Tumbukan penuh",
+    "three-quarter": "3/4 bola",
+    "half": "1/2 bola",
+    "quarter": "1/4 bola",
+    "eighth": "1/8 bola",
+    "thin": "Potongan tipis"
+  }
 }
